@@ -1,5 +1,6 @@
 // lib/features/tickets/views/event_orders_detail_screen.dart
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:screenshot/screenshot.dart';
 
@@ -7,10 +8,11 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../data/models/event_ticket_group.dart';
+import '../../../providers/theme_provider.dart';
 import '../utils/ticket_share_helper.dart';
 import '../widgets/event_ticket_pass_card.dart';
 
-class EventOrdersDetailScreen extends StatelessWidget {
+class EventOrdersDetailScreen extends ConsumerWidget {
   const EventOrdersDetailScreen({super.key, required this.eventGroup});
 
   final EventGroupWithOrders eventGroup;
@@ -178,7 +180,10 @@ class EventOrdersDetailScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Mantiene la pantalla sincronizada con el tema aunque la ruta quede
+    // cacheada por el shell.
+    ref.watch(themeModeProvider);
     return Scaffold(
       backgroundColor: context.scaffoldBg,
       appBar: AppBar(

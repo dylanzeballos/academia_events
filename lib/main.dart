@@ -184,12 +184,6 @@ class _AcademiaAppState extends ConsumerState<AcademiaApp> {
   Widget build(BuildContext context) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
-    // Respeta "reducir movimiento" del sistema.
-    final reduceMotion = WidgetsBinding
-        .instance
-        .platformDispatcher
-        .accessibilityFeatures
-        .disableAnimations;
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
@@ -205,12 +199,10 @@ class _AcademiaAppState extends ConsumerState<AcademiaApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: themeMode,
-      // Transición nativa entre temas (AnimatedTheme): corta y con la curva
-      // enfatizada de Material 3 para que no se sienta lenta.
-      themeAnimationDuration: reduceMotion
-          ? Duration.zero
-          : const Duration(milliseconds: 300),
-      themeAnimationCurve: Curves.easeInOutCubicEmphasized,
+      // Sin animación: en pantallas cacheadas (shells, rutas con keep-alive)
+      // la interpolación podía quedar a mitad de camino y dejar un tono
+      // opaco hasta recargar. El cambio de tema se aplica directo.
+      themeAnimationDuration: Duration.zero,
       routerConfig: router,
     );
   }
