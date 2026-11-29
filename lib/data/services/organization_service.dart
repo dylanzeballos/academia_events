@@ -1,12 +1,11 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/supabase_config.dart';
 import '../models/organization_image_model.dart';
 import '../services/storage_service.dart';
 
-/// Excepción amigable para errores de organización.
+/// Excepción amigable para errores de academia.
 class OrganizationException implements Exception {
   const OrganizationException(this.message);
   final String message;
@@ -41,6 +40,7 @@ class OrganizationService {
           .eq('is_active', true)
           .order('created_at');
     } catch (e) {
+      debugPrint('[SERVICE fetchMyOrganizations Error]: $e');
       return [];
     }
   }
@@ -58,6 +58,7 @@ class OrganizationService {
           .eq('id', orgId)
           .maybeSingle();
     } catch (e) {
+      debugPrint('[SERVICE fetchOrganization Error]: $e');
       return null;
     }
   }
@@ -98,7 +99,7 @@ class OrganizationService {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) {
       throw const OrganizationException(
-        'Debes iniciar sesión para crear una organización.',
+        'Tenés que iniciar sesión para crear una academia.',
       );
     }
 
@@ -143,7 +144,7 @@ class OrganizationService {
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw const OrganizationException(
-          'Ya existe una organización con ese nombre.',
+          'Ya existe una academia con ese nombre.',
         );
       }
       throw OrganizationException(_friendlyPostgresError(e.message));
@@ -306,7 +307,7 @@ class OrganizationService {
         .eq('id', orgId);
   }
 
-  // ─── Estilos de baile de la organización ─────────────
+  // ─── Estilos de baile de la academia ─────────────
 
   Future<List<String>> fetchOrganizationDanceCategoryIds(String orgId) async {
     final rows = await supabase
@@ -349,6 +350,7 @@ class OrganizationService {
           .eq('is_active', true)
           .order('created_at');
     } catch (e) {
+      debugPrint('[SERVICE fetchMembers Error]: $e');
       return [];
     }
   }
@@ -367,7 +369,7 @@ class OrganizationService {
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw const OrganizationException(
-          'Este usuario ya es miembro de la organización.',
+          'Este usuario ya es miembro de la academia.',
         );
       }
       throw OrganizationException(_friendlyPostgresError(e.message));
@@ -417,7 +419,7 @@ class OrganizationService {
     } on PostgrestException catch (e) {
       if (e.code == '23505') {
         throw const OrganizationException(
-          'Ya existe una invitación pendiente para ese email.',
+          'Ya existe una invitación pendiente para ese correo.',
         );
       }
       throw OrganizationException(_friendlyPostgresError(e.message));
@@ -432,6 +434,7 @@ class OrganizationService {
           .eq('organization_id', orgId)
           .order('created_at', ascending: false);
     } catch (e) {
+      debugPrint('[SERVICE fetchOrgInvitations Error]: $e');
       return [];
     }
   }
@@ -482,6 +485,7 @@ class OrganizationService {
 
       return invitations;
     } catch (e) {
+      debugPrint('[SERVICE fetchMyInvitations Error]: $e');
       return [];
     }
   }
@@ -532,23 +536,25 @@ class OrganizationService {
         msg.contains('invitacion expiro')) {
       return 'La invitación venció.';
     }
-    if (msg.contains('permission denied') ||
+    if (msg.contains('no tienes permiso') ||
+        msg.contains('no tenés permiso') ||
+        msg.contains('permission denied') ||
         msg.contains('row-level security')) {
-      return 'No tienes permiso para realizar esta acción.';
+      return 'No tenés permiso para realizar esta acción.';
     }
     if (msg.contains('duplicate key') || msg.contains('unique constraint')) {
       return 'Ya existe un registro con esos datos.';
     }
     if (msg.contains('foreign key') || msg.contains('violates foreign key')) {
-      return 'Referencia no válida. Verifica los datos.';
+      return 'Referencia no válida. Verificá los datos.';
     }
     if (msg.contains('work_mem') || msg.contains('out of memory')) {
-      return 'Error interno. Intenta de nuevo más tarde.';
+      return 'Error interno. Intentá de nuevo más tarde.';
     }
     if (msg.contains('could not find the function') ||
         msg.contains('pgrst202')) {
-      return 'La operación de invitaciones no está disponible. Actualiza la app e intenta de nuevo.';
+      return 'La operación de invitaciones no está disponible. Actualizá la app e intentá de nuevo.';
     }
-    return 'Error al guardar. Intenta de nuevo.';
+    return 'Error al guardar. Intentá de nuevo.';
   }
 }

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
 import '../data/models/organization_model.dart';
 import '../data/models/organization_member_model.dart';
 import '../data/models/organization_invitation_model.dart';
@@ -11,12 +12,11 @@ import '../data/services/organization_service.dart';
 import 'auth_provider.dart';
 import 'layout_mode_provider.dart';
 
-
 final organizationRepositoryProvider = Provider<IOrganizationRepository>((ref) {
   return const OrganizationRepository();
 });
 
-// ─── Mis organizaciones ─────────────────────────────
+// ─── Mis academias ─────────────────────────────
 
 final myOrganizationsProvider = FutureProvider<List<OrganizationWithRole>>((
   ref,
@@ -29,7 +29,7 @@ final myOrganizationsProvider = FutureProvider<List<OrganizationWithRole>>((
   return repo.fetchMyOrganizations();
 });
 
-// ─── Organización actual (seleccionada) ─────────────
+// ─── Academia actual (seleccionada) ─────────────
 
 class SelectedOrgIdNotifier extends Notifier<String?> {
   @override
@@ -74,7 +74,7 @@ final organizationImagesProvider =
       return repo.fetchOrganizationImages(orgId);
     });
 
-// ─── Estilos de baile declarados de la organización ─
+// ─── Estilos de baile declarados de la academia ─
 
 final organizationDanceCategoryIdsProvider =
     FutureProvider.family<List<String>, String>((ref, orgId) {
@@ -82,7 +82,7 @@ final organizationDanceCategoryIdsProvider =
       return repo.fetchOrganizationDanceCategoryIds(orgId);
     });
 
-// ─── Miembros de la organización seleccionada ───────
+// ─── Miembros de la academia seleccionada ───────
 
 final organizationMembersProvider =
     FutureProvider<List<OrganizationMemberWithProfile>>((ref) {
@@ -92,7 +92,7 @@ final organizationMembersProvider =
       return repo.fetchMembers(orgId);
     });
 
-// ─── Mi rol en la organización seleccionada ─────────
+// ─── Mi rol en la academia seleccionada ─────────
 
 final myOrgRoleProvider = Provider<MemberRole?>((ref) {
   final orgId = ref.watch(selectedOrganizationIdProvider);
@@ -111,7 +111,7 @@ final isOrgAdminProvider = Provider<bool>((ref) {
   return role?.canEditOrg ?? false;
 });
 
-// ─── Estado de creación de organización ─────────────
+// ─── Estado de creación de academia ─────────────
 
 class CreateOrgState {
   const CreateOrgState({this.isLoading = false, this.error});
@@ -191,7 +191,7 @@ class CreateOrgNotifier extends Notifier<CreateOrgState> {
       }
 
       ref.invalidate(myOrganizationsProvider);
-      // El creador pasa a ser propietario: activa el modo organización.
+      // El creador pasa a ser propietario: activa el modo academia.
       ref.read(layoutModeProvider.notifier).set(AppLayoutMode.academy);
       state = const CreateOrgState();
       return true;
@@ -200,7 +200,7 @@ class CreateOrgNotifier extends Notifier<CreateOrgState> {
       return false;
     } catch (e) {
       state = const CreateOrgState(
-        error: 'Ocurrió un error inesperado. Intenta de nuevo.',
+        error: 'Ocurrió un error inesperado. Intentá de nuevo.',
       );
       return false;
     }
@@ -239,12 +239,13 @@ final orgInvitationsProvider =
       return repo.fetchOrgInvitations(orgId);
     });
 
-final myInvitationsProvider =
-    FutureProvider<List<OrganizationInvitationModel>>((ref) async {
-  ref.watch(authStateProvider);
-  final repo = ref.watch(organizationRepositoryProvider);
-  return repo.fetchMyInvitations();
-});
+final myInvitationsProvider = FutureProvider<List<OrganizationInvitationModel>>(
+  (ref) async {
+    ref.watch(authStateProvider);
+    final repo = ref.watch(organizationRepositoryProvider);
+    return repo.fetchMyInvitations();
+  },
+);
 
 class OrganizationViewsStats {
   const OrganizationViewsStats({
@@ -264,29 +265,29 @@ class OrganizationViewsStats {
 
 final organizationViewsStatsProvider =
     FutureProvider.family<OrganizationViewsStats, String>((ref, orgId) async {
-  final res = await sb.Supabase.instance.client.rpc(
-    'get_organization_views_stats',
-    params: {'p_org_id': orgId},
-  );
+      final res = await sb.Supabase.instance.client.rpc(
+        'get_organization_views_stats',
+        params: {'p_org_id': orgId},
+      );
 
-  final data = Map<String, dynamic>.from(res as Map);
+      final data = Map<String, dynamic>.from(res as Map);
 
-  final history = (data['monthly_history'] as List? ?? [])
-      .map((e) => Map<String, dynamic>.from(e as Map))
-      .toList();
+      final history = (data['monthly_history'] as List? ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
 
-  final sources = (data['month_sources'] as List? ?? [])
-      .map((e) => Map<String, dynamic>.from(e as Map))
-      .toList();
+      final sources = (data['month_sources'] as List? ?? [])
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
 
-  return OrganizationViewsStats(
-    totalViews: (data['total_views'] as num?)?.toInt() ?? 0,
-    currentMonthViews: (data['current_month_views'] as num?)?.toInt() ?? 0,
-    uniqueMonthUsers: (data['unique_month_users'] as num?)?.toInt() ?? 0,
-    monthlyHistory: history,
-    monthSources: sources,
-  );
-});
+      return OrganizationViewsStats(
+        totalViews: (data['total_views'] as num?)?.toInt() ?? 0,
+        currentMonthViews: (data['current_month_views'] as num?)?.toInt() ?? 0,
+        uniqueMonthUsers: (data['unique_month_users'] as num?)?.toInt() ?? 0,
+        monthlyHistory: history,
+        monthSources: sources,
+      );
+    });
 
 class OrganizationActivityItem {
   const OrganizationActivityItem({
@@ -296,7 +297,8 @@ class OrganizationActivityItem {
     required this.occurredAt,
   });
 
-  final String type; // 'attendance' | 'enrollment' | 'ticket_order' | 'instructor'
+  // 'attendance' | 'enrollment' | 'ticket_order' | 'instructor'
+  final String type;
   final String userName;
   final String actionText;
   final DateTime occurredAt;
@@ -308,21 +310,30 @@ class OrganizationActivityItem {
           ? (json['user_name'] as String).trim()
           : 'Usuario',
       actionText: (json['action_text'] as String?) ?? '',
-      occurredAt: DateTime.parse(json['occurred_at'] as String).toLocal(),
+      occurredAt:
+          DateTime.tryParse(json['occurred_at']?.toString() ?? '')?.toLocal() ??
+          DateTime.now(),
     );
   }
 }
 
 final organizationRecentActivityProvider =
-    FutureProvider.family<List<OrganizationActivityItem>, String>((ref, orgId) async {
-  final res = await sb.Supabase.instance.client.rpc(
-    'get_organization_recent_activity',
-    params: {'p_org_id': orgId, 'p_limit': 10},
-  );
+    FutureProvider.family<List<OrganizationActivityItem>, String>((
+      ref,
+      orgId,
+    ) async {
+      final res = await sb.Supabase.instance.client.rpc(
+        'get_organization_recent_activity',
+        params: {'p_org_id': orgId, 'p_limit': 10},
+      );
 
-  final list = (res as List? ?? []);
-  return list
-      .take(10)
-      .map((e) => OrganizationActivityItem.fromJson(Map<String, dynamic>.from(e as Map)))
-      .toList();
-});
+      final list = (res as List? ?? []);
+      return list
+          .take(10)
+          .map(
+            (e) => OrganizationActivityItem.fromJson(
+              Map<String, dynamic>.from(e as Map),
+            ),
+          )
+          .toList();
+    });

@@ -42,12 +42,14 @@ class _ViewsSourcesCardState extends State<ViewsSourcesCard> {
         );
       case 'app':
         return (
-          name: 'Aplicación',
+          name: 'App',
           desc: 'Te encontraron dentro de la app',
           icon: Icons.smartphone_rounded,
         );
       default:
-        final n = raw.isEmpty ? 'Otro' : raw[0].toUpperCase() + raw.substring(1);
+        final n = raw.isEmpty
+            ? 'Otro'
+            : raw[0].toUpperCase() + raw.substring(1);
         return (name: n, desc: 'Otro origen', icon: Icons.touch_app_rounded);
     }
   }
@@ -55,24 +57,32 @@ class _ViewsSourcesCardState extends State<ViewsSourcesCard> {
   @override
   Widget build(BuildContext context) {
     final sources = widget.sources;
-    final values = sources.map((s) => (s['count'] as num).toDouble()).toList();
+    final values = sources
+        .map((s) => (s['count'] as num?)?.toDouble() ?? 0)
+        .toList();
     final colors = [
       for (var i = 0; i < sources.length; i++) _palette[i % _palette.length],
     ];
     final total = values.fold<double>(0, (a, b) => a + b);
     if (total <= 0) return const SizedBox.shrink();
 
-    final topInfo = _info(sources.first['source'] as String);
+    final topInfo = _info(sources.first['source']?.toString() ?? '');
     final topPct = (values.first / total * 100).round();
 
-    final sel = _selected;
+    // Si los datos se refrescan y la lista se acorta, el índice guardado puede
+    // quedar fuera de rango: se descarta en lugar de lanzar RangeError.
+    final requested = _selected;
+    final sel = requested != null && requested < values.length
+        ? requested
+        : null;
     final centerValue = sel == null ? total.toInt() : values[sel].toInt();
-    final centerLabel =
-        sel == null ? 'visitas' : _info(sources[sel]['source'] as String).name;
+    final centerLabel = sel == null
+        ? 'visitas'
+        : _info(sources[sel]['source']?.toString() ?? '').name;
 
     return StatsSectionCard(
       title: 'Origen de las visitas',
-      subtitle: 'Toca un origen para resaltarlo',
+      subtitle: 'Tocá un origen para resaltarlo',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -157,9 +167,11 @@ class _ViewsSourcesCardState extends State<ViewsSourcesCard> {
           const SizedBox(height: 20),
           for (var i = 0; i < sources.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: i == sources.length - 1 ? 0 : 10),
+              padding: EdgeInsets.only(
+                bottom: i == sources.length - 1 ? 0 : 10,
+              ),
               child: _SourceRow(
-                info: _info(sources[i]['source'] as String),
+                info: _info(sources[i]['source']?.toString() ?? ''),
                 color: colors[i],
                 count: values[i].toInt(),
                 percent: values[i] / total,
