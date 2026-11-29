@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import '../models/class_model.dart';
 import '../models/event_model.dart';
@@ -85,21 +85,29 @@ class EventsRepository implements IEventsRepository {
     Uint8List? rulesPdfBytes,
     String? venueId,
   }) async {
-    // AHORA
     final payload = Map<String, dynamic>.from(eventData);
-
-    if (bannerBytes != null) {
-      final bannerPath = 'banner_${DateTime.now().millisecondsSinceEpoch}';
-      final imageUrl = await service.uploadImage(
-        'event-banners',
-        bannerPath,
-        bannerBytes,
-      );
-      payload['cover_image_url'] = imageUrl;
-    }
 
     final eventRow = await service.insertEvent(payload);
     final eventId = eventRow['id'] as String;
+
+    // El banner se sube después de crear el evento para que el path incluya el
+    // id (`<eventId>/banner`). Así la policy de Storage puede validar que el
+    // usuario pertenece a la academia dueña del evento.
+    if (bannerBytes != null) {
+      try {
+        final imageUrl = await service.uploadImage(
+          'event-banners',
+          '$eventId/banner',
+          bannerBytes,
+        );
+        await service.updateEvent(eventId, {'cover_image_url': imageUrl});
+      } catch (e) {
+        // El evento ya existe; se puede reintentar la portada desde el detalle.
+        debugPrint(
+          '[EVENTS] No se pudo subir el banner del evento $eventId: $e',
+        );
+      }
+    }
 
     if (rulesPdfBytes != null) {
       final pdfUrl = await service.uploadRulesPdf(eventId, rulesPdfBytes);
