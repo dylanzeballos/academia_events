@@ -37,11 +37,18 @@ class _RegularPackTabState extends State<RegularPackTab> {
         break;
       }
     }
-    _selectedClassId = matched != null ? matched.id as String : (widget.classes.first.id as String);
+    _selectedClassId = widget.classes.isEmpty
+        ? ''
+        : matched != null
+        ? matched.id as String
+        : (widget.classes.first.id as String);
   }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.classes.isEmpty) {
+      return const SizedBox.shrink();
+    }
     // Búsqueda segura sin conflicto de tipos en orElse
     dynamic currentClass;
     for (final c in widget.classes) {
@@ -63,7 +70,7 @@ class _RegularPackTabState extends State<RegularPackTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '1. Selecciona tu Clase',
+            '1. Seleccioná tu Clase',
             style: TextStyle(
               color: context.textOnBg,
               fontSize: 15,
@@ -88,7 +95,7 @@ class _RegularPackTabState extends State<RegularPackTab> {
                   final priceNum = (c.price as num).toInt();
                   return DropdownMenuItem<String>(
                     value: c.id as String,
-                    child: Text('${c.title} ($priceNum BOB)'),
+                    child: Text('${c.title} (Bs $priceNum)'),
                   );
                 }).toList(),
                 onChanged: (val) {
@@ -100,7 +107,7 @@ class _RegularPackTabState extends State<RegularPackTab> {
           const SizedBox(height: 20),
 
           Text(
-            '2. Paquete de Sesiones',
+            '2. Pase de sesiones',
             style: TextStyle(
               color: context.textOnBg,
               fontSize: 15,
@@ -143,11 +150,21 @@ class _RegularPackTabState extends State<RegularPackTab> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  SummaryRow(label: 'Clase', value: currentClass.title as String),
-                  SummaryRow(label: 'Sesiones', value: '$_selectedPackSessions clases'),
+                  SummaryRow(
+                    label: 'Clase',
+                    value: currentClass.title as String,
+                  ),
+                  SummaryRow(
+                    label: 'Sesiones',
+                    value: '$_selectedPackSessions clases',
+                  ),
                   SummaryRow(label: 'Vigencia', value: '30 días'),
                   const Divider(height: 20),
-                  SummaryRow(label: 'Total', value: '${finalPrice.toInt()} BOB', isBold: true),
+                  SummaryRow(
+                    label: 'Total',
+                    value: 'Bs ${finalPrice.toInt()}',
+                    isBold: true,
+                  ),
                 ],
               ),
             ),
@@ -162,7 +179,7 @@ class _RegularPackTabState extends State<RegularPackTab> {
                 MaterialPageRoute(
                   builder: (_) => QrPaymentView(
                     title: currentClass.title as String,
-                    details: 'Paquete regular de $_selectedPackSessions sesiones',
+                    details: 'Pase de $_selectedPackSessions sesiones',
                     amount: finalPrice,
                     isVip: false,
                   ),

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/attendance_model.dart';
@@ -41,7 +42,7 @@ final myAttendanceProvider = FutureProvider<List<AttendanceModel>>((ref) async {
   return repo.fetchMyAttendance();
 });
 
-// ─── Exploración: organizaciones con clases publicadas ───
+// ─── Exploración: academias con clases publicadas ───
 
 final organizationsWithPublishedClassesProvider =
     FutureProvider<List<OrganizationWithClasses>>((ref) async {
@@ -49,7 +50,7 @@ final organizationsWithPublishedClassesProvider =
       return repo.fetchOrganizationsWithPublishedClasses();
     });
 
-// Organización seleccionada para explorar sus clases.
+// Academia seleccionada para explorar sus clases.
 class SelectedExploreOrgIdNotifier extends Notifier<String?> {
   @override
   String? build() {
@@ -69,7 +70,7 @@ final selectedExploreOrgIdProvider =
 // ── Mis clases: horario semanal + tipo de acceso ──────
 
 /// Todo lo que necesita "Mis clases": las franjas del horario de las clases que
-/// el alumno ya pagó, su tipo de acceso, el id de inscripción y las clases
+/// el estudiante ya pagó, su tipo de acceso, el id de inscripción y las clases
 /// anotadas que todavía no tienen pase o sesiones (fuera del horario).
 class MyClassesOverview {
   const MyClassesOverview({
@@ -84,7 +85,7 @@ class MyClassesOverview {
   final Map<String, String> enrollmentByClass;
 
   /// Clases con inscripción activa pero sin pase o sin sesiones: no se
-  /// muestran en el horario hasta que el alumno compre su acceso.
+  /// muestran en el horario hasta que el estudiante compre su acceso.
   final List<PendingMyClass> pending;
 
   bool get isEmpty => entries.isEmpty && pending.isEmpty;
@@ -143,15 +144,15 @@ final myClassesOverviewProvider = FutureProvider<MyClassesOverview>((
   final passes = <ClassPassModel>[];
   try {
     passes.addAll(await ref.watch(myClassPassesProvider.future));
-  } catch (_) {
-    // Sin pases: las clases se muestran como "Sin pase".
+  } catch (e) {
+    debugPrint('[MY CLASSES] No se pudieron cargar los pases: $e');
   }
 
   final vipMemberships = <VipMembershipModel>[];
   try {
     vipMemberships.addAll(await ref.watch(myVipMembershipsProvider.future));
-  } catch (_) {
-    // Sin membresías VIP: no se marca ninguna clase como VIP.
+  } catch (e) {
+    debugPrint('[MY CLASSES] No se pudieron cargar los Pases VIP: $e');
   }
 
   final vipOrganizations = vipMemberships
@@ -165,6 +166,27 @@ final myClassesOverviewProvider = FutureProvider<MyClassesOverview>((
   final enrollmentByClass = <String, String>{};
   final pending = <PendingMyClass>[];
 
+  // Se resuelven horarios y sesiones en paralelo: antes eran 2 consultas
+  // secuenciales por cada clase inscrita.
+  final classIds = byClass.keys.toList();
+  final schedulesByClass = await Future.wait(
+    classIds.map((classId) => scheduleRepo.fetchClassSchedules(classId)),
+  );
+  final activeSchedulesByClass = {
+    for (var i = 0; i < classIds.length; i++)
+      classIds[i]: schedulesByClass[i].where((s) => s.isActive).toList(),
+  };
+  final hasSessionsList = await Future.wait(
+    classIds.map((classId) async {
+      final active = activeSchedulesByClass[classId] ?? const [];
+      if (active.isEmpty) return false;
+      return (await scheduleRepo.fetchUpcomingSessions(classId)).isNotEmpty;
+    }),
+  );
+  final hasSessionsByClass = {
+    for (var i = 0; i < classIds.length; i++) classIds[i]: hasSessionsList[i],
+  };
+
   for (final enrollment in byClass.values) {
     final classId = enrollment.danceClassId;
 
@@ -175,11 +197,8 @@ final myClassesOverviewProvider = FutureProvider<MyClassesOverview>((
       vipOrganizationIds: vipOrganizations,
     );
 
-    final schedules = await scheduleRepo.fetchClassSchedules(classId);
-    final activeSchedules = schedules.where((s) => s.isActive).toList();
-    final hasSessions = activeSchedules.isEmpty
-        ? false
-        : (await scheduleRepo.fetchUpcomingSessions(classId)).isNotEmpty;
+    final activeSchedules = activeSchedulesByClass[classId] ?? const [];
+    final hasSessions = hasSessionsByClass[classId] ?? false;
 
     final danceClass = ClassModel(
       id: classId,
@@ -252,7 +271,7 @@ final selectedEnrolledClassIdProvider =
       () => SelectedEnrolledClassIdNotifier(),
     );
 
-/// La inscripción seleccionada (con datos de clase/organización anidados).
+/// La inscripción seleccionada (con datos de clase/academia anidados).
 final selectedMyEnrollmentProvider = FutureProvider<ClassEnrollmentModel?>((
   ref,
 ) async {

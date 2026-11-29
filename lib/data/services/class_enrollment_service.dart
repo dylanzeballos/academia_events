@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/supabase_config.dart';
@@ -58,6 +59,7 @@ class ClassEnrollmentService {
           .eq('user_id', userId)
           .order('enrolled_at', ascending: false);
     } catch (e) {
+      debugPrint('[SERVICE fetchMyEnrollments Error]: $e');
       return [];
     }
   }
@@ -76,6 +78,7 @@ class ClassEnrollmentService {
           .eq('dance_class_id', classId)
           .order('enrolled_at');
     } catch (e) {
+      debugPrint('[SERVICE fetchEnrollmentsForClass Error]: $e');
       return [];
     }
   }
@@ -99,11 +102,12 @@ class ClassEnrollmentService {
           // RLS filtra por el usuario autenticado en "Students view own attendances".
           .order('recorded_at', ascending: false);
     } catch (e) {
+      debugPrint('[SERVICE fetchMyAttendance Error]: $e');
       return [];
     }
   }
 
-  // ─── Exploración: clases publicadas de una organización ───
+  // ─── Exploración: clases publicadas de una academia ───
 
   Future<List<Map<String, dynamic>>> fetchPublishedClassesForOrg(
     String orgId,
@@ -123,13 +127,14 @@ class ClassEnrollmentService {
           .eq('status', 'published')
           .order('title');
     } catch (e) {
+      debugPrint('[SERVICE fetchPublishedClassesForOrg Error]: $e');
       return [];
     }
   }
 
-  // ─── Exploración: organizaciones con clases publicadas ───
+  // ─── Exploración: academias con clases publicadas ───
 
-  /// Organizaciones activas que tienen al menos una clase publicada.
+  /// Academias activas que tienen al menos una clase publicada.
   Future<List<Map<String, dynamic>>> fetchOrganizationsWithPublishedClasses({
     int limit = 20,
   }) async {
@@ -156,6 +161,7 @@ class ClassEnrollmentService {
       }
       return orgs;
     } catch (e) {
+      debugPrint('[SERVICE fetchOrganizationsWithPublishedClasses Error]: $e');
       return [];
     }
   }
@@ -185,8 +191,8 @@ class ClassEnrollmentService {
     if (msg.contains('permiso') ||
         msg.contains('permission') ||
         msg.contains('row-level security')) {
-      return 'No tienes permiso para realizar esta acción.';
+      return 'No tenés permiso para realizar esta acción.';
     }
-    return 'No se pudo completar la operación. Intenta de nuevo.';
+    return 'No se pudo completar la operación. Intentá de nuevo.';
   }
 }
