@@ -56,6 +56,7 @@ class _ClassDetailViewState extends ConsumerState<ClassDetailView>
     final classAsync = ref.watch(selectedClassProvider);
     final myRole = ref.watch(myOrgRoleProvider);
     final canManage = myRole?.canManageClasses ?? false;
+    final canTakeAttendance = myRole?.canTakeAttendance ?? false;
 
     return classAsync.when(
       loading: () => const Scaffold(body: LoadingIndicator()),
@@ -81,23 +82,24 @@ class _ClassDetailViewState extends ConsumerState<ClassDetailView>
               ),
             ),
             actions: [
-              TextButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ClassAttendanceView(
-                      classId: danceClass.id,
-                      classTitle: danceClass.title,
+              if (canTakeAttendance)
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ClassAttendanceView(
+                        classId: danceClass.id,
+                        classTitle: danceClass.title,
+                      ),
                     ),
                   ),
+                  icon: const Icon(Icons.assessment_outlined, size: 18),
+                  label: const Text('Asistencia'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
-                icon: const Icon(Icons.assessment_outlined, size: 18),
-                label: const Text('Asistencia'),
-                style: TextButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  visualDensity: VisualDensity.compact,
-                ),
-              ),
-              const SizedBox(width: 4),
+              if (canTakeAttendance) const SizedBox(width: 4),
             ],
             bottom: TabBar(
               controller: _tabCtrl,
@@ -267,7 +269,7 @@ class _InfoTab extends ConsumerWidget {
               keyboardType: TextInputType.number,
               style: TextStyle(color: context.textOnBg),
               decoration: InputDecoration(
-                labelText: 'Precio por sesión (BOB)',
+                labelText: 'Precio por sesión (Bs)',
                 labelStyle: TextStyle(color: context.textMuted),
               ),
             ),
@@ -277,7 +279,7 @@ class _InfoTab extends ConsumerWidget {
               keyboardType: TextInputType.number,
               style: TextStyle(color: context.textOnBg),
               decoration: InputDecoration(
-                labelText: 'Precio mensual (BOB)',
+                labelText: 'Precio mensual (Bs)',
                 helperText: '0 = no ofrecer pase mensual',
                 helperStyle: TextStyle(color: context.textMuted, fontSize: 11),
                 labelStyle: TextStyle(color: context.textMuted),
@@ -345,7 +347,7 @@ class _SchedulesTab extends ConsumerWidget {
           return AppEmptyState(
             icon: Icons.schedule_outlined,
             title: 'Sin horarios definidos',
-            message: 'Crea un horario para generar las sesiones de la clase.',
+            message: 'Creá un horario para generar las sesiones de la clase.',
             actionLabel: canManage ? 'Crear horario' : null,
             onAction: canManage
                 ? () => _addScheduleAndGenerate(context, ref)
@@ -654,8 +656,8 @@ class _SessionsTabState extends ConsumerState<_SessionsTab> {
     if (classId == null) {
       return AppEmptyState(
         icon: Icons.calendar_today_outlined,
-        title: 'Selecciona una clase',
-        message: 'Abre una clase para ver sus sesiones.',
+        title: 'Seleccioná una clase',
+        message: 'Abrí una clase para ver sus sesiones.',
       );
     }
 
@@ -885,7 +887,7 @@ class _NoUpcomingSessions extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       'Generá las sesiones desde los horarios para que los '
-                      'alumnos puedan comprar su acceso.',
+                      'estudiantes puedan comprar su acceso.',
                       style: TextStyle(
                         color: context.textMuted,
                         fontSize: 12.5,
@@ -1172,7 +1174,7 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// Publicación de la clase: pago por QR desde la propia organización o, si ya
+/// Publicación de la clase: pago por QR desde la propia academia o, si ya
 /// está pagada / publicada, la acción directa.
 class _PublicationCard extends ConsumerStatefulWidget {
   const _PublicationCard({required this.danceClass});

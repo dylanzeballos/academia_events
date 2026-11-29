@@ -8,6 +8,7 @@ import '../../../core/utils/theme_extensions.dart';
 import '../../../data/models/event_model.dart';
 import '../../../providers/events_provider.dart';
 import '../../../providers/layout_mode_provider.dart';
+import '../../../providers/organization_provider.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/app_error_state.dart';
 import '../../../shared/widgets/app_feedback.dart';
@@ -123,6 +124,11 @@ class EventDetailView extends ConsumerWidget {
     final eventAsync = ref.watch(eventDetailProvider(eventId));
     final isAcademyMode =
         ref.watch(effectiveLayoutModeProvider) == AppLayoutMode.academy;
+    final myRole = ref.watch(myOrgRoleProvider);
+    final canManageEvents = myRole?.canManageEvents ?? false;
+    final canManageAccessPoints = myRole?.canManageAccessPoints ?? false;
+    final canPublishEvents = myRole?.canPublishEvents ?? false;
+    final canTakeAttendance = myRole?.canTakeAttendance ?? false;
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
@@ -143,7 +149,7 @@ class EventDetailView extends ConsumerWidget {
               Text('Evento', style: TextStyle(color: context.textOnBg)),
         ),
         actions: [
-          if (isAcademyMode)
+          if (isAcademyMode && canManageAccessPoints)
             eventAsync.maybeWhen(
               data: (event) => IconButton(
                 tooltip: 'Puntos de acceso',
@@ -163,7 +169,7 @@ class EventDetailView extends ConsumerWidget {
               ),
               orElse: () => const SizedBox.shrink(),
             ),
-          if (isAcademyMode)
+          if (isAcademyMode && canTakeAttendance)
             eventAsync.maybeWhen(
               data: (event) => IconButton(
                 tooltip: 'Ver asistencia',
@@ -179,7 +185,7 @@ class EventDetailView extends ConsumerWidget {
               ),
               orElse: () => const SizedBox.shrink(),
             ),
-          if (isAcademyMode)
+          if (isAcademyMode && canPublishEvents)
             eventAsync.maybeWhen(
               data: (event) {
                 final suspended = event.moderationStatus == 'suspended';
@@ -199,7 +205,7 @@ class EventDetailView extends ConsumerWidget {
               },
               orElse: () => const SizedBox.shrink(),
             ),
-          if (isAcademyMode)
+          if (isAcademyMode && canManageEvents)
             eventAsync.maybeWhen(
               data: (event) => IconButton(
                 icon: const Icon(Icons.delete_outline, color: AppColors.error),
@@ -220,7 +226,7 @@ class EventDetailView extends ConsumerWidget {
       ),
       bottomNavigationBar: eventAsync.maybeWhen(
         data: (event) {
-          if (isAcademyMode) {
+          if (isAcademyMode && canPublishEvents) {
             if (event.moderationStatus == 'suspended') return null;
             if (event.status == 'draft') {
               return EventPublishActionBar(event: event);
@@ -320,7 +326,7 @@ class _EventDetailContent extends StatelessWidget {
       if (!launched && context.mounted) {
         AppFeedback.error(
           context,
-          'No se pudo abrir el archivo PDF. Verifica tu conexión.',
+          'No se pudo abrir el archivo PDF. Verificá tu conexión.',
         );
       }
     } catch (e) {
@@ -494,7 +500,7 @@ class _EventDetailContent extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Reglamento y Código de Vestimenta',
+                                  'Reglamento y código de vestimenta',
                                   style: TextStyle(
                                     color: context.textOnBg,
                                     fontWeight: FontWeight.bold,
@@ -502,7 +508,7 @@ class _EventDetailContent extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'Toca para ver el documento oficial del evento',
+                                  'Tocá para ver el documento oficial del evento',
                                   style: TextStyle(
                                     color: context.textMuted,
                                     fontSize: 11,
@@ -589,7 +595,7 @@ class _OrganizerStatusBanner extends StatelessWidget {
             child: Text(
               isDraft
                   ? 'Borrador: Este evento aún no es visible para el público.'
-                  : 'Publicado: Visible y habilitado para compra de entradas.',
+                  : 'Publicado: visible y habilitado para la compra de entradas.',
               style: const TextStyle(
                 color: AppColors.onPrimary,
                 fontSize: 12,

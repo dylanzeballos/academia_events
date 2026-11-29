@@ -35,7 +35,7 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
     final orgsAsync = ref.watch(myOrganizationsProvider);
 
     // Garantiza una academia seleccionada (o válida) sin depender de que el
-    // provider de organizaciones vuelva a emitir.
+    // provider de academias vuelva a emitir.
     final orgs = orgsAsync.value;
     if (orgs != null && orgs.isNotEmpty) {
       final isValid = orgs.any((o) => o.organization.id == selectedOrgId);
@@ -81,7 +81,11 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
 
     final statsAsync = ref.watch(orgStatsProvider);
     final myRole = ref.watch(myOrgRoleProvider);
-    final canManage = myRole?.canManageMembers ?? false;
+    final canManageTeam = myRole?.canManageMembers ?? false;
+    final canManageContent =
+        (myRole?.canManageClasses ?? false) ||
+        (myRole?.canManageEvents ?? false);
+    final canCheckIn = myRole?.canTakeAttendance ?? false;
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
@@ -126,7 +130,7 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // 1. Selector de Organización
+                  // 1. Selector de Academia
                   DashboardOrgSelector(
                     orgs: orgs,
                     selectedOrgId: selectedOrgId,
@@ -144,7 +148,11 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
                   const SizedBox(height: 18),
 
                   // 3. Acciones Rápidas
-                  DashboardQuickActions(canManage: canManage),
+                  DashboardQuickActions(
+                    canManageContent: canManageContent,
+                    canManageTeam: canManageTeam,
+                    canCheckIn: canCheckIn,
+                  ),
                   const SizedBox(height: 20),
 
                   // 4. Estadísticas (Grid)
@@ -245,7 +253,7 @@ class _TodayBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Operación de Hoy',
+                  'Operación de hoy',
                   style: TextStyle(
                     color: context.textOnBg,
                     fontSize: 14,
@@ -254,7 +262,7 @@ class _TodayBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Hoy tienes $activeCount sesiones • Check-in QR activo',
+                  'Hoy tenés $activeCount sesiones • Check-in QR activo',
                   style: TextStyle(color: context.textMuted, fontSize: 12),
                 ),
               ],

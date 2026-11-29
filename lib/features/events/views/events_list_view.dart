@@ -41,14 +41,20 @@ class EventsListView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final eventsAsync = ref.watch(orgEventsProvider);
     final myRole = ref.watch(myOrgRoleProvider);
-    final canManage = myRole?.canManageClasses ?? false;
+    final canManage = myRole?.canManageEvents ?? false;
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
       appBar: AppBar(
         backgroundColor: context.cardBg,
         elevation: 0,
-        title: Text('Eventos', style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold)),
+        title: Text(
+          'Eventos',
+          style: TextStyle(
+            color: context.textOnBg,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         actions: [
           IconButton(
             icon: Icon(Icons.refresh, color: context.textMuted),
@@ -68,10 +74,12 @@ class EventsListView extends ConsumerWidget {
               icon: Icons.event_outlined,
               title: 'Sin eventos',
               message: canManage
-                  ? 'Organiza y publica tu primer evento.'
+                  ? 'Organizá y publica tu primer evento.'
                   : 'Todavía no hay eventos para mostrar.',
               actionLabel: canManage ? 'Crear evento' : null,
-              onAction: canManage ? () => _navigateToCreate(context, ref) : null,
+              onAction: canManage
+                  ? () => _navigateToCreate(context, ref)
+                  : null,
             );
           }
 
@@ -160,22 +168,34 @@ class _EventTile extends StatelessWidget {
                     Row(
                       children: [
                         if (event.categoryName != null) ...[
-                          Icon(Icons.category_outlined,
-                              size: 12, color: context.textMuted),
+                          Icon(
+                            Icons.category_outlined,
+                            size: 12,
+                            color: context.textMuted,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             event.categoryName!,
-                            style: TextStyle(color: context.textMuted, fontSize: 12),
+                            style: TextStyle(
+                              color: context.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                           const SizedBox(width: 8),
                         ],
                         if (event.capacity != null) ...[
-                          Icon(Icons.people_outline,
-                              size: 12, color: context.textMuted),
+                          Icon(
+                            Icons.people_outline,
+                            size: 12,
+                            color: context.textMuted,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             '${event.capacity} pers.',
-                            style: TextStyle(color: context.textMuted, fontSize: 12),
+                            style: TextStyle(
+                              color: context.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ],
@@ -194,7 +214,9 @@ class _EventTile extends StatelessWidget {
                 child: Text(
                   event.isPublished ? 'Publicado' : 'Borrador',
                   style: TextStyle(
-                    color: event.isPublished ? AppColors.success : context.textMuted,
+                    color: event.isPublished
+                        ? AppColors.success
+                        : context.textMuted,
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),

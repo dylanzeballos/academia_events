@@ -12,46 +12,74 @@ import '../../../../providers/organization_provider.dart';
 import '../../../../shared/widgets/app_feedback.dart';
 
 class DashboardQuickActions extends ConsumerWidget {
-  const DashboardQuickActions({super.key, required this.canManage});
+  const DashboardQuickActions({
+    super.key,
+    required this.canManageContent,
+    required this.canManageTeam,
+    required this.canCheckIn,
+  });
 
-  final bool canManage;
+  final bool canManageContent;
+  final bool canManageTeam;
+  final bool canCheckIn;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final actions = <Widget>[];
+
+    if (canManageContent) {
+      actions.add(
+        _ChipAction(
+          icon: Icons.add_circle_outline_rounded,
+          label: '+ Clase',
+          color: AppColors.primary,
+          onTap: () async {
+            // Navega en pantalla completa tapando la barra inferior
+            await context.push(AppRoutes.classCreate);
+            ref.invalidate(orgClassesProvider);
+            ref.invalidate(orgWeeklyScheduleEntriesProvider);
+          },
+        ),
+      );
+      actions.add(
+        _ChipAction(
+          icon: Icons.celebration_outlined,
+          label: '+ Evento',
+          color: AppColors.secondary,
+          onTap: () => context.push(AppRoutes.eventCreate),
+        ),
+      );
+    }
+
+    if (canManageTeam) {
+      actions.add(
+        _ChipAction(
+          icon: Icons.group_add_outlined,
+          label: 'Invitar',
+          color: AppColors.warning,
+          onTap: () => _showInviteDialog(context, ref),
+        ),
+      );
+    }
+
+    if (actions.isEmpty && canCheckIn) {
+      actions.add(
+        _ChipAction(
+          icon: Icons.qr_code_scanner_rounded,
+          label: 'Check-in',
+          color: AppColors.success,
+          onTap: () => context.push(AppRoutes.academyCheckin),
+        ),
+      );
+    }
+
+    if (actions.isEmpty) return const SizedBox.shrink();
+
     return Row(
       children: [
-        Expanded(
-          child: _ChipAction(
-            icon: Icons.add_circle_outline_rounded,
-            label: '+ Clase',
-            color: AppColors.primary,
-            onTap: () async {
-              // Navega en pantalla completa tapando la barra inferior
-              await context.push(AppRoutes.classCreate);
-              ref.invalidate(orgClassesProvider);
-              ref.invalidate(orgWeeklyScheduleEntriesProvider);
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _ChipAction(
-            icon: Icons.celebration_outlined,
-            label: '+ Evento',
-            color: AppColors.secondary,
-            onTap: () => context.push(AppRoutes.eventCreate),
-          ),
-        ),
-        if (canManage) ...[
-          const SizedBox(width: 8),
-          Expanded(
-            child: _ChipAction(
-              icon: Icons.group_add_outlined,
-              label: 'invitar',
-              color: AppColors.warning,
-              onTap: () => _showInviteDialog(context, ref),
-            ),
-          ),
+        for (var i = 0; i < actions.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(child: actions[i]),
         ],
       ],
     );
@@ -82,7 +110,10 @@ class DashboardQuickActions extends ConsumerWidget {
                   labelText: 'Correo electrónico',
                   hintText: 'correo@ejemplo.com',
                   labelStyle: TextStyle(color: context.textMuted),
-                  prefixIcon: Icon(Icons.email_outlined, color: context.textMuted),
+                  prefixIcon: Icon(
+                    Icons.email_outlined,
+                    color: context.textMuted,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -93,14 +124,22 @@ class DashboardQuickActions extends ConsumerWidget {
                 decoration: InputDecoration(
                   labelText: 'Rol asignado',
                   labelStyle: TextStyle(color: context.textMuted),
-                  prefixIcon: Icon(Icons.work_outline, color: context.textMuted),
+                  prefixIcon: Icon(
+                    Icons.work_outline,
+                    color: context.textMuted,
+                  ),
                 ),
                 items: MemberRole.values
                     .where((r) => !r.isOwner)
-                    .map((r) => DropdownMenuItem(
-                          value: r.value,
-                          child: Text(r.displayName, style: TextStyle(color: context.textOnBg)),
-                        ))
+                    .map(
+                      (r) => DropdownMenuItem(
+                        value: r.value,
+                        child: Text(
+                          r.displayName,
+                          style: TextStyle(color: context.textOnBg),
+                        ),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) setDialogState(() => selectedRole = v);
@@ -111,7 +150,10 @@ class DashboardQuickActions extends ConsumerWidget {
           actions: [
             TextButton(
               onPressed: sending ? null : () => Navigator.pop(ctx),
-              child: Text('Cancelar', style: TextStyle(color: context.textMuted)),
+              child: Text(
+                'Cancelar',
+                style: TextStyle(color: context.textMuted),
+              ),
             ),
             FilledButton(
               onPressed: sending
@@ -119,7 +161,7 @@ class DashboardQuickActions extends ConsumerWidget {
                   : () async {
                       final email = emailCtrl.text.trim();
                       if (email.isEmpty || !email.contains('@')) {
-                        AppFeedback.warning(ctx, 'Ingresa un correo válido.');
+                        AppFeedback.warning(ctx, 'Ingresá un correo válido.');
                         return;
                       }
 
