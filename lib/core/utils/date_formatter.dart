@@ -69,7 +69,7 @@ class DateFormatter {
   static int durationMinutes(DateTime start, DateTime end) =>
       end.difference(start).inMinutes;
 
-  /// ¿El tramo [start]–[end] tocá el día [day] (inclusive si cruza la
+  /// ¿El tramo [start]–[end] toca el día [day] (inclusive si cruza la
   /// medianoche o dura varios días)?
   static bool rangeCoversDay(DateTime start, DateTime end, DateTime day) {
     final localStart = start.toLocal();
@@ -81,7 +81,7 @@ class DateFormatter {
 
   /// Recorta el tramo [start]–[end] al día [day] y devuelve los minutos desde
   /// la medianoche del inicio y del fin (el fin puede ser 1440 para "00:00 del
-  /// día siguiente"). Devuelve `null` si el tramo no tocá ese día.
+  /// día siguiente"). Devuelve `null` si el tramo no toca ese día.
   ///
   /// Permite dibujar eventos multi-día correctamente: el día de inicio se
   /// muestra desde la hora real hasta fin de día, y los días posteriores
