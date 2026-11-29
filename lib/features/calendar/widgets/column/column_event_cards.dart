@@ -27,7 +27,7 @@ class ColumnEventBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeColor = _color;
     final price = event.startingPrice;
-    final priceLabel = price != null ? '\$${price.toInt()} USD' : 'Free';
+    final priceLabel = price != null ? 'Bs ${price.toInt()}' : 'Gratis';
 
     return GestureDetector(
       onTap: onTap,
@@ -291,7 +291,7 @@ void showClusterSheet(BuildContext context, List<EventModel> events) {
                       final event = sorted[i];
                       final color = AppColors.colorForOrganization(event.organizationId);
                       final price = event.startingPrice;
-                      final priceLabel = price != null ? '\$${price.toInt()} Bs' : 'Free';
+                      final priceLabel = price != null ? 'Bs ${price.toInt()}' : 'Gratis';
 
                       return GestureDetector(
                         onTap: () {
