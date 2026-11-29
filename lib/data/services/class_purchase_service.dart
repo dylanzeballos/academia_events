@@ -105,7 +105,7 @@ class ClassPurchaseService {
     }
   }
 
-  /// Creá o actualizá el plan VIP (solo owner/admin/manager de la org).
+  /// Crea o actualiza el plan VIP (solo owner/admin/manager de la org).
   Future<String> saveVipPlan({
     required String organizationId,
     required String name,

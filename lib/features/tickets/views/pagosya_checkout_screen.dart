@@ -103,7 +103,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
     _attempts++;
     _polling = true;
 
-    // El sondeo silencioso no tocá el estado visual: así el QR no parpadea.
+    // El sondeo silencioso no toca el estado visual: así el QR no parpadea.
     if (!silent) setState(() => _checking = true);
 
     try {

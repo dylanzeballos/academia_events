@@ -139,7 +139,7 @@ class AdminService {
 
   // ─── Categorías de eventos ─────────────────────────
 
-  /// Creá una categoría si [id] es null; si no, la actualizá. Devuelve el id.
+  /// Crea una categoría si [id] es null; si no, la actualiza. Devuelve el id.
   Future<String> saveEventCategory({
     String? id,
     required String name,
@@ -166,7 +166,7 @@ class AdminService {
     return (response as List).cast<Map<String, dynamic>>();
   }
 
-  /// Creá un plan si [id] es null; si no, lo actualizá. Devuelve el id.
+  /// Crea un plan si [id] es null; si no, lo actualiza. Devuelve el id.
   Future<String> saveMembershipPlan({
     String? id,
     required String name,
