@@ -13,6 +13,7 @@ class StudentTicketsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       backgroundColor: context.scaffoldBg,
       appBar: AppBar(
@@ -27,7 +28,14 @@ class StudentTicketsView extends StatelessWidget {
           ),
         ),
       ),
-      body: const SafeArea(child: EventTicketsTab()),
+      body: SafeArea(
+        // Recrea la lista al cambiar claro/oscuro. Sin esto, la rama del
+        // StatefulShellRoute puede conservar los colores del tema anterior.
+        child: KeyedSubtree(
+          key: ValueKey('student_tickets_${brightness.name}'),
+          child: const EventTicketsTab(),
+        ),
+      ),
     );
   }
 }
