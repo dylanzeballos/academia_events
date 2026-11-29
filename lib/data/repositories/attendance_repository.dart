@@ -10,11 +10,17 @@ abstract interface class IAttendanceRepository {
     String organizationId,
     DateTime month,
   );
+  Future<void> recordAttendance({
+    required String enrollmentId,
+    required String sessionId,
+    required String status,
+    String? notes,
+  });
 }
 
 class AttendanceRepository implements IAttendanceRepository {
   const AttendanceRepository({AttendanceService? service})
-      : _service = service ?? const AttendanceService();
+    : _service = service ?? const AttendanceService();
 
   final AttendanceService _service;
 
@@ -30,6 +36,18 @@ class AttendanceRepository implements IAttendanceRepository {
   Future<VipAttendanceData> fetchOrgVipAttendance(
     String organizationId,
     DateTime month,
-  ) =>
-      _service.fetchOrgVipAttendance(organizationId, month);
+  ) => _service.fetchOrgVipAttendance(organizationId, month);
+
+  @override
+  Future<void> recordAttendance({
+    required String enrollmentId,
+    required String sessionId,
+    required String status,
+    String? notes,
+  }) => _service.recordAttendance(
+    enrollmentId: enrollmentId,
+    sessionId: sessionId,
+    status: status,
+    notes: notes,
+  );
 }

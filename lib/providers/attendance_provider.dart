@@ -21,7 +21,7 @@ final classAttendanceProvider =
   return ref.read(attendanceRepositoryProvider).fetchClassAttendance(classId);
 });
 
-/// Informe VIP mensual de una organización: alumnos con pase activo y su
+/// Informe VIP mensual de una academia: estudiantes con pase activo y su
 /// check-in por clase en el mes. La clave es `(organizationId, mes)`.
 final orgVipAttendanceProvider =
     FutureProvider.family<VipAttendanceData, (String, DateTime)>((ref, key) {
