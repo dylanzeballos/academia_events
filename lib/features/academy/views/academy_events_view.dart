@@ -26,8 +26,14 @@ class AcademyEventsView extends ConsumerWidget {
     }
   }
 
-  Future<void> _navigateToDetail(BuildContext context, WidgetRef ref, String eventId) async {
-    final result = await context.push<bool>('${AppRoutes.eventDetail}/$eventId');
+  Future<void> _navigateToDetail(
+    BuildContext context,
+    WidgetRef ref,
+    String eventId,
+  ) async {
+    final result = await context.push<bool>(
+      '${AppRoutes.eventDetail}/$eventId',
+    );
     if (result == true || context.mounted) {
       ref.invalidate(orgEventsProvider);
     }
@@ -37,7 +43,7 @@ class AcademyEventsView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final eventsAsync = ref.watch(orgEventsProvider);
     final myRole = ref.watch(myOrgRoleProvider);
-    final canManage = myRole?.canManageClasses ?? false;
+    final canManage = myRole?.canManageEvents ?? false;
     final now = DateTime.now();
 
     return Scaffold(
@@ -56,7 +62,11 @@ class AcademyEventsView extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Eventos Concluidos',
-            icon: Icon(Icons.history_rounded, color: context.textOnBg, size: 24),
+            icon: Icon(
+              Icons.history_rounded,
+              color: context.textOnBg,
+              size: 24,
+            ),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -80,7 +90,9 @@ class AcademyEventsView extends ConsumerWidget {
         ),
         data: (allEvents) {
           // Filtrar solo los activos (la fecha de fin aún no expiró)
-          final activeEvents = allEvents.where((e) => !e.endTime.isBefore(now)).toList();
+          final activeEvents = allEvents
+              .where((e) => !e.endTime.isBefore(now))
+              .toList();
 
           // El último creado de primero
           activeEvents.sort((a, b) {
@@ -94,10 +106,12 @@ class AcademyEventsView extends ConsumerWidget {
               icon: Icons.event_available_outlined,
               title: 'Sin eventos activos',
               message: canManage
-                  ? 'Organiza y publica tu primer evento.'
+                  ? 'Organizá y publica tu primer evento.'
                   : 'No hay eventos disponibles por el momento.',
               actionLabel: canManage ? 'Crear evento' : null,
-              onAction: canManage ? () => _navigateToCreate(context, ref) : null,
+              onAction: canManage
+                  ? () => _navigateToCreate(context, ref)
+                  : null,
             );
           }
 
@@ -113,6 +127,7 @@ class AcademyEventsView extends ConsumerWidget {
                 return AcademyEventCardItem(
                   event: event,
                   isArchived: false,
+                  showAttendance: myRole?.canTakeAttendance ?? false,
                   onTap: () => _navigateToDetail(context, ref, event.id),
                 );
               },
@@ -137,16 +152,28 @@ class AcademyEventCardItem extends StatelessWidget {
     required this.event,
     required this.onTap,
     this.isArchived = false,
+    this.showAttendance = true,
   });
 
   final EventModel event;
   final VoidCallback onTap;
   final bool isArchived;
+  final bool showAttendance;
 
   String _formatDate(DateTime dt) {
     const months = [
-      'Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun',
-      'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'
+      'Ene',
+      'Feb',
+      'Mar',
+      'Abr',
+      'May',
+      'Jun',
+      'Jul',
+      'Ago',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dic',
     ];
     final day = dt.day.toString().padLeft(2, '0');
     final month = months[dt.month - 1];
@@ -157,7 +184,8 @@ class AcademyEventCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasCover = event.coverImageUrl != null && event.coverImageUrl!.isNotEmpty;
+    final hasCover =
+        event.coverImageUrl != null && event.coverImageUrl!.isNotEmpty;
 
     return Container(
       decoration: BoxDecoration(
@@ -182,7 +210,9 @@ class AcademyEventCardItem extends StatelessWidget {
             children: [
               // Banner con Badges flotantes
               ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
                 child: Stack(
                   children: [
                     AspectRatio(
@@ -191,7 +221,8 @@ class AcademyEventCardItem extends StatelessWidget {
                           ? Image.network(
                               event.coverImageUrl!,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => _fallbackBanner(context),
+                              errorBuilder: (_, _, _) =>
+                                  _fallbackBanner(context),
                             )
                           : _fallbackBanner(context),
                     ),
@@ -210,21 +241,32 @@ class AcademyEventCardItem extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (event.categoryName != null && event.categoryName!.isNotEmpty)
+                    if (event.categoryName != null &&
+                        event.categoryName!.isNotEmpty)
                       Positioned(
                         top: 12,
                         left: 12,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.65),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.white24, width: 0.8),
+                            border: Border.all(
+                              color: Colors.white24,
+                              width: 0.8,
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.label_outline_rounded, size: 12, color: Colors.white),
+                              const Icon(
+                                Icons.label_outline_rounded,
+                                size: 12,
+                                color: Colors.white,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 event.categoryName!,
@@ -242,11 +284,16 @@ class AcademyEventCardItem extends StatelessWidget {
                       top: 12,
                       right: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: isArchived
                               ? Colors.black87
-                              : (event.isPublished ? AppColors.success : Colors.grey.shade800),
+                              : (event.isPublished
+                                    ? AppColors.success
+                                    : Colors.grey.shade800),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -265,15 +312,24 @@ class AcademyEventCardItem extends StatelessWidget {
                       bottom: 10,
                       left: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: isArchived ? Colors.grey.shade700 : AppColors.primary,
+                          color: isArchived
+                              ? Colors.grey.shade700
+                              : AppColors.primary,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.calendar_today_rounded, size: 12, color: Colors.white),
+                            const Icon(
+                              Icons.calendar_today_rounded,
+                              size: 12,
+                              color: Colors.white,
+                            ),
                             const SizedBox(width: 6),
                             Text(
                               _formatDate(event.startTime),
@@ -302,7 +358,9 @@ class AcademyEventCardItem extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: isArchived ? context.textMuted : context.textOnBg,
+                        color: isArchived
+                            ? context.textMuted
+                            : context.textOnBg,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -311,16 +369,27 @@ class AcademyEventCardItem extends StatelessWidget {
                     Row(
                       children: [
                         if (event.capacity != null) ...[
-                          Icon(Icons.people_outline_rounded, size: 14, color: context.textMuted),
+                          Icon(
+                            Icons.people_outline_rounded,
+                            size: 14,
+                            color: context.textMuted,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             '${event.capacity} cupos',
-                            style: TextStyle(color: context.textMuted, fontSize: 12),
+                            style: TextStyle(
+                              color: context.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                           const SizedBox(width: 14),
                         ],
                         if (event.startingPrice != null) ...[
-                          Icon(Icons.confirmation_number_outlined, size: 14, color: AppColors.primary),
+                          Icon(
+                            Icons.confirmation_number_outlined,
+                            size: 14,
+                            color: AppColors.primary,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             event.startingPrice == 0
@@ -334,23 +403,33 @@ class AcademyEventCardItem extends StatelessWidget {
                           ),
                         ],
                         const Spacer(),
-                        TextButton.icon(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => EventAttendanceView(
-                                eventId: event.id,
-                                eventTitle: event.title,
+                        if (showAttendance)
+                          TextButton.icon(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => EventAttendanceView(
+                                  eventId: event.id,
+                                  eventTitle: event.title,
+                                ),
                               ),
                             ),
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primary,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                            icon: const Icon(
+                              Icons.assessment_outlined,
+                              size: 16,
+                            ),
+                            label: const Text(
+                              'Ver asistencia',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
                           ),
-                          style: TextButton.styleFrom(
-                            foregroundColor: AppColors.primary,
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            visualDensity: VisualDensity.compact,
-                          ),
-                          icon: const Icon(Icons.assessment_outlined, size: 16),
-                          label: const Text('Ver asistencia', style: TextStyle(fontWeight: FontWeight.bold)),
-                        ),
                       ],
                     ),
                   ],
@@ -370,7 +449,11 @@ class AcademyEventCardItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.event_note_rounded, size: 36, color: AppColors.primary.withValues(alpha: 0.5)),
+            Icon(
+              Icons.event_note_rounded,
+              size: 36,
+              color: AppColors.primary.withValues(alpha: 0.5),
+            ),
             const SizedBox(height: 4),
             Text(
               event.title.isNotEmpty ? event.title : 'Evento',

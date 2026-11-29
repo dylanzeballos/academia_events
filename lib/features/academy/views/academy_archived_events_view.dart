@@ -7,6 +7,7 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../providers/events_provider.dart';
+import '../../../providers/organization_provider.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_error_state.dart';
@@ -19,6 +20,7 @@ class AcademyArchivedEventsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final eventsAsync = ref.watch(orgEventsProvider);
+    final myRole = ref.watch(myOrgRoleProvider);
     final now = DateTime.now();
 
     return Scaffold(
@@ -27,7 +29,11 @@ class AcademyArchivedEventsView extends ConsumerWidget {
         backgroundColor: context.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: context.textOnBg, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: context.textOnBg,
+            size: 20,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -54,7 +60,9 @@ class AcademyArchivedEventsView extends ConsumerWidget {
         ),
         data: (allEvents) {
           // Filtrar únicamente los eventos pasados
-          final finishedEvents = allEvents.where((e) => e.endTime.isBefore(now)).toList();
+          final finishedEvents = allEvents
+              .where((e) => e.endTime.isBefore(now))
+              .toList();
 
           // Ordenar los concluidos del más reciente al más antiguo
           finishedEvents.sort((a, b) => b.endTime.compareTo(a.endTime));
@@ -79,6 +87,7 @@ class AcademyArchivedEventsView extends ConsumerWidget {
                 return AcademyEventCardItem(
                   event: event,
                   isArchived: true,
+                  showAttendance: myRole?.canTakeAttendance ?? false,
                   onTap: () {
                     context.push('${AppRoutes.eventDetail}/${event.id}');
                   },

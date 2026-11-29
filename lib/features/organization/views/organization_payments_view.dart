@@ -16,7 +16,7 @@ import '../widgets/pagosya_bank_status_card.dart';
 import '../widgets/pagosya_onboarding_card.dart';
 import '../widgets/pagosya_payments_actions.dart';
 
-/// Cobros QR de la organización (PagosYa SaaS).
+/// Cobros QR de la academia (PagosYa SaaS).
 /// El comercio conecta su propio banco; la plataforma solo lo acompaña.
 class OrganizationPaymentsView extends ConsumerStatefulWidget {
   const OrganizationPaymentsView({super.key, required this.organizationId});
@@ -76,8 +76,7 @@ class _OrganizationPaymentsViewState
 
       if (!mounted) return;
       setState(() {
-        _canManage =
-            role != null && const {'owner', 'admin', 'manager'}.contains(role);
+        _canManage = role != null && const {'owner', 'admin'}.contains(role);
         _account = results[1] as Map<String, dynamic>?;
         _loading = false;
       });
@@ -157,7 +156,7 @@ class _OrganizationPaymentsViewState
             ),
             const SizedBox(height: 4),
             Text(
-              'Cada organización cobra en su propio banco. PagosYa cobra la '
+              'Cada academia cobra en su propio banco. PagosYa cobra la '
               'comisión al comercio (1 % Embedded o 2 % White Label).',
               style: TextStyle(
                 color: context.textMuted,
@@ -200,11 +199,11 @@ class _OrganizationPaymentsViewState
               const AppInfoCard(
                 icon: Icons.info_outline,
                 color: AppColors.primary,
-                title: 'Cómo funciona el alta',
+                title: 'Cómo funciona la conexión',
                 message:
                     'El enlace bancario vence a los 30 minutos. El titular acepta '
                     'las condiciones, completa los datos BANECO y firma. Cuando el '
-                    'banco entrega las credenciales, vuelve a este menú para '
+                    'banco entrega las credenciales, volvé a este menú para '
                     'guardarlas. Solo bank.status = connected habilita cobros.',
               ),
               const SizedBox(height: 12),

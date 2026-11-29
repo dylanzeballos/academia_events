@@ -41,11 +41,11 @@ class OrganizationMemberModel {
   }
 
   Map<String, dynamic> toJson() => {
-        'organization_id': organizationId,
-        'user_id': userId,
-        'role': role.value,
-        'is_active': isActive,
-      };
+    'organization_id': organizationId,
+    'user_id': userId,
+    'role': role.value,
+    'is_active': isActive,
+  };
 
   OrganizationMemberModel copyWith({MemberRole? role, bool? isActive}) {
     return OrganizationMemberModel(
@@ -64,55 +64,80 @@ class OrganizationMemberModel {
 
 enum MemberRole {
   owner,
-  manager,
+  admin,
   instructor,
-  staff,
-  eventManager,
-  checkInStaff;
+  checkInStaff,
+  member;
 
+  /// Valores reales del enum `organization_member_role` en Postgres.
   static MemberRole fromString(String value) => switch (value) {
-        'owner' => MemberRole.owner,
-        'manager' => MemberRole.manager,
-        'instructor' => MemberRole.instructor,
-        'staff' => MemberRole.staff,
-        'event_manager' => MemberRole.eventManager,
-        'check_in_staff' => MemberRole.checkInStaff,
-        _ => MemberRole.staff,
-      };
+    'owner' => MemberRole.owner,
+    'admin' => MemberRole.admin,
+    'instructor' => MemberRole.instructor,
+    'check_in_staff' => MemberRole.checkInStaff,
+    'member' => MemberRole.member,
+    _ => MemberRole.member,
+  };
 
   String get value => switch (this) {
-        MemberRole.owner => 'owner',
-        MemberRole.manager => 'manager',
-        MemberRole.instructor => 'instructor',
-        MemberRole.staff => 'staff',
-        MemberRole.eventManager => 'event_manager',
-        MemberRole.checkInStaff => 'check_in_staff',
-      };
+    MemberRole.owner => 'owner',
+    MemberRole.admin => 'admin',
+    MemberRole.instructor => 'instructor',
+    MemberRole.checkInStaff => 'check_in_staff',
+    MemberRole.member => 'member',
+  };
 
   String get displayName => switch (this) {
-        MemberRole.owner => 'Propietario',
-        MemberRole.manager => 'Gerente',
-        MemberRole.instructor => 'Instructor',
-        MemberRole.staff => 'Staff',
-        MemberRole.eventManager => 'Gestor de Eventos',
-        MemberRole.checkInStaff => 'Staff de Check-in',
-      };
+    MemberRole.owner => 'Propietario',
+    MemberRole.admin => 'Administrador',
+    MemberRole.instructor => 'Instructor',
+    MemberRole.checkInStaff => 'Personal de acceso',
+    MemberRole.member => 'Miembro',
+  };
 
-  bool get canEditOrg => this == MemberRole.owner || this == MemberRole.manager;
+  bool get canEditOrg => this == MemberRole.owner || this == MemberRole.admin;
   bool get canManageMembers =>
-      this == MemberRole.owner || this == MemberRole.manager;
+      this == MemberRole.owner || this == MemberRole.admin;
+
+  /// Crear/editar/eliminar clases, horarios, sesiones y eventos.
   bool get canManageClasses =>
       this == MemberRole.owner ||
-      this == MemberRole.manager ||
+      this == MemberRole.admin ||
       this == MemberRole.instructor;
   bool get canManageSchedules =>
       this == MemberRole.owner ||
-      this == MemberRole.manager ||
+      this == MemberRole.admin ||
       this == MemberRole.instructor;
   bool get canCancelSession =>
       this == MemberRole.owner ||
-      this == MemberRole.manager ||
+      this == MemberRole.admin ||
       this == MemberRole.instructor;
+  bool get canManageEvents =>
+      this == MemberRole.owner ||
+      this == MemberRole.admin ||
+      this == MemberRole.instructor;
+  bool get canManageAccessPoints =>
+      this == MemberRole.owner || this == MemberRole.admin;
+
+  /// Publicar/suspender eventos: sigue siendo owner/admin (implica pagos y
+  /// moderación de la plataforma).
+  bool get canPublishEvents =>
+      this == MemberRole.owner || this == MemberRole.admin;
+
+  /// Ver reportes y escanear QR de cualquier clase/evento de la academia.
+  bool get canTakeAttendance =>
+      this == MemberRole.owner ||
+      this == MemberRole.admin ||
+      this == MemberRole.instructor ||
+      this == MemberRole.checkInStaff;
+
+  /// Marcar asistencia manual (presente/tarde/ausente). El check-in staff
+  /// registra por QR, no edita la planilla.
+  bool get canRecordAttendance =>
+      this == MemberRole.owner ||
+      this == MemberRole.admin ||
+      this == MemberRole.instructor;
+
   bool get canChangeRoles => this == MemberRole.owner;
   bool get isOwner => this == MemberRole.owner;
 }
