@@ -108,8 +108,8 @@ class CheckInService {
         msg.contains('permission') ||
         msg.contains('row-level security') ||
         msg.contains('authorization')) {
-      return 'No tienes autorización para realizar esta acción.';
+      return 'No tenés autorización para realizar esta acción.';
     }
-    return 'No se pudo completar la operación. Intenta de nuevo.';
+    return 'No se pudo completar la operación. Intentá de nuevo.';
   }
 }

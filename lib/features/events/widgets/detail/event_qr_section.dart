@@ -65,7 +65,7 @@ class EventQrSection extends StatelessWidget {
         const SizedBox(height: 6),
         Center(
           child: Text(
-            'Toca para agrandar · Escanea para pagar o ingresar',
+            'Tocá para agrandar · Escaneá para pagar o ingresar',
             style: TextStyle(color: context.textMuted, fontSize: 12),
           ),
         ),

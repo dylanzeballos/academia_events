@@ -71,7 +71,7 @@ class _OrganizationDetailViewState extends ConsumerState<OrganizationDetailView>
         backgroundColor: context.scaffoldBg,
         body: Center(
           child: Text(
-            'Sin organización',
+            'Sin academia',
             style: TextStyle(color: context.textMuted),
           ),
         ),
@@ -90,7 +90,7 @@ class _OrganizationDetailViewState extends ConsumerState<OrganizationDetailView>
             backgroundColor: context.scaffoldBg,
             body: Center(
               child: Text(
-                'Organización no encontrada',
+                'Academia no encontrada',
                 style: TextStyle(color: context.textMuted),
               ),
             ),
@@ -429,7 +429,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
       if (mounted) {
         AppFeedback.error(
           context,
-          'No se pudo eliminar la imagen. Inténtalo de nuevo.',
+          'No se pudo eliminar la imagen. Intentá de nuevo.',
         );
       }
     }
@@ -556,7 +556,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             children: [
               Expanded(
                 child: Text(
-                  'Galería de la organización',
+                  'Galería de la academia',
                   style: TextStyle(
                     color: context.textOnBg,
                     fontSize: 18,
@@ -695,7 +695,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
               keyboardType: TextInputType.emailAddress,
               style: TextStyle(color: context.textOnBg),
               decoration: InputDecoration(
-                labelText: 'Email',
+                labelText: 'Correo electrónico',
                 labelStyle: TextStyle(color: context.textMuted),
               ),
             ),
@@ -755,7 +755,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             ),
             const SizedBox(height: 4),
             Text(
-              'Elige los estilos que ofrece la academia. Sirven para el filtro '
+              'Elegí los estilos que ofrece la academia. Sirven para el filtro '
               'de estilos aunque no tenga eventos.',
               style: TextStyle(color: context.textMuted, fontSize: 12),
             ),
@@ -858,7 +858,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
                 if (org.description != null && org.description!.isNotEmpty)
                   _InfoRow(label: 'Descripción', value: org.description!),
                 if (org.email != null && org.email!.isNotEmpty)
-                  _InfoRow(label: 'Email', value: org.email!),
+                  _InfoRow(label: 'Correo electrónico', value: org.email!),
                 if (org.phoneNumber != null && org.phoneNumber!.isNotEmpty)
                   _InfoRow(label: 'Teléfono', value: org.phoneNumber!),
                 if (org.websiteUrl != null && org.websiteUrl!.isNotEmpty)

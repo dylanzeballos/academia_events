@@ -91,7 +91,7 @@ class _PublicationQrDialog extends StatelessWidget {
             ],
             const SizedBox(height: 8),
             const Text(
-              'Comparte este QR o enlace con la organización. El pago se '
+              'Comparte este QR o enlace con la academia. El pago se '
               'registra automáticamente y recibirás una notificación.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12),

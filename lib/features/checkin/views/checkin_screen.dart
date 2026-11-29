@@ -159,11 +159,11 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     final sessionId = _sessionId;
 
     if (_mode == _CheckinMode.event && eventId == null) {
-      _showSnack('Selecciona un evento.');
+      _showSnack('Seleccioná un evento.');
       return;
     }
     if (_mode == _CheckinMode.class_ && sessionId == null) {
-      _showSnack('Selecciona la sesión a escanear.');
+      _showSnack('Seleccioná la sesión a escanear.');
       return;
     }
 
@@ -266,7 +266,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Selecciona dónde vas a registrar la entrada:',
+          'Seleccioná dónde vas a registrar la entrada:',
           style: TextStyle(color: context.textMuted, fontSize: 14),
         ),
         const SizedBox(height: 12),
@@ -447,7 +447,7 @@ class _EventDropdown extends StatelessWidget {
     if (events.isEmpty) {
       return const _EmptySelection(
         icon: Icons.event_busy,
-        message: 'Esta organización no tiene eventos.',
+        message: 'Esta academia no tiene eventos.',
       );
     }
 
@@ -546,7 +546,7 @@ class _AccessPointSelector extends StatelessWidget {
                 leading: Icon(Icons.lock_outline, color: context.textMuted),
                 title: Text('Acceso requerido', style: TextStyle(color: context.textOnBg)),
                 subtitle: Text(
-                  'No tienes un punto de acceso activo asignado para este evento.',
+                  'No tenés un punto de acceso activo asignado para este evento.',
                   style: TextStyle(color: context.textMuted),
                 ),
               ),
@@ -601,7 +601,7 @@ class _ClassDropdown extends StatelessWidget {
     if (classes.isEmpty) {
       return const _EmptySelection(
         icon: Icons.school_outlined,
-        message: 'Esta organización no tiene clases.',
+        message: 'Esta academia no tiene clases.',
       );
     }
 

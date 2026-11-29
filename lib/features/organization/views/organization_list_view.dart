@@ -26,7 +26,7 @@ class OrganizationListView extends ConsumerWidget {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Mis Organizaciones',
+          'Mis academias',
           style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
         ),
         actions: [
@@ -243,7 +243,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Sin organizaciones',
+              'Sin academias',
               style: TextStyle(
                 color: context.textOnBg,
                 fontSize: 18,
@@ -252,7 +252,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Crea tu primera organización para\nempezar a gestionar eventos y clases.',
+              'Creá tu primera academia para\nempezar a gestionar eventos y clases.',
               textAlign: TextAlign.center,
               style: TextStyle(color: context.textMuted, fontSize: 14),
             ),
@@ -260,7 +260,7 @@ class _EmptyState extends StatelessWidget {
             FilledButton.icon(
               onPressed: onCreate,
               icon: const Icon(Icons.add),
-              label: const Text('Crear organización', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text('Crear academia', style: TextStyle(fontWeight: FontWeight.bold)),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,

@@ -87,7 +87,7 @@ class _ViewsHistoryCardState extends State<ViewsHistoryCard> {
 
     return StatsSectionCard(
       title: 'Historial mensual',
-      subtitle: 'Toca una barra para ver el detalle',
+      subtitle: 'Tocá una barra para ver el detalle',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

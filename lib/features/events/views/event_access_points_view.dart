@@ -78,7 +78,7 @@ class _EventAccessPointsViewState extends State<EventAccessPointsView> {
                 icon: Icons.meeting_room_outlined,
                 title: 'Sin accesos',
                 message:
-                    'Este evento aún no tiene puntos de acceso. Crea el primero con el botón +.',
+                    'Este evento aún no tiene puntos de acceso. Creá el primero con el botón +.',
               );
             }
             return RefreshIndicator(
@@ -165,7 +165,7 @@ class _EventAccessPointsViewState extends State<EventAccessPointsView> {
             child: TextButton.icon(
               onPressed: () => _assignStaff(point),
               icon: const Icon(Icons.group_add_outlined),
-              label: const Text('Asignar staff'),
+              label: const Text('Asignar personal'),
               style: TextButton.styleFrom(foregroundColor: AppColors.primary),
             ),
           ),
@@ -249,7 +249,7 @@ class _EventAccessPointsViewState extends State<EventAccessPointsView> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  'Staff autorizado · ${point['name']}',
+                  'Personal autorizado · ${point['name']}',
                   style: TextStyle(color: context.textOnBg, fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -281,7 +281,7 @@ class _EventAccessPointsViewState extends State<EventAccessPointsView> {
       if (mounted) {
         AppFeedback.error(
           context,
-          'No se pudo asignar el personal. Inténtalo de nuevo.',
+          'No se pudo asignar el personal. Intentá de nuevo.',
         );
       }
     }

@@ -88,7 +88,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Crear Horario de Clase',
+          'Crear horario de clase',
           style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
         ),
       ),
@@ -136,7 +136,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     borderSide: BorderSide(color: context.divider),
                   ),
                 ),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Ingresa el nombre' : null,
+                validator: (v) => v == null || v.trim().isEmpty ? 'Ingresá el nombre' : null,
               ),
               const SizedBox(height: 14),
 
@@ -284,7 +284,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                       keyboardType: TextInputType.number,
                       style: TextStyle(color: context.textOnBg),
                       decoration: InputDecoration(
-                        labelText: 'Precio por sesión (BOB)',
+                        labelText: 'Precio por sesión (Bs)',
                         labelStyle: TextStyle(color: context.textMuted),
                         filled: true,
                         fillColor: context.cardBg,
@@ -306,7 +306,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                       keyboardType: TextInputType.number,
                       style: TextStyle(color: context.textOnBg),
                       decoration: InputDecoration(
-                        labelText: 'Cupos (Opcional)',
+                        labelText: 'Cupos (opcional)',
                         labelStyle: TextStyle(color: context.textMuted),
                         filled: true,
                         fillColor: context.cardBg,
@@ -333,7 +333,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                       keyboardType: TextInputType.number,
                       style: TextStyle(color: context.textOnBg),
                       decoration: InputDecoration(
-                        labelText: 'Precio mensual (BOB)',
+                        labelText: 'Precio mensual (Bs)',
                         helperText: '0 = no ofrecer mensual',
                         helperStyle: TextStyle(color: context.textMuted, fontSize: 11),
                         labelStyle: TextStyle(color: context.textMuted),
@@ -446,7 +446,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                   child: state.isLoading
                       ? const CircularProgressIndicator(color: AppColors.onPrimary)
                       : const Text(
-                          'Guardar Horario',
+                          'Guardar horario',
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                 ),

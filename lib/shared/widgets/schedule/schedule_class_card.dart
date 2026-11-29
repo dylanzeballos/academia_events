@@ -15,7 +15,7 @@ import '../../../providers/dance_class_provider.dart';
 /// nunca desborde cuando hay 3 o 4 clases a la misma hora.
 ///
 /// [showOrganization] reemplaza la etiqueta de ritmo por el logo y el nombre de
-/// la academia; se usa en "Mis clases", donde el alumno mezcla organizaciones.
+/// la academia; se usa en "Mis clases", donde el estudiante mezcla academias.
 class ScheduleClassCard extends StatelessWidget {
   const ScheduleClassCard({
     super.key,
@@ -34,7 +34,7 @@ class ScheduleClassCard extends StatelessWidget {
   final VoidCallback onTap;
   final bool dense;
 
-  /// Tipo de acceso del alumno (solo en "Mis clases").
+  /// Tipo de acceso del estudiante (solo en "Mis clases").
   final ClassAccess? access;
 
   /// Muestra logo + nombre de la academia (solo en "Mis clases").
@@ -48,7 +48,7 @@ class ScheduleClassCard extends StatelessWidget {
     final start = hhmm(schedule.startTime);
     final end = hhmm(schedule.endTime);
     final instructor =
-        schedule.instructorName ?? danceClass.instructorName ?? 'Sin profesor';
+        schedule.instructorName ?? danceClass.instructorName ?? 'Sin instructor';
     final statusLabel = isDraft ? 'Borrador' : 'Publicada';
     final accessLabel = access != null ? ', acceso ${access!.label}' : '';
     final orgLabel = showOrganization && danceClass.organizationName.isNotEmpty
@@ -288,7 +288,7 @@ class _OrgAvatar extends StatelessWidget {
   }
 }
 
-/// Pastilla con el tipo de acceso del alumno (VIP / Mensual / N sesiones).
+/// Pastilla con el tipo de acceso del estudiante (VIP / Mensual / N sesiones).
 class _AccessPill extends StatelessWidget {
   const _AccessPill({required this.access});
 

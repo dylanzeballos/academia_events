@@ -13,7 +13,7 @@ import 'genre_filter_bar.dart';
 import 'schedule_grid_body.dart';
 import 'student_class_schedule_view.dart';
 
-/// Horario semanal de una organización, listo para el público.
+/// Horario semanal de una academia, listo para el público.
 ///
 /// Solo incluye clases publicadas y horarios activos. Se usa en la ficha
 /// pública de la academia y en "Explorar clases".
@@ -155,7 +155,7 @@ class _WeeklyScheduleGridState extends ConsumerState<WeeklyScheduleGrid> {
     );
   }
 
-  /// Ficha rápida en modal: el alumno ve la clase sin perder el horario.
+  /// Ficha rápida en modal: el estudiante ve la clase sin perder el horario.
   void _openClassSheet(List<OrgScheduleEntry> entries, String classId) {
     final classEntries = entries
         .where((e) => e.danceClass.id == classId)

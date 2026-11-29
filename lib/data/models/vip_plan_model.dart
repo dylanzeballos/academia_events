@@ -1,4 +1,4 @@
-/// Plan VIP mensual configurado por una organización
+/// Plan VIP mensual configurado por una academia
 /// (espejo del RPC `quote_vip_membership`).
 class VipPlanModel {
   const VipPlanModel({
@@ -83,7 +83,7 @@ class VipPlanClass {
   }
 }
 
-/// Membresía VIP del usuario (espejo de `fetch_my_vip_memberships`).
+/// Pase VIP del usuario (espejo de `fetch_my_vip_memberships`).
 class VipMembershipModel {
   const VipMembershipModel({
     required this.id,

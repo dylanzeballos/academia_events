@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import 'class_pass_model.dart';
 
-/// Tipo de acceso que el alumno tiene para una clase.
+/// Tipo de acceso que el estudiante tiene para una clase.
 ///
-/// Sale de sus pases (`class_passes.pass_type`) y de las membresías VIP activas
-/// de la organización.
+/// Sale de sus pases (`class_passes.pass_type`) y de los Pases VIP activos
+/// de la academia.
 enum ClassAccessKind { vip, monthly, sessions, none }
 
 class ClassAccess {

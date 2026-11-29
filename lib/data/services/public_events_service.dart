@@ -297,7 +297,7 @@ class PublicEventsService {
 
     final data = (response as List).cast<Map<String, dynamic>>();
 
-    // El carrusel es un beneficio de membresía: solo se muestran organizaciones
+    // El carrusel es un beneficio de membresía: solo se muestran academias
     // con una suscripción activa vigente. Si la consulta falla, no se oculta
     // ninguna para no romper el calendario.
     Set<String> membershipOrgIds = <String>{};

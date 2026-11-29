@@ -18,7 +18,7 @@ class AcademyTeachersView extends StatelessWidget {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Equipo y Profesores',
+          'Equipo e instructores',
           style: TextStyle(
             color: context.textOnBg,
             fontWeight: FontWeight.bold,

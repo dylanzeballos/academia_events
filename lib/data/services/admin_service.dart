@@ -3,7 +3,7 @@ import '../../core/config/supabase_config.dart';
 enum AdminSection {
   dashboard('Resumen', 'dashboard'),
   users('Usuarios', 'users'),
-  organizations('Organizaciones', 'organizations'),
+  organizations('Academias', 'organizations'),
   events('Eventos', 'events'),
   categories('Categorías', 'event_categories'),
   classes('Clases', 'dance_classes'),
@@ -139,7 +139,7 @@ class AdminService {
 
   // ─── Categorías de eventos ─────────────────────────
 
-  /// Crea una categoría si [id] es null; si no, la actualiza. Devuelve el id.
+  /// Creá una categoría si [id] es null; si no, la actualizá. Devuelve el id.
   Future<String> saveEventCategory({
     String? id,
     required String name,
@@ -166,7 +166,7 @@ class AdminService {
     return (response as List).cast<Map<String, dynamic>>();
   }
 
-  /// Crea un plan si [id] es null; si no, lo actualiza. Devuelve el id.
+  /// Creá un plan si [id] es null; si no, lo actualizá. Devuelve el id.
   Future<String> saveMembershipPlan({
     String? id,
     required String name,

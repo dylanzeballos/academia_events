@@ -50,7 +50,7 @@ class EventLocationForm extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Ubicación y División Territorial',
+          'Ubicación y división territorial',
           style: TextStyle(
             color: context.textOnBg,
             fontSize: 16,
@@ -78,7 +78,7 @@ class EventLocationForm extends ConsumerWidget {
                     ))
                 .toList(),
             onChanged: onDepartmentChanged,
-            validator: (v) => v == null ? 'Selecciona un departamento' : null,
+            validator: (v) => v == null ? 'Seleccioná un departamento' : null,
           ),
           loading: () => const LinearProgressIndicator(color: AppColors.primary),
           error: (_, _) => const SizedBox.shrink(),
@@ -177,7 +177,7 @@ class EventLocationForm extends ConsumerWidget {
           decoration: InputDecoration(
             labelText: isTheatreEvent
                 ? 'Recinto / Teatro seleccionado'
-                : 'Lugar / Nombre del Salón *',
+                : 'Lugar / nombre del salón *',
             hintText: 'Ej. Salón de Eventos Los Arcos',
             counterText: '',
             labelStyle: TextStyle(color: context.textMuted),
@@ -185,7 +185,7 @@ class EventLocationForm extends ConsumerWidget {
           validator: (v) {
             if (isTheatreEvent) return null;
             if (v == null || v.trim().isEmpty) {
-              return 'Indica el nombre del salón o lugar';
+              return 'Indicá el nombre del salón o lugar';
             }
             return null;
           },
@@ -197,19 +197,19 @@ class EventLocationForm extends ConsumerWidget {
           maxLength: 120,
           style: TextStyle(color: context.textOnBg),
           decoration: InputDecoration(
-            labelText: 'Dirección Exacta *',
+            labelText: 'Dirección exacta *',
             hintText: 'Ej. Av. Heroínas #456',
             counterText: '',
             labelStyle: TextStyle(color: context.textMuted),
           ),
           validator: (v) => (v == null || v.trim().isEmpty)
-              ? 'Ingresa la dirección del evento'
+              ? 'Ingresá la dirección del evento'
               : null,
         ),
         const SizedBox(height: 16),
 
         Text(
-          'Ubicación Exacta en el Mapa',
+          'Ubicación exacta en el mapa',
           style: TextStyle(
             color: context.textOnBg,
             fontSize: 14,

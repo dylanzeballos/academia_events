@@ -394,7 +394,7 @@ class _PublicEventsViewState extends ConsumerState<PublicEventsView> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Intenta ajustar los filtros o la búsqueda',
+              'Intentá ajustar los filtros o la búsqueda',
               style: TextStyle(color: context.textMuted, fontSize: 14),
               textAlign: TextAlign.center,
             ),

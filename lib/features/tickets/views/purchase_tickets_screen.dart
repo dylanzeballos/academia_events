@@ -86,7 +86,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
     if (!_formKey.currentState!.validate()) {
       AppFeedback.warning(
         context,
-        'Ingresa el nombre para cada una de las entradas.',
+        'Ingresá el nombre para cada una de las entradas.',
       );
       return;
     }
@@ -143,7 +143,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
         data: (types) {
           if (types.isEmpty) {
             return const Center(
-              child: Text('Este evento no tiene tickets a la venta'),
+              child: Text('Este evento no tiene entradas a la venta'),
             );
           }
 
@@ -256,14 +256,14 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  _selected?.name ?? 'Entrada Butaca',
+                                  _selected?.name ?? 'Entrada',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
                                   ),
                                 ),
                                 Text(
-                                  '${_selected?.price.toStringAsFixed(2) ?? "0.00"} ${_selected?.currency ?? "BOB"} por butaca',
+                                  '${_selected?.price.toStringAsFixed(2) ?? "0.00"} ${(_selected?.currency ?? "BOB") == "BOB" ? "Bs" : _selected?.currency} por butaca',
                                   style: const TextStyle(
                                     color: Colors.grey,
                                     fontSize: 13,
@@ -343,7 +343,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                                       ),
                                     const Spacer(),
                                     Text(
-                                      'Bs. ${type.price.toStringAsFixed(2)}',
+                                      'Bs ${type.price.toStringAsFixed(2)}',
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         color: type.isCurrentlyAvailable
@@ -404,7 +404,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                                 ),
                               ),
                               Text(
-                                'Boletos a adquirir en esta orden',
+                                'Entradas en esta orden',
                                 style: TextStyle(
                                   color: Colors.grey,
                                   fontSize: 12,
@@ -453,7 +453,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Ingresa el nombre y apellido de quien portará cada boleto:',
+                    'Ingresá el nombre y apellido de quien usará cada entrada:',
                     style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 12),
@@ -480,7 +480,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Escribe el nombre del asistente #${index + 1}';
+                            return 'Escribí el nombre del asistente #${index + 1}';
                           }
                           return null;
                         },
@@ -513,7 +513,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                         ],
                       ),
                       Text(
-                        'Bs. ${_total.toStringAsFixed(2)}',
+                        'Bs ${_total.toStringAsFixed(2)}',
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -549,7 +549,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                             ),
                           )
                         : Text(
-                            'Confirmar compra (${_selected?.name ?? "Boleto"})',
+                            'Confirmar compra (${_selected?.name ?? "Entrada"})',
                             style: const TextStyle(fontSize: 16),
                           ),
                   ),

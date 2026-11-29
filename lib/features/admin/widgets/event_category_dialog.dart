@@ -71,7 +71,7 @@ class _EventCategoryDialogState extends State<_EventCategoryDialog> {
             children: [
               Text(
                 'Las categorías inactivas dejan de aparecer en los filtros y '
-                'en el alta de eventos, pero se conservan en los eventos que '
+                'al crear eventos, pero se conservan en los eventos que '
                 'ya las usan.',
                 style: TextStyle(
                   color: context.textMuted,

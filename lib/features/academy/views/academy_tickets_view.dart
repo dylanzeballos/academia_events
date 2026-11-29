@@ -14,7 +14,7 @@ class AcademyTicketsView extends StatelessWidget {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Tickets',
+          'Entradas',
           style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
         ),
       ),
@@ -25,12 +25,12 @@ class AcademyTicketsView extends StatelessWidget {
             Icon(Icons.confirmation_number_outlined, size: 64, color: context.textMuted),
             const SizedBox(height: 16),
             Text(
-              'Gestión de Tickets',
+              'Gestión de entradas',
               style: TextStyle(color: context.textOnBg, fontSize: 18, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Text(
-              'Próximamente podrás gestionar\nventas de tickets para eventos.',
+              'Próximamente podrás gestionar\nventas de entradas para eventos.',
               textAlign: TextAlign.center,
               style: TextStyle(color: context.textMuted, fontSize: 14),
             ),

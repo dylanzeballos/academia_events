@@ -3,27 +3,33 @@ String friendlyError(Object error) {
   final msg = error.toString().toLowerCase();
 
   // Errores de RLS / permisos
+  if (msg.contains('no tienes permiso') || msg.contains('no tenés permiso')) {
+    return 'No tenés permiso para realizar esta acción.';
+  }
+  if (msg.contains('no tienes acceso') || msg.contains('no tenés acceso')) {
+    return 'No tenés acceso a este recurso.';
+  }
   if (msg.contains('permission denied') || msg.contains('row-level security')) {
-    return 'No tienes permiso para realizar esta acción.';
+    return 'No tenés permiso para realizar esta acción.';
   }
   if (msg.contains('violates row-level security')) {
-    return 'No tienes acceso a este recurso.';
+    return 'No tenés acceso a este recurso.';
   }
 
   // Errores de constraint / duplicados
   if (msg.contains('duplicate key') || msg.contains('unique constraint')) {
     if (msg.contains('organizations_name_key')) {
-      return 'Ya existe una organización con ese nombre.';
+      return 'Ya existe una academia con ese nombre.';
     }
     if (msg.contains('organization_members_organization_id_user_id')) {
-      return 'Este usuario ya es miembro de la organización.';
+      return 'Este usuario ya es miembro de la academia.';
     }
     return 'Ya existe un registro con esos datos.';
   }
 
   // Foreign key
   if (msg.contains('foreign key') || msg.contains('violates foreign key')) {
-    return 'Referencia no válida. Verifica los datos ingresados.';
+    return 'Referencia no válida. Verificá los datos ingresados.';
   }
 
   // Not found
@@ -42,33 +48,37 @@ String friendlyError(Object error) {
     return 'Usuario no encontrado.';
   }
   if (msg.contains('password')) {
-    if (msg.contains('short')) return 'La contraseña debe tener al menos 8 caracteres.';
+    if (msg.contains('short')) {
+      return 'La contraseña debe tener al menos 8 caracteres.';
+    }
     return 'Error con la contraseña.';
   }
 
   // Network / timeout
   if (msg.contains('timeout') || msg.contains('timed out')) {
-    return 'La conexión tardó demasiado. Intenta de nuevo.';
+    return 'La conexión tardó demasiado. Intentá de nuevo.';
   }
   if (msg.contains('socket') || msg.contains('network')) {
-    return 'Error de conexión. Verifica tu internet.';
+    return 'Error de conexión. Revisá tu conexión a internet.';
   }
 
   // Work mem / internal
   if (msg.contains('work_mem') || msg.contains('out of memory')) {
-    return 'Error interno. Intenta de nuevo más tarde.';
+    return 'Error interno. Intentá de nuevo más tarde.';
   }
 
   // Generic fallback
   if (msg.contains('error')) {
     // Try to extract a readable part
-    final match = RegExp(r'error:\s*(.+)', caseSensitive: false)
-        .firstMatch(error.toString());
+    final match = RegExp(
+      r'error:\s*(.+)',
+      caseSensitive: false,
+    ).firstMatch(error.toString());
     if (match != null) {
       final detail = match.group(1)!.trim();
       if (detail.length < 100) return detail;
     }
   }
 
-  return 'Ocurrió un error inesperado. Intenta de nuevo.';
+  return 'Ocurrió un error inesperado. Intentá de nuevo.';
 }

@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/theme_extensions.dart';
 import 'event_tickets_tab.dart';
 
-/// Tickets de **eventos** del alumno.
+/// Tickets de **eventos** del estudiante.
 ///
 /// Las entradas de clases ya no viven acá: se muestran en "Mis clases", en el
 /// horario semanal (modal con el QR de la próxima sesión).
@@ -19,7 +19,7 @@ class StudentTicketsView extends StatelessWidget {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Mis tickets',
+          'Mis entradas',
           style: TextStyle(
             color: context.textOnBg,
             fontWeight: FontWeight.w700,

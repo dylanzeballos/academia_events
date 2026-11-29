@@ -62,7 +62,7 @@ class TicketTypeModel {
         if (salesEndAt != null) 'sales_end_at': salesEndAt!.toUtc().toIso8601String(),
       };
 
-  /// Verifica si el ticket se encuentra disponible para compra en este momento exacto
+  /// Verificá si el ticket se encuentra disponible para compra en este momento exacto
   bool get isCurrentlyAvailable {
     final now = DateTime.now();
     if (salesStartAt != null && now.isBefore(salesStartAt!)) return false;
@@ -70,13 +70,13 @@ class TicketTypeModel {
     return hasStock && isActive;
   }
 
-  /// Verifica si la fecha límite de venta ya pasó
+  /// Verificá si la fecha límite de venta ya pasó
   bool get isExpired {
     if (salesEndAt == null) return false;
     return DateTime.now().isAfter(salesEndAt!);
   }
 
-  /// Verifica si aún no se ha abierto la etapa de venta
+  /// Verificá si aún no se ha abierto la etapa de venta
   bool get isUpcoming {
     if (salesStartAt == null) return false;
     return DateTime.now().isBefore(salesStartAt!);

@@ -34,7 +34,7 @@ class _WeekEventListState extends ConsumerState<WeekEventList> {
 
   @override
   Widget build(BuildContext context) {
-    // Si tienes allEventsProvider o eventsProvider global, lo usamos.
+    // Si tenés allEventsProvider o eventsProvider global, lo usamos.
     // En caso de carga, usamos fallbackEvents para evitar parpadeos.
     final eventsAsync = ref.watch(allEventsProvider);
 

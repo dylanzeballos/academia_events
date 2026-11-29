@@ -66,7 +66,7 @@ class AuthController extends Notifier<AppAuthState> {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        error: 'No se pudo iniciar sesión. Intenta nuevamente.',
+        error: 'No se pudo iniciar sesión. Intentá de nuevo.',
       );
     }
   }
@@ -98,7 +98,7 @@ class AuthController extends Notifier<AppAuthState> {
     } catch (_) {
       state = state.copyWith(
         isLoading: false,
-        error: 'No se pudo crear la cuenta. Intenta nuevamente.',
+        error: 'No se pudo crear la cuenta. Intentá de nuevo.',
       );
     }
   }

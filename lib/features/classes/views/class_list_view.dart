@@ -1,5 +1,6 @@
 // lib/features/classes/views/class_list_view.dart
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -72,9 +73,7 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
           DeviceOrientation.landscapeRight,
         ]);
       } else {
-        SystemChrome.setPreferredOrientations([
-          DeviceOrientation.portraitUp,
-        ]);
+        SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
       }
     });
   }
@@ -101,21 +100,31 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
         elevation: 0,
         title: Text(
           'Horario',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: context.textOnBg),
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: context.textOnBg,
+          ),
         ),
         actions: [
           IconButton(
             tooltip: _fitToScreen ? 'Modo Scroll' : 'Ajustar a pantalla',
             icon: Icon(
-              _fitToScreen ? Icons.view_column_outlined : Icons.fit_screen_outlined,
+              _fitToScreen
+                  ? Icons.view_column_outlined
+                  : Icons.fit_screen_outlined,
               color: context.textOnBg,
             ),
             onPressed: () => setState(() => _fitToScreen = !_fitToScreen),
           ),
           IconButton(
-            tooltip: _isLandscape ? 'Modo Vertical' : 'Pantalla Completa Horizontal',
+            tooltip: _isLandscape
+                ? 'Modo Vertical'
+                : 'Pantalla Completa Horizontal',
             icon: Icon(
-              _isLandscape ? Icons.screen_lock_portrait : Icons.screen_rotation_outlined,
+              _isLandscape
+                  ? Icons.screen_lock_portrait
+                  : Icons.screen_rotation_outlined,
               color: AppColors.primary,
             ),
             onPressed: _toggleOrientation,
@@ -168,7 +177,9 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
                     height: 52,
                     decoration: BoxDecoration(
                       color: context.cardBg,
-                      border: Border(bottom: BorderSide(color: context.divider, width: 1.2)),
+                      border: Border(
+                        bottom: BorderSide(color: context.divider, width: 1.2),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -176,7 +187,10 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
                           width: _timeColWidth,
                           alignment: Alignment.center,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(8),
@@ -184,7 +198,11 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.schedule, size: 10, color: AppColors.primary),
+                                Icon(
+                                  Icons.schedule,
+                                  size: 10,
+                                  color: AppColors.primary,
+                                ),
                                 SizedBox(width: 3),
                                 Text(
                                   'HORA',
@@ -211,7 +229,8 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
                                   return SizedBox(
                                     width: colWidth,
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         Text(
                                           d.$2,
@@ -282,11 +301,16 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
                                                   await Navigator.push(
                                                     context,
                                                     MaterialPageRoute(
-                                                      builder: (_) => const ClassCreateView(),
+                                                      builder: (_) =>
+                                                          const ClassCreateView(),
                                                     ),
                                                   );
-                                                  ref.invalidate(orgClassesProvider);
-                                                  ref.invalidate(orgWeeklyScheduleEntriesProvider);
+                                                  ref.invalidate(
+                                                    orgClassesProvider,
+                                                  );
+                                                  ref.invalidate(
+                                                    orgWeeklyScheduleEntriesProvider,
+                                                  );
                                                 }
                                               : null,
                                         ),
@@ -329,15 +353,23 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.calendar_view_week, size: 60, color: context.textMuted.withValues(alpha: 0.3)),
+          Icon(
+            Icons.calendar_view_week,
+            size: 60,
+            color: context.textMuted.withValues(alpha: 0.3),
+          ),
           const SizedBox(height: 16),
           Text(
             'Sin clases registradas',
-            style: TextStyle(color: context.textOnBg, fontSize: 17, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              color: context.textOnBg,
+              fontSize: 17,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Crea clases recurrentes para armar tu horario.',
+            'Creá clases recurrentes para armar tu horario.',
             style: TextStyle(color: context.textMuted, fontSize: 13),
           ),
           if (canManage) ...[
@@ -352,7 +384,7 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
                 ref.invalidate(orgWeeklyScheduleEntriesProvider);
               },
               icon: const Icon(Icons.add),
-              label: const Text('Crear Clase'),
+              label: const Text('Crear clase'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
@@ -470,7 +502,12 @@ class _DarkScheduleDayColumn extends StatelessWidget {
               height: height,
               child: Container(
                 decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: context.divider.withValues(alpha: 0.5), width: 0.7)),
+                  border: Border(
+                    top: BorderSide(
+                      color: context.divider.withValues(alpha: 0.5),
+                      width: 0.7,
+                    ),
+                  ),
                 ),
                 child: Center(
                   child: IconButton(
@@ -479,7 +516,9 @@ class _DarkScheduleDayColumn extends StatelessWidget {
                       size: 16,
                       color: context.textMuted.withValues(alpha: 0.2),
                     ),
-                    onPressed: onAddClass != null ? () => onAddClass!(hour) : null,
+                    onPressed: onAddClass != null
+                        ? () => onAddClass!(hour)
+                        : null,
                   ),
                 ),
               ),
@@ -492,7 +531,9 @@ class _DarkScheduleDayColumn extends StatelessWidget {
             final endMin = _timeToMinutes(s.endTime);
 
             final top = scale.yForMinutes(startMin);
-            final bottom = scale.yForMinutes(endMin > startMin ? endMin : startMin + 60);
+            final bottom = scale.yForMinutes(
+              endMin > startMin ? endMin : startMin + 60,
+            );
             final height = math.max(bottom - top, 64.0);
 
             return Positioned(
@@ -520,22 +561,25 @@ class _DarkClassCard extends ConsumerWidget {
     final schedule = entry.schedule;
 
     final titleLower = danceClass.title.toLowerCase();
-    final bool isKizomba = titleLower.contains('kizomba') || titleLower.contains('urban');
-    final bool isFree = titleLower.contains('práctica') || titleLower.contains('pista');
+    final bool isKizomba =
+        titleLower.contains('kizomba') || titleLower.contains('urban');
+    final bool isFree =
+        titleLower.contains('práctica') || titleLower.contains('pista');
 
     final Color badgeColor = isFree
         ? context.textMuted
         : isKizomba
-            ? AppColors.secondary
-            : AppColors.primary;
+        ? AppColors.secondary
+        : AppColors.primary;
 
     final String categoryTag = isFree
         ? 'PRÁCTICA'
         : isKizomba
-            ? 'KIZOMBA'
-            : (titleLower.contains('bachata') ? 'BACHATA' : 'SALSA');
+        ? 'KIZOMBA'
+        : (titleLower.contains('bachata') ? 'BACHATA' : 'SALSA');
 
-    final instructor = schedule.instructorName ?? danceClass.instructorName ?? 'Profesor';
+    final instructor =
+        schedule.instructorName ?? danceClass.instructorName ?? 'Instructor';
 
     int durationMin = 60;
     try {
@@ -577,7 +621,10 @@ class _DarkClassCard extends ConsumerWidget {
               children: [
                 Flexible(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1.5,
+                    ),
                     decoration: BoxDecoration(
                       color: badgeColor,
                       borderRadius: BorderRadius.circular(4),
@@ -626,16 +673,13 @@ class _DarkClassCard extends ConsumerWidget {
                     instructor,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: context.textMuted,
-                      fontSize: 8.5,
-                    ),
+                    style: TextStyle(color: context.textMuted, fontSize: 8.5),
                   ),
                 ),
                 if (danceClass.price > 0) ...[
                   const SizedBox(width: 4),
                   Text(
-                    '${danceClass.price.toInt()} BOB',
+                    'Bs ${danceClass.price.toInt()}',
                     style: TextStyle(
                       color: badgeColor,
                       fontSize: 8.5,

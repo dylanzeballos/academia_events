@@ -140,7 +140,7 @@ class _SeatPickerWidgetState extends State<SeatPickerWidget> {
               const SizedBox(width: 80),
               const Expanded(
                 child: Text(
-                  'Elige tu butaca',
+                  'Elegí tu butaca',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
@@ -262,7 +262,7 @@ class _SeatPickerWidgetState extends State<SeatPickerWidget> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              'Total Bs. ${total.toStringAsFixed(0)}',
+              'Total Bs ${total.toStringAsFixed(0)}',
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 18,

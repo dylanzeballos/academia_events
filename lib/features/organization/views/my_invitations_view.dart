@@ -132,7 +132,7 @@ class _InvitationCardState extends ConsumerState<_InvitationCard> {
   String? _error;
 
   String get _organizationName =>
-      widget.invitation.organizationName ?? 'Organización';
+      widget.invitation.organizationName ?? 'Academia';
 
   String get _initial {
     final name = _organizationName.trim();

@@ -7,7 +7,7 @@ import '../../../core/utils/theme_extensions.dart';
 import '../../../providers/membership_provider.dart';
 import '../views/organization_membership_view.dart';
 
-/// Aviso bloqueante cuando la organización no tiene una membresía activa.
+/// Aviso bloqueante cuando la academia no tiene una membresía activa.
 class MembershipRequiredNotice extends ConsumerWidget {
   const MembershipRequiredNotice({
     super.key,
@@ -57,7 +57,7 @@ class MembershipRequiredNotice extends ConsumerWidget {
             error
                 ? 'Revisá tu conexión e intentá de nuevo.'
                 : 'Para crear eventos y clases necesitás una membresía vigente. '
-                      'Además, tu organización aparece en el carrusel del '
+                      'Además, tu academia aparece en el carrusel del '
                       'calendario principal.',
             style: TextStyle(
               color: context.textMuted,

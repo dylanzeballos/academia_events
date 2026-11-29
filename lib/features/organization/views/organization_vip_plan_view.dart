@@ -13,7 +13,7 @@ import '../../../shared/widgets/app_feedback.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../widgets/vip_monthly_report_card.dart';
 
-/// Configuración del pase VIP mensual de una organización.
+/// Configuración del Pase VIP mensual de una academia.
 class OrganizationVipPlanView extends ConsumerStatefulWidget {
   const OrganizationVipPlanView({super.key, required this.organizationId});
 
@@ -63,13 +63,13 @@ class _OrganizationVipPlanViewState
   Future<void> _save() async {
     final price = double.tryParse(_priceCtrl.text.replaceAll(',', '.'));
     if (price == null || price <= 0) {
-      AppFeedback.warning(context, 'Ingresa un precio mensual mayor a 0.');
+      AppFeedback.warning(context, 'Ingresá un precio mensual mayor a 0.');
       return;
     }
     if (!_includeAll && _categoryIds.isEmpty) {
       AppFeedback.warning(
         context,
-        'Selecciona al menos un ritmo o incluí todas las clases.',
+        'Seleccioná al menos un ritmo o incluí todas las clases.',
       );
       return;
     }
@@ -135,7 +135,7 @@ class _OrganizationVipPlanViewState
           if (config == null) {
             return Center(
               child: Text(
-                'Esta academia todavía no ofrece pase VIP.',
+                'Esta academia todavía no ofrece Pase VIP.',
                 style: TextStyle(color: context.textMuted),
               ),
             );
@@ -233,7 +233,7 @@ class _OrganizationVipPlanViewState
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
               style: TextStyle(color: context.textOnBg),
-              decoration: _decoration(context, 'Precio mensual (BOB)'),
+              decoration: _decoration(context, 'Precio mensual (Bs)'),
             ),
             const SizedBox(height: 8),
             Text(
@@ -250,11 +250,11 @@ class _OrganizationVipPlanViewState
               value: _active,
               onChanged: (v) => setState(() => _active = v),
               title: Text(
-                'Ofrecer pase VIP',
+                'Ofrecer Pase VIP',
                 style: TextStyle(color: context.textOnBg),
               ),
               subtitle: Text(
-                'Si está apagado, los alumnos no podrán comprarlo.',
+                'Si está apagado, los estudiantes no podrán comprarlo.',
                 style: TextStyle(color: context.textMuted, fontSize: 12),
               ),
             ),
@@ -409,7 +409,7 @@ class _VipSummary extends StatelessWidget {
         ],
         const SizedBox(height: 16),
         Text(
-          '${price.toStringAsFixed(2)} ${config['currency'] ?? 'BOB'} / mes',
+          '${(config['currency'] ?? 'BOB') == 'BOB' ? 'Bs' : config['currency']} ${price.toStringAsFixed(2)} / mes',
           style: const TextStyle(
             color: AppColors.primary,
             fontSize: 20,

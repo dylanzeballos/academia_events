@@ -37,7 +37,7 @@ class OrganizationMembersView extends ConsumerWidget {
             return AppEmptyState(
               icon: Icons.people_outline,
               title: 'Sin miembros',
-              message: 'Invita a tu equipo para empezar a colaborar.',
+              message: 'Invitá a tu equipo para empezar a colaborar.',
               actionLabel: canManage ? 'Invitar miembro' : null,
               onAction: canManage
                   ? () => _showInviteDialog(context, ref)
@@ -144,7 +144,7 @@ class OrganizationMembersView extends ConsumerWidget {
         ),
         content: Text(
           '¿Eliminar a ${member.profileName} del equipo? Perderá el acceso a la '
-          'organización.',
+          'academia.',
           style: TextStyle(color: context.textMuted, height: 1.4),
         ),
         actions: [
@@ -201,7 +201,7 @@ class OrganizationMembersView extends ConsumerWidget {
                 keyboardType: TextInputType.emailAddress,
                 style: TextStyle(color: context.textOnBg),
                 decoration: InputDecoration(
-                  labelText: 'Email del invitado',
+                  labelText: 'Correo del invitado',
                   labelStyle: TextStyle(color: context.textMuted),
                   hintText: 'correo@ejemplo.com',
                   prefixIcon: const Icon(Icons.email_outlined),
@@ -252,7 +252,7 @@ class OrganizationMembersView extends ConsumerWidget {
               onPressed: () async {
                 final email = emailCtrl.text.trim();
                 if (email.isEmpty || !email.contains('@')) {
-                  AppFeedback.warning(ctx, 'Ingresa un correo válido.');
+                  AppFeedback.warning(ctx, 'Ingresá un correo válido.');
                   return;
                 }
 
@@ -317,7 +317,7 @@ class _MemberTile extends StatelessWidget {
   Color get _roleColor {
     if (isOwner) return AppColors.warning;
     return switch (member.member.role) {
-      MemberRole.manager => AppColors.primary,
+      MemberRole.admin => AppColors.primary,
       MemberRole.instructor => AppColors.success,
       _ => AppColors.primary,
     };

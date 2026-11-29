@@ -105,7 +105,7 @@ class ClassPurchaseService {
     }
   }
 
-  /// Crea o actualiza el plan VIP (solo owner/admin/manager de la org).
+  /// Creá o actualizá el plan VIP (solo owner/admin/manager de la org).
   Future<String> saveVipPlan({
     required String organizationId,
     required String name,
@@ -158,12 +158,12 @@ class ClassPurchaseService {
       return 'Se requiere el pago de publicación para publicar.';
     }
     if (msg.contains('permiso') || msg.contains('permission')) {
-      return 'No tienes permiso para realizar esta acción.';
+      return 'No tenés permiso para realizar esta acción.';
     }
     if (msg.contains('no ofrece') || msg.contains('no tiene precio')) {
       return message;
     }
     debugPrint('ClassPurchaseService error: $message');
-    return 'No se pudo completar la operación. Intenta de nuevo.';
+    return 'No se pudo completar la operación. Intentá de nuevo.';
   }
 }

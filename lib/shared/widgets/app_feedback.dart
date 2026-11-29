@@ -82,14 +82,15 @@ String friendlyError(Object error) {
       lower.contains('row-level security') ||
       lower.contains('not authorized') ||
       lower.contains('42501') ||
-      lower.contains('no tienes permiso')) {
-    return 'No tienes permiso para realizar esta acción.';
+      lower.contains('no tienes permiso') ||
+      lower.contains('no tenés permiso')) {
+    return 'No tenés permiso para realizar esta acción.';
   }
   if (lower.contains('network') ||
       lower.contains('socket') ||
       lower.contains('connection') ||
       lower.contains('timeout')) {
-    return 'Revisa tu conexión e inténtalo de nuevo.';
+    return 'Revisá tu conexión e intentá de nuevo.';
   }
   if (lower.contains('duplicate') || lower.contains('already exists')) {
     return 'Ese registro ya existe.';
@@ -97,6 +98,6 @@ String friendlyError(Object error) {
   if (lower.contains('violates foreign key') || lower.contains('constraint')) {
     return 'No se puede completar porque hay datos relacionados.';
   }
-  if (text.isEmpty) return 'Ocurrió un error inesperado. Inténtalo de nuevo.';
-  return 'No se pudo completar la operación. Inténtalo de nuevo.';
+  if (text.isEmpty) return 'Ocurrió un error inesperado. Intentá de nuevo.';
+  return 'No se pudo completar la operación. Intentá de nuevo.';
 }

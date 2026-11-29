@@ -701,7 +701,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   Widget _organizationActions(Map<String, dynamic> row) {
     final id = row['id']?.toString() ?? '';
     final active = row['is_active'] == true;
-    final name = row['name']?.toString() ?? 'esta organización';
+    final name = row['name']?.toString() ?? 'esta academia';
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
@@ -714,7 +714,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
           active ? Icons.pause_circle_outline : Icons.play_circle_outline,
           size: 18,
         ),
-        label: Text(active ? 'Suspender organización' : 'Activar organización'),
+        label: Text(active ? 'Suspender academia' : 'Activar academia'),
       ),
     );
   }
@@ -727,8 +727,8 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
     final ok = await showAppConfirm(
       context,
       title: currentlyActive
-          ? 'Suspender organización'
-          : 'Activar organización',
+          ? 'Suspender academia'
+          : 'Activar academia',
       message: currentlyActive
           ? '¿Suspender "$name"? No podrá operar mientras esté suspendida.'
           : '¿Activar "$name" nuevamente?',
@@ -765,7 +765,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
       context,
       title: approve ? 'Activar membresía' : 'Rechazar membresía',
       message: approve
-          ? '¿Confirmas que el pago fue verificado y activas la membresía?'
+          ? '¿Confirmás que el pago fue verificado y activas la membresía?'
           : '¿Rechazar esta solicitud de membresía?',
       confirmLabel: approve ? 'Activar' : 'Rechazar',
       isDangerous: !approve,
@@ -804,7 +804,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
           ? 'Marcar liquidación como pagada'
           : 'Marcar liquidación como fallida',
       message: isPaid
-          ? '¿Confirmas que la liquidación fue pagada?'
+          ? '¿Confirmás que la liquidación fue pagada?'
           : '¿Marcar esta liquidación como fallida?',
       confirmLabel: 'Confirmar',
       isDangerous: !isPaid,
@@ -838,19 +838,19 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
       );
 
   Future<void> _registerPayout(Map<String, dynamic> organization) async {
-    final name = organization['name']?.toString() ?? 'la organización';
+    final name = organization['name']?.toString() ?? 'la academia';
     final amountText = await showAppPrompt(
       context,
       title: 'Registrar liquidación',
       message: 'Monto a liquidar a $name.',
-      label: 'Monto en BOB',
+      label: 'Monto en Bs',
       confirmLabel: 'Continuar',
     );
     if (amountText == null) return;
     if (!mounted) return;
     final amount = double.tryParse(amountText.replaceAll(',', '.'));
     if (amount == null || amount <= 0) {
-      AppFeedback.warning(context, 'Ingresa un monto válido.');
+      AppFeedback.warning(context, 'Ingresá un monto válido.');
       return;
     }
     final reference = await showAppPrompt(
@@ -864,7 +864,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
     final ok = await showAppConfirm(
       context,
       title: 'Confirmar liquidación',
-      message: 'Se registrará una liquidación de $amount BOB a $name.',
+      message: 'Se registrará una liquidación de Bs $amount a $name.',
       confirmLabel: 'Registrar',
       icon: Icons.payments_outlined,
     );
@@ -891,7 +891,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
   String _recordTitle(Map<String, dynamic> row) {
     return switch (_section) {
       AdminSection.users => _personName(row) ?? 'Usuario',
-      AdminSection.organizations => _text(row['name']) ?? 'Organización',
+      AdminSection.organizations => _text(row['name']) ?? 'Academia',
       AdminSection.events => _text(row['title']) ?? 'Evento',
       AdminSection.categories => _text(row['name']) ?? 'Categoría',
       AdminSection.classes => _text(row['title']) ?? 'Clase',
@@ -930,7 +930,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
                   .join(', ')
             : null;
         values.addAll([
-          if (email != null) 'Email: $email',
+          if (email != null) 'Correo: $email',
           if (phone != null) 'Tel: $phone',
           if (roleLabels != null && roleLabels.isNotEmpty) 'Rol: $roleLabels',
           _date(row['created_at']),
@@ -953,7 +953,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
         final classesCount = row['classes_count'];
         final verified = row['is_verified'];
         values.addAll([
-          if (_text(row['email']) != null) 'Email: ${_text(row['email'])}',
+          if (_text(row['email']) != null) 'Correo: ${_text(row['email'])}',
           if (_text(row['phone_number']) != null)
             'Tel: ${_text(row['phone_number'])}',
           _text(row['location_name']),
@@ -961,7 +961,7 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
           if (eventsCount != null || classesCount != null)
             '${eventsCount ?? 0} eventos · ${classesCount ?? 0} clases',
           if (verified is bool)
-            verified ? 'Organización verificada' : 'Sin verificar',
+            verified ? 'Academia verificada' : 'Sin verificar',
           if (membershipEnd != null) 'Membresía vence: $membershipEnd',
           _date(row['created_at']),
         ]);
@@ -1149,7 +1149,9 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
         ? value.toDouble()
         : double.tryParse(value?.toString() ?? '');
     if (amount == null) return null;
-    final code = _text(currency) ?? 'BOB';
+    final code = (_text(currency) ?? 'BOB') == 'BOB'
+        ? 'Bs'
+        : _text(currency) ?? 'BOB';
     final decimals = amount == amount.roundToDouble() ? 0 : 2;
     return '$code ${amount.toStringAsFixed(decimals)}';
   }
@@ -1230,7 +1232,7 @@ class _DashboardSummary extends StatelessWidget {
                     : '$pending ${pending == 1 ? 'evento pendiente' : 'eventos pendientes'} de revisión',
                 message: pending == 0
                     ? 'Los eventos aprobados ya están visibles para el público.'
-                    : 'Revisá los eventos enviados por las organizaciones y aprobalos o rechazalos.',
+                    : 'Revisá los eventos enviados por las academias y aprobalos o rechazalos.',
               ),
               if (pending != 0) ...[
                 const SizedBox(height: 12),
@@ -1329,7 +1331,7 @@ class _DashboardSummary extends StatelessWidget {
                     border: Border.all(color: context.divider),
                   ),
                   child: Text(
-                    'Todavía no hay eventos para revisar. Cuando una organización envíe uno, aparecerá acá.',
+                    'Todavía no hay eventos para revisar. Cuando una academia envíe uno, aparecerá acá.',
                     style: TextStyle(
                       color: context.textMuted,
                       fontSize: 13,
@@ -1544,13 +1546,13 @@ String _sectionDescription(AdminSection section) => switch (section) {
     'Revisá la actividad de la plataforma y accedé a cada área.',
   AdminSection.users => 'Cuentas registradas en la plataforma y sus roles.',
   AdminSection.organizations =>
-    'Academias y organizaciones: estado, cuenta de cobros y liquidaciones.',
+    'Academias: estado, cuenta de cobros y liquidaciones.',
   AdminSection.events =>
     'Moderá eventos, aprobá publicaciones y generá el QR cuando corresponda.',
   AdminSection.categories =>
     'Categorías disponibles para clasificar eventos y clases.',
   AdminSection.classes =>
-    'Clases creadas por las organizaciones y su estado de publicación.',
+    'Clases creadas por las academias y su estado de publicación.',
   AdminSection.memberships =>
     'Solicitudes de membresía pendientes de verificación y suscripciones.',
   AdminSection.payments => 'Pagos registrados en la plataforma.',
@@ -1558,7 +1560,7 @@ String _sectionDescription(AdminSection section) => switch (section) {
     'Integración de cobros, planes de membresía y webhooks.',
   AdminSection.publicationPayments => 'Pagos de publicación de eventos.',
   AdminSection.sales => 'Órdenes y ventas de entradas, clases y pases.',
-  AdminSection.payouts => 'Liquidaciones a organizaciones.',
+  AdminSection.payouts => 'Liquidaciones a academias.',
   AdminSection.audit => 'Registro de acciones administrativas.',
 };
 

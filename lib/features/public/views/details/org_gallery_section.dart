@@ -29,7 +29,7 @@ class OrgGallerySection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Galería de la organización',
+              'Galería de la academia',
               style: TextStyle(
                 color: context.textOnBg,
                 fontSize: 18,
@@ -38,7 +38,7 @@ class OrgGallerySection extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Toca una imagen para ampliarla',
+              'Tocá una imagen para ampliarla',
               style: TextStyle(
                 color: context.textMuted,
                 fontSize: 12,

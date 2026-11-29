@@ -35,8 +35,8 @@ class EventTicketsTab extends ConsumerWidget {
         if (eventGroups.isEmpty) {
           return const AppEmptyState(
             icon: Icons.confirmation_number_outlined,
-            title: 'Sin tickets de eventos',
-            message: 'Aún no has comprado ni reservado tickets.',
+            title: 'Sin entradas de eventos',
+            message: 'Aún no compraste ni reservaste entradas.',
           );
         }
 

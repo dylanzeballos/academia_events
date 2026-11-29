@@ -236,7 +236,7 @@ class DanceClassService {
     }
   }
 
-  /// Próxima sesión programada de toda la organización (una sola fila).
+  /// Próxima sesión programada de toda la academia (una sola fila).
   ///
   /// Se usa como vista previa en el panel: listar cinco no aporta nada.
   Future<Map<String, dynamic>?> fetchNextOrgSession(
@@ -534,13 +534,15 @@ class DanceClassService {
     if (msg.contains('pago de publicación')) {
       return 'Se requiere el pago de publicación para publicar la clase.';
     }
-    if (msg.contains('permission denied') ||
+    if (msg.contains('no tienes permiso') ||
+        msg.contains('no tenés permiso') ||
+        msg.contains('permission denied') ||
         msg.contains('row-level security')) {
-      return 'No tienes permiso para realizar esta acción.';
+      return 'No tenés permiso para realizar esta acción.';
     }
     if (msg.contains('duplicate key') || msg.contains('unique constraint')) {
       return 'Ya existe un registro con esos datos.';
     }
-    return 'Error al guardar. Intenta de nuevo.';
+    return 'Error al guardar. Intentá de nuevo.';
   }
 }

@@ -1,6 +1,6 @@
 import '../../core/config/supabase_config.dart';
 
-/// URL pública del logo de una organización.
+/// URL pública del logo de una academia.
 ///
 /// El bucket `organization-logos` es público, así que alcanza con resolver la
 /// ruta guardada en `organizations.logo_url`. Si ya viene como URL, se devuelve

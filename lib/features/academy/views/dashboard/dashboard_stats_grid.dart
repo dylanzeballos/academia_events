@@ -35,7 +35,7 @@ class DashboardStatsGrid extends ConsumerWidget {
             Expanded(
               child: _InteractiveStatCard(
                 icon: Icons.qr_code_scanner_rounded,
-                label: 'Check-in escáner',
+                label: 'Escáner de accesos',
                 value: 'QR',
                 color: AppColors.success,
                 onTap: () => context.push(AppRoutes.academyCheckin),

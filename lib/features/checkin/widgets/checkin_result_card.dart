@@ -110,7 +110,7 @@ class CheckInResultCard extends StatelessWidget {
         if (result.ticketNumber != null)
           _InfoRow(
             icon: Icons.confirmation_number_outlined,
-            label: 'Ticket',
+            label: 'Entrada',
             value: result.ticketNumber!,
           ),
         if (result.checkedInAt != null) ...[

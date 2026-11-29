@@ -8,7 +8,7 @@ import '../../core/utils/theme_extensions.dart';
 class AppErrorState extends StatelessWidget {
   const AppErrorState({
     super.key,
-    this.message = 'Ocurrió un error. Inténtalo de nuevo.',
+    this.message = 'Ocurrió un error. Intentá de nuevo.',
     this.onRetry,
     this.retryLabel = 'Reintentar',
   });

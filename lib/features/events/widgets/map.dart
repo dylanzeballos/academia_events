@@ -36,7 +36,7 @@ class _LocationPickerMapState extends State<LocationPickerMap> {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Seleccionar Ubicación',
+          'Seleccionar ubicación',
           style: TextStyle(
             color: context.textOnBg,
             fontWeight: FontWeight.bold,
@@ -105,7 +105,7 @@ class _LocationPickerMapState extends State<LocationPickerMap> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Toca en el mapa para marcar la ubicación del evento.',
+                      'Tocá en el mapa para marcar la ubicación del evento.',
                       style: TextStyle(
                         color: context.textOnBg,
                         fontSize: 12,

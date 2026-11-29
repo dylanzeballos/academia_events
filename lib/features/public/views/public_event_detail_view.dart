@@ -33,9 +33,17 @@ class PublicEventDetailView extends ConsumerWidget {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: eventAsync.when(
-          data: (event) => Text(event?.title ?? 'Evento', style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold)),
-          loading: () => Text('Cargando...', style: TextStyle(color: context.textMuted)),
-          error: (_, _) => Text('Evento', style: TextStyle(color: context.textOnBg)),
+          data: (event) => Text(
+            event?.title ?? 'Evento',
+            style: TextStyle(
+              color: context.textOnBg,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          loading: () =>
+              Text('Cargando...', style: TextStyle(color: context.textMuted)),
+          error: (_, _) =>
+              Text('Evento', style: TextStyle(color: context.textOnBg)),
         ),
       ),
       body: eventAsync.when(
@@ -64,8 +72,11 @@ class PublicEventDetailView extends ConsumerWidget {
                 ),
                 const SizedBox(height: 20),
                 FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-                  onPressed: () => ref.invalidate(publicEventDetailProvider(eventId)),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                  ),
+                  onPressed: () =>
+                      ref.invalidate(publicEventDetailProvider(eventId)),
                   child: const Text('Reintentar'),
                 ),
               ],
@@ -78,7 +89,11 @@ class PublicEventDetailView extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.event_busy_outlined, size: 64, color: context.textMuted),
+                  Icon(
+                    Icons.event_busy_outlined,
+                    size: 64,
+                    color: context.textMuted,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'Evento no encontrado',
@@ -133,7 +148,10 @@ class _PublicEventDetailBody extends ConsumerWidget {
         builder: (_) => MapViewScreen(
           center: LatLng(location.latitude!, location.longitude!),
           title: event.title,
-          subtitle: [?location.locationName, ?location.addressLine1].join(' · '),
+          subtitle: [
+            ?location.locationName,
+            ?location.addressLine1,
+          ].join(' · '),
         ),
       ),
     );
@@ -143,7 +161,8 @@ class _PublicEventDetailBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final accent = AppColors.colorForOrganization(event.organizationId);
     final location = event.location;
-    final hasLocation = location?.latitude != null && location?.longitude != null;
+    final hasLocation =
+        location?.latitude != null && location?.longitude != null;
 
     return SingleChildScrollView(
       child: Column(
@@ -153,10 +172,10 @@ class _PublicEventDetailBody extends ConsumerWidget {
             onTap: event.coverImageUrl == null
                 ? null
                 : () => FullscreenImageViewer.show(
-                      context,
-                      event.coverImageUrl!,
-                      tag: 'public-detail-cover-${event.id}',
-                    ),
+                    context,
+                    event.coverImageUrl!,
+                    tag: 'public-detail-cover-${event.id}',
+                  ),
             child: Hero(
               tag: 'public-detail-cover-${event.id}',
               child: event.coverImageUrl != null
@@ -168,10 +187,13 @@ class _PublicEventDetailBody extends ConsumerWidget {
                         height: 220,
                         color: context.cardBg,
                         child: const Center(
-                          child: CircularProgressIndicator(color: AppColors.primary),
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                      errorWidget: (_, _, _) => _BannerPlaceholder(color: accent),
+                      errorWidget: (_, _, _) =>
+                          _BannerPlaceholder(color: accent),
                     )
                   : _BannerPlaceholder(color: accent),
             ),
@@ -195,7 +217,9 @@ class _PublicEventDetailBody extends ConsumerWidget {
                     child: Hero(
                       tag: 'public-detail-gallery-${event.id}-$index',
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusSmall,
+                        ),
                         child: CachedNetworkImage(
                           imageUrl: event.images[index],
                           width: 80,
@@ -206,7 +230,11 @@ class _PublicEventDetailBody extends ConsumerWidget {
                           ),
                           errorWidget: (_, _, _) => Container(
                             color: context.divider.withValues(alpha: 0.3),
-                            child: Icon(Icons.broken_image, size: 24, color: context.textMuted),
+                            child: Icon(
+                              Icons.broken_image,
+                              size: 24,
+                              color: context.textMuted,
+                            ),
                           ),
                         ),
                       ),
@@ -232,14 +260,25 @@ class _PublicEventDetailBody extends ConsumerWidget {
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
                       ),
-                    ...event.danceCategories.map((cat) => Chip(
-                          label: Text(cat.name),
-                          backgroundColor: AppColors.secondary.withValues(alpha: 0.12),
-                          labelStyle: const TextStyle(color: AppColors.secondary, fontSize: 11),
-                          visualDensity: VisualDensity.compact,
-                          padding: EdgeInsets.zero,
-                          avatar: const Icon(Icons.music_note, size: 14, color: AppColors.secondary),
-                        )),
+                    ...event.danceCategories.map(
+                      (cat) => Chip(
+                        label: Text(cat.name),
+                        backgroundColor: AppColors.secondary.withValues(
+                          alpha: 0.12,
+                        ),
+                        labelStyle: const TextStyle(
+                          color: AppColors.secondary,
+                          fontSize: 11,
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.zero,
+                        avatar: const Icon(
+                          Icons.music_note,
+                          size: 14,
+                          color: AppColors.secondary,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -304,11 +343,18 @@ class _PublicEventDetailBody extends ConsumerWidget {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      Icon(Icons.storefront_outlined, size: 15, color: context.textMuted),
+                      Icon(
+                        Icons.storefront_outlined,
+                        size: 15,
+                        color: context.textMuted,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         event.organizationName,
-                        style: TextStyle(color: context.textMuted, fontSize: 13),
+                        style: TextStyle(
+                          color: context.textMuted,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -377,7 +423,9 @@ class _PublicEventDetailBody extends ConsumerWidget {
                     GestureDetector(
                       onTap: () => _openFullMap(context),
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusMedium,
+                        ),
                         child: SizedBox(
                           height: 180,
                           width: double.infinity,
@@ -391,13 +439,13 @@ class _PublicEventDetailBody extends ConsumerWidget {
                                     location.longitude!,
                                   ),
                                   initialZoom: 15,
-                                  interactionOptions:
-                                      const InteractionOptions(flags: 0),
+                                  interactionOptions: const InteractionOptions(
+                                    flags: 0,
+                                  ),
                                 ),
                                 children: [
                                   TileLayer(
-                                    urlTemplate:
-                                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                                     userAgentPackageName:
                                         'com.example.academia_events',
                                   ),
@@ -429,14 +477,20 @@ class _PublicEventDetailBody extends ConsumerWidget {
                                     vertical: 6,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: context.cardBg.withValues(alpha: 0.9),
+                                    color: context.cardBg.withValues(
+                                      alpha: 0.9,
+                                    ),
                                     borderRadius: BorderRadius.circular(20),
                                     border: Border.all(color: context.divider),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.fullscreen, size: 16, color: accent),
+                                      Icon(
+                                        Icons.fullscreen,
+                                        size: 16,
+                                        color: accent,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         'Ampliar',
@@ -493,7 +547,11 @@ class _PublicEventDetailBody extends ConsumerWidget {
                               foregroundColor: accent,
                               side: BorderSide(color: accent),
                               padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMedium)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.radiusMedium,
+                                ),
+                              ),
                             ),
                             icon: const Icon(Icons.fullscreen, size: 18),
                             label: const Text('Ver en mapa'),
@@ -504,16 +562,17 @@ class _PublicEventDetailBody extends ConsumerWidget {
                           child: FilledButton.icon(
                             onPressed: () => _openGoogleMaps(
                               context,
-                              LatLng(
-                                location!.latitude!,
-                                location.longitude!,
-                              ),
+                              LatLng(location!.latitude!, location.longitude!),
                             ),
                             style: FilledButton.styleFrom(
                               backgroundColor: accent,
                               foregroundColor: AppColors.onPrimary,
                               padding: const EdgeInsets.symmetric(vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMedium)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  AppSizes.radiusMedium,
+                                ),
+                              ),
                             ),
                             icon: const Icon(Icons.open_in_new, size: 18),
                             label: const Text('Google Maps'),
@@ -534,10 +593,9 @@ class _PublicEventDetailBody extends ConsumerWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  ...event.ticketTypes.map((ticket) => _TicketCard(
-                        ticket: ticket,
-                        accent: accent,
-                      )),
+                  ...event.ticketTypes.map(
+                    (ticket) => _TicketCard(ticket: ticket, accent: accent),
+                  ),
                   const SizedBox(height: 20),
                 ],
                 if (event.organizationName.isNotEmpty) ...[
@@ -548,15 +606,17 @@ class _PublicEventDetailBody extends ConsumerWidget {
                         onTap: event.organizationLogoUrl == null
                             ? null
                             : () => FullscreenImageViewer.show(
-                                  context,
-                                  event.organizationLogoUrl!,
-                                  tag: 'public-event-organizer-${event.id}',
-                                ),
+                                context,
+                                event.organizationLogoUrl!,
+                                tag: 'public-event-organizer-${event.id}',
+                              ),
                         child: Hero(
                           tag: 'public-event-organizer-${event.id}',
                           child: CircleAvatar(
                             radius: 24,
-                            backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                            backgroundColor: AppColors.primary.withValues(
+                              alpha: 0.15,
+                            ),
                             backgroundImage: event.organizationLogoUrl != null
                                 ? CachedNetworkImageProvider(
                                     event.organizationLogoUrl!,
@@ -586,7 +646,10 @@ class _PublicEventDetailBody extends ConsumerWidget {
                             ),
                             Text(
                               'Organizador',
-                              style: TextStyle(color: context.textMuted, fontSize: 12),
+                              style: TextStyle(
+                                color: context.textMuted,
+                                fontSize: 12,
+                              ),
                             ),
                           ],
                         ),
@@ -595,13 +658,17 @@ class _PublicEventDetailBody extends ConsumerWidget {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: context.textOnBg,
                           side: BorderSide(color: context.divider),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusMedium)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              AppSizes.radiusMedium,
+                            ),
+                          ),
                         ),
                         onPressed: () => context.push(
                           '${AppRoutes.organizationPublicDetailBase}/${event.organizationId}',
                           extra: event.organizationName,
                         ),
-                        child: const Text('Ver organización'),
+                        child: const Text('Ver academia'),
                       ),
                     ],
                   ),
@@ -634,9 +701,7 @@ class _BannerPlaceholder extends StatelessWidget {
     return Container(
       height: 160,
       color: color.withValues(alpha: 0.25),
-      child: Center(
-        child: Icon(Icons.image_outlined, color: color, size: 48),
-      ),
+      child: Center(child: Icon(Icons.image_outlined, color: color, size: 48)),
     );
   }
 }
@@ -674,7 +739,11 @@ class _InfoCard extends StatelessWidget {
 }
 
 class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   final IconData icon;
   final String label;
@@ -709,10 +778,7 @@ class _InfoRow extends StatelessWidget {
 }
 
 class _TicketCard extends StatelessWidget {
-  const _TicketCard({
-    required this.ticket,
-    required this.accent,
-  });
+  const _TicketCard({required this.ticket, required this.accent});
 
   final PublicTicketTypeModel ticket;
   final Color accent;
@@ -763,7 +829,7 @@ class _TicketCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '${ticket.price.toStringAsFixed(0)} ${ticket.currency}',
+                '${ticket.currency == 'BOB' ? 'Bs' : ticket.currency} ${ticket.price.toStringAsFixed(0)}',
                 style: TextStyle(
                   color: isAvailable ? accent : context.textMuted,
                   fontSize: 18,
@@ -777,7 +843,10 @@ class _TicketCard extends StatelessWidget {
             children: [
               if (isAvailable) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.success.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
@@ -793,7 +862,10 @@ class _TicketCard extends StatelessWidget {
                 ),
               ] else if (ticket.isSoldOut) ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: context.divider.withValues(alpha: 0.3),
                     borderRadius: BorderRadius.circular(4),
@@ -809,7 +881,10 @@ class _TicketCard extends StatelessWidget {
                 ),
               ] else ...[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.warning.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
@@ -840,7 +915,9 @@ class _TicketCard extends StatelessWidget {
   String _salesPeriodText(PublicTicketTypeModel ticket) {
     final parts = <String>[];
     if (ticket.salesStartAt != null) {
-      parts.add('Venta desde: ${ticket.salesStartAt!.day}/${ticket.salesStartAt!.month}');
+      parts.add(
+        'Venta desde: ${ticket.salesStartAt!.day}/${ticket.salesStartAt!.month}',
+      );
     }
     if (ticket.salesEndAt != null) {
       parts.add('Hasta: ${ticket.salesEndAt!.day}/${ticket.salesEndAt!.month}');

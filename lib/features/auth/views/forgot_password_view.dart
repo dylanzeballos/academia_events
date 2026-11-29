@@ -54,7 +54,7 @@ class _ForgotPasswordViewState extends ConsumerState<ForgotPasswordView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const Text(
-                        'Ingresa tu correo y te enviaremos un enlace para restablecer tu contraseña.',
+                        'Ingresá tu correo y te enviaremos un enlace para restablecer tu contraseña.',
                         style: TextStyle(color: Colors.grey),
                       ),
                       const SizedBox(height: 20),
@@ -108,7 +108,7 @@ class _SuccessContent extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Revisa tu bandeja en $email',
+          'Revisá tu bandeja en $email',
           style: const TextStyle(color: Colors.grey),
           textAlign: TextAlign.center,
         ),

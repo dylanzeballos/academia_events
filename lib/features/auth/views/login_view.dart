@@ -78,7 +78,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'Accede a tus clases y eventos',
+                          'Accedé a tus clases y eventos',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: Colors.grey),
                         ),

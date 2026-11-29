@@ -51,7 +51,7 @@ class MembershipService {
     }
   }
 
-  /// Renovación anticipada: crea una suscripción pendiente que arranca cuando
+  /// Renovación anticipada: creá una suscripción pendiente que arranca cuando
   /// termina la actual (solo dentro de los últimos 7 días).
   Future<Map<String, dynamic>> renew({
     required String organizationId,

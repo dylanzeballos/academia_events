@@ -125,7 +125,7 @@ class _PlanRow extends StatelessWidget {
     final currency = plan['currency']?.toString().trim() ?? 'BOB';
     if (value == null) return 'Precio a definir';
     final decimals = value == value.roundToDouble() ? 0 : 2;
-    return '$currency ${value.toStringAsFixed(decimals)}';
+    return '${currency == 'BOB' ? 'Bs' : currency} ${value.toStringAsFixed(decimals)}';
   }
 
   String get _interval =>

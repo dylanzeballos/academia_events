@@ -80,7 +80,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const _AuthCallbackPage(),
       ),
 
-      // Organizaciones
+      // Academias
       GoRoute(
         path: AppRoutes.organizations,
         builder: (_, _) => const OrganizationListView(),

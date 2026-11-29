@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
@@ -27,12 +28,20 @@ class QrPaymentView extends StatelessWidget {
         backgroundColor: context.cardBg,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: context.textOnBg, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: context.textOnBg,
+            size: 20,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Pagar Inscripción',
-          style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold, fontSize: 16),
+          'Pagar inscripción',
+          style: TextStyle(
+            color: context.textOnBg,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -68,10 +77,20 @@ class QrPaymentView extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: TextStyle(color: context.textOnBg, fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            color: context.textOnBg,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 2),
-                        Text(details, style: TextStyle(color: context.textMuted, fontSize: 12)),
+                        Text(
+                          details,
+                          style: TextStyle(
+                            color: context.textMuted,
+                            fontSize: 12,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -97,8 +116,12 @@ class QrPaymentView extends StatelessWidget {
               child: Column(
                 children: [
                   const Text(
-                    'Escanea con tu aplicación de banco',
-                    style: TextStyle(color: Colors.black87, fontSize: 13, fontWeight: FontWeight.bold),
+                    'Escaneá con tu aplicación de banco',
+                    style: TextStyle(
+                      color: Colors.black87,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 16),
                   Container(
@@ -112,10 +135,18 @@ class QrPaymentView extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.qr_code_2_rounded, size: 170, color: Colors.grey.shade900),
+                          Icon(
+                            Icons.qr_code_2_rounded,
+                            size: 170,
+                            color: Colors.grey.shade900,
+                          ),
                           Text(
                             'Válido por 15:00 min',
-                            style: TextStyle(color: Colors.grey.shade600, fontSize: 10, fontWeight: FontWeight.w600),
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ],
                       ),
@@ -123,7 +154,7 @@ class QrPaymentView extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   Text(
-                    'Monto a transferir: ${amount.toInt()} BOB',
+                    'Monto a transferir: Bs ${amount.toInt()}',
                     style: const TextStyle(
                       color: AppColors.primary,
                       fontSize: 18,
@@ -140,7 +171,9 @@ class QrPaymentView extends StatelessWidget {
               onPressed: () {
                 AppFeedback.success(
                   context,
-                  isVip ? '¡Membresía VIP activada con éxito!' : '¡Inscripción confirmada!',
+                  isVip
+                      ? '¡Pase VIP activado con éxito!'
+                      : '¡Inscripción confirmada!',
                 );
                 Navigator.of(context).pop();
                 Navigator.of(context).pop();

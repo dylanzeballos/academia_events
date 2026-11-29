@@ -24,7 +24,7 @@ class DashboardEmptyOrgs extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Aún no perteneces a ninguna organización',
+            'Aún no perteneces a ninguna academia',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.textOnBg,
@@ -34,13 +34,13 @@ class DashboardEmptyOrgs extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Crea la tuya para administrar clases, eventos, profesores y entradas.',
+            'Creá la tuya para administrar clases, eventos, instructores y entradas.',
             textAlign: TextAlign.center,
             style: TextStyle(color: context.textMuted, fontSize: 13),
           ),
           const SizedBox(height: 24),
           AppButton(
-            label: 'Crear mi organización',
+            label: 'Crear mi academia',
             icon: Icons.add_business_outlined,
             onPressed: () => context.push(AppRoutes.organizationsCreate),
           ),

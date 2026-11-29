@@ -40,7 +40,7 @@ class AppRoutes {
   // En AppRoutes:
   static const String academyClassesView = '/classes-view';
 
-  // ── Organizaciones ──
+  // ── Academias ──
   static const String organizations = '/organizations';
   static const String organizationsCreate = '/organizations/create';
   static const String organizationsDetail = '/organizations/detail';

@@ -119,7 +119,7 @@ class ClassAttendanceExporter {
     required String classTitle,
   }) {
     final excel = _newWorkbook();
-    final sheetName = 'Informe sesion';
+    final sheetName = 'Informe sesión';
     final sheet = excel[sheetName];
     _removeDefaultSheet(excel, sheetName);
 
@@ -129,7 +129,7 @@ class ClassAttendanceExporter {
       session.endAt,
     );
     final title = [
-      'INFORME DE SESION ${ExcelReportHelpers.formatDate(session.sessionDate)}',
+      'INFORME DE SESIÓN ${ExcelReportHelpers.formatDate(session.sessionDate)}',
       'CLASE ${classTitle.toUpperCase()}',
       if (hours.isNotEmpty) hours,
     ].join(' ');

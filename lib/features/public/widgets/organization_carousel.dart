@@ -66,7 +66,7 @@ class _OrganizationCarouselSearchBarState
       controller: _controller,
       style: TextStyle(color: context.textOnBg, fontSize: 14),
       decoration: InputDecoration(
-        hintText: 'Buscar academias u organizaciones...',
+        hintText: 'Buscar academias...',
         hintStyle: TextStyle(color: context.textMuted, fontSize: 14),
         prefixIcon: Icon(Icons.search, color: context.textMuted),
         suffixIcon: query.isNotEmpty
