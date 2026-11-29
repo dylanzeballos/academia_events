@@ -16,7 +16,7 @@ class PagosyaService {
   /// [kind]: `ticket` | `class_pass` | `class_monthly` | `vip_membership` |
   /// `membership`.
   /// [referenceId]: id de la orden, inscripción o suscripción. Para
-  /// `vip_membership` se usa el id de la organización.
+  /// `vip_membership` se usa el id de la academia.
   Future<PagosyaCheckout> createCheckout({
     required String kind,
     required String referenceId,
@@ -36,7 +36,7 @@ class PagosyaService {
 
   /// Genera un QR de publicación de evento o clase.
   ///
-  /// El admin de plataforma define [amount]; la organización paga el precio
+  /// El admin de plataforma define [amount]; la academia paga el precio
   /// configurado por la plataforma (no envía monto).
   Future<PagosyaCheckout> createPublicationCheckout({
     required String kind,
@@ -85,7 +85,7 @@ class PagosyaService {
     return PagosyaCheckoutStatus.fromJson(data);
   }
 
-  /// Confirma un checkout de **sandbox** sin pago real.
+  /// Confirmá un checkout de **sandbox** sin pago real.
   ///
   /// Solo funciona con `PAGOSYA_MODE=sandbox` y sobre checkouts de prueba.
   /// Reutiliza el mismo camino que el webhook real (tickets, butacas, pases,
@@ -193,7 +193,7 @@ class PagosyaService {
         final map = Map<String, dynamic>.from(data);
         final error = map['error'];
         if (error is String) {
-          // mensajes de negocio (p. ej. "Ya tienes un pase activo") viajan tal cual
+          // mensajes de negocio (p. ej. "Ya tenés un pase activo") viajan tal cual
           throw TicketException(
             error.contains(' ') ? error : _translate(error),
           );
@@ -222,10 +222,10 @@ class PagosyaService {
   String _translate(String code) {
     switch (code) {
       case 'ORGANIZATION_NOT_ONBOARDED':
-        return 'La organización todavía no activó los cobros QR. '
+        return 'La academia todavía no activó los cobros QR. '
             'Pedile a un administrador que configure la cuenta de cobros.';
       case 'BANK_INTEGRATION_REQUIRED':
-        return 'La organización ya inició los cobros QR, pero el banco '
+        return 'La academia ya inició los cobros QR, pero el banco '
             'todavía no está conectado.';
       case 'ORDER_ALREADY_PAID':
         return 'Esta orden ya fue pagada.';
@@ -244,9 +244,9 @@ class PagosyaService {
       case 'CLASS_MONTHLY_NOT_AVAILABLE':
         return 'Esta clase no ofrece pase mensual.';
       case 'VIP_NOT_AVAILABLE':
-        return 'La organización no ofrece pase VIP.';
+        return 'La academia no ofrece Pase VIP.';
       case 'MEMBERSHIP_REQUIRED':
-        return 'La organización necesita una suscripción mensual activa para publicar.';
+        return 'La academia necesita una suscripción mensual activa para publicar.';
       case 'FORBIDDEN':
         return 'No tenés acceso a esta operación.';
       case 'SUBSCRIPTION_NOT_FOUND':
@@ -260,7 +260,7 @@ class PagosyaService {
       case 'INTENT_NOT_FOUND':
         return 'No se encontró el cobro.';
       case 'AMOUNT_REQUIRED':
-        return 'Ingresa un monto válido para la publicación.';
+        return 'Ingresá un monto válido para la publicación.';
       case 'PUBLICATION_TARGET_NOT_FOUND':
         return 'No se encontró el evento o la clase.';
       case 'PUBLICATION_ALREADY_PAID':
@@ -270,27 +270,27 @@ class PagosyaService {
       case 'PUBLICATION_PRICE_NOT_CONFIGURED':
         return 'La plataforma todavía no configuró el precio de publicación. Pedile el QR al administrador.';
       case 'WEBHOOK_URL_REQUIRED':
-        return 'Ingresa la URL pública del webhook.';
+        return 'Ingresá la URL pública del webhook.';
       case 'INVALID_WEBHOOK_URL':
         return 'La URL debe ser HTTPS, pública y sin parámetros.';
       case 'EVENT_ID_REQUIRED':
         return 'Falta el identificador del evento.';
       case 'UNAUTHENTICATED':
-        return 'Tu sesión expiró. Vuelve a iniciar sesión.';
+        return 'Tu sesión expiró. Volvé a iniciar sesión.';
       case 'PAGOSYA_NOT_CONFIGURED':
         return 'La pasarela de pagos no está configurada.';
       case 'PAGOSYA_SANDBOX_NOT_CONFIGURED':
-        return 'El modo sandbox está activo pero falta la clave de prueba.';
+        return 'El modo de prueba está activo pero falta la clave de prueba.';
       case 'PAGOSYA_SANDBOX_KEY_INVALID':
-        return 'La clave de sandbox debe empezar con sk_test_.';
+        return 'La clave de prueba debe empezar con sk_test_.';
       case 'SANDBOX_DISABLED':
-        return 'La confirmación simulada solo está disponible en modo sandbox.';
+        return 'La confirmación simulada solo está disponible en modo de prueba.';
       case 'NOT_A_SANDBOX_CHECKOUT':
-        return 'Este cobro no fue generado en sandbox.';
+        return 'Este cobro no fue generado en modo de prueba.';
       case 'SANDBOX_CONFIRM_FAILED':
         return 'No se pudo simular el pago (error del servidor).';
       case 'SANDBOX_CONFIRM_REJECTED':
-        return 'La confirmación simulada fue rechazada. Revisa los datos del pedido.';
+        return 'La confirmación simulada fue rechazada. Revisá los datos del pedido.';
       default:
         return 'No se pudo procesar el pago ($code).';
     }

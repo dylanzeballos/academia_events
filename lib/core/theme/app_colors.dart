@@ -49,7 +49,7 @@ class AppColors {
     Color(0xFFD97706),
   ];
 
-  // Paleta de organizaciones determinística por id
+  // Paleta de academias determinística por id
   static const List<Color> organizationColors = [
     Color(0xFFD32F2F),
     Color(0xFFBF360C),

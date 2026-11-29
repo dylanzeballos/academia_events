@@ -152,7 +152,7 @@ class _OrganizationCreateViewState
       context.go(AppRoutes.academyDashboard);
       messenger.showSnackBar(
         SnackBar(
-          content: const Text('Organización creada'),
+          content: const Text('Academia creada'),
           backgroundColor: context.cardBg,
         ),
       );
@@ -169,7 +169,7 @@ class _OrganizationCreateViewState
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Nueva Organización',
+          'Nueva academia',
           style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
         ),
       ),
@@ -228,7 +228,7 @@ class _OrganizationCreateViewState
               const SizedBox(height: 8),
               Center(
                 child: Text(
-                  'Toca para agregar logo',
+                  'Tocá para agregar logo',
                   style: TextStyle(color: context.textMuted, fontSize: 12),
                 ),
               ),
@@ -261,7 +261,7 @@ class _OrganizationCreateViewState
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Agregar banner de la organización',
+                              'Agregar banner de la academia',
                               style: TextStyle(
                                 color: context.textMuted,
                                 fontSize: 13,
@@ -294,7 +294,7 @@ class _OrganizationCreateViewState
                 style: TextStyle(color: context.textOnBg),
                 validator: AppValidators.eventTitle,
                 decoration: InputDecoration(
-                  labelText: 'Nombre de la organización *',
+                  labelText: 'Nombre de la academia *',
                   labelStyle: TextStyle(color: context.textMuted),
                   prefixIcon: const Icon(Icons.business_outlined),
                 ),
@@ -413,7 +413,7 @@ class _OrganizationCreateViewState
                             color: context.cardBg.withValues(alpha: 0.85),
                             padding: const EdgeInsets.all(10),
                             child: Text(
-                              'Toca el mapa para elegir la ubicación  '
+                              'Tocá el mapa para elegir la ubicación  '
                               '${_selectedLatLng.latitude.toStringAsFixed(5)}, '
                               '${_selectedLatLng.longitude.toStringAsFixed(5)}',
                               style: TextStyle(
@@ -439,7 +439,7 @@ class _OrganizationCreateViewState
                   return AppValidators.email(v);
                 },
                 decoration: InputDecoration(
-                  labelText: 'Email (opcional)',
+                  labelText: 'Correo electrónico (opcional)',
                   labelStyle: TextStyle(color: context.textMuted),
                   prefixIcon: const Icon(Icons.email_outlined),
                 ),
@@ -473,7 +473,7 @@ class _OrganizationCreateViewState
               const SizedBox(height: 32),
 
               AppButton(
-                label: 'Crear Organización',
+                label: 'Crear academia',
                 isLoading: state.isLoading,
                 onPressed: _submit,
               ),

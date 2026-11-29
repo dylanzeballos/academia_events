@@ -60,11 +60,15 @@ class EventTicketsSection extends StatelessWidget {
                             fontSize: 14,
                           ),
                         ),
-                        if (ticket.description != null && ticket.description!.isNotEmpty) ...[
+                        if (ticket.description != null &&
+                            ticket.description!.isNotEmpty) ...[
                           const SizedBox(height: 2),
                           Text(
                             ticket.description!,
-                            style: TextStyle(color: context.textMuted, fontSize: 12),
+                            style: TextStyle(
+                              color: context.textMuted,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                         const SizedBox(height: 4),
@@ -73,9 +77,13 @@ class EventTicketsSection extends StatelessWidget {
                               ? 'Agotado'
                               : 'Disponibles: ${ticket.availableQuantity}',
                           style: TextStyle(
-                            color: ticket.isSoldOut ? AppColors.error : context.textMuted,
+                            color: ticket.isSoldOut
+                                ? AppColors.error
+                                : context.textMuted,
                             fontSize: 11,
-                            fontWeight: ticket.isSoldOut ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: ticket.isSoldOut
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
                       ],
@@ -83,7 +91,10 @@ class EventTicketsSection extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: accentColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(12),
@@ -91,7 +102,7 @@ class EventTicketsSection extends StatelessWidget {
                     child: Text(
                       ticket.price <= 0
                           ? 'Gratis'
-                          : '${ticket.currency} ${ticket.price.toStringAsFixed(2)}',
+                          : '${ticket.currency == 'BOB' ? 'Bs' : ticket.currency} ${ticket.price.toStringAsFixed(2)}',
                       style: TextStyle(
                         color: accentColor,
                         fontWeight: FontWeight.bold,

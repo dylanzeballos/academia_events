@@ -510,7 +510,7 @@ class _VipPlanCardState extends ConsumerState<_VipPlanCard> {
                         )
                       : const Icon(Icons.qr_code_2, size: 18),
                   label: Text(
-                    _busy ? 'Generando cobro...' : 'Comprar pase VIP',
+                    _busy ? 'Generando cobro...' : 'Comprar Pase VIP',
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -531,7 +531,7 @@ class _NoVipPlan extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Text(
-        'Esta academia no ofrece pase VIP por ahora.',
+        'Esta academia no ofrece Pase VIP por ahora.',
         textAlign: TextAlign.center,
         style: TextStyle(color: context.textMuted, fontSize: 13.5),
       ),

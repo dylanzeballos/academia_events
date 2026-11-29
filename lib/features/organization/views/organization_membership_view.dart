@@ -585,7 +585,7 @@ class _PlanOfferCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '$price $currency',
+                '${currency == 'BOB' ? 'Bs' : currency} $price',
                 style: const TextStyle(
                   color: AppColors.primary,
                   fontSize: 16,

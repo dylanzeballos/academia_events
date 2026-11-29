@@ -176,9 +176,9 @@ class _EventPricingPhasesEditorState extends State<EventPricingPhasesEditor> {
           : (int.tryParse(_singleStockCtrl.text.trim()) ?? 100);
 
       result.add({
-        'name': widget.isTheatreEvent ? 'Butaca Numerada' : 'Entrada General',
+        'name': widget.isTheatreEvent ? 'Butaca numerada' : 'Entrada general',
         'description': widget.isTheatreEvent
-            ? 'Asiento numerado'
+            ? 'Butaca numerada'
             : 'Acceso general',
         'price': price,
         'quantity': stock,
@@ -325,9 +325,9 @@ class _EventPricingPhasesEditorState extends State<EventPricingPhasesEditor> {
               ],
               style: TextStyle(color: context.textOnBg),
               decoration: const InputDecoration(
-                labelText: 'Precio de la Entrada (BOB) *',
+                labelText: 'Precio de la entrada (Bs) *',
                 hintText: '0 para entrada gratuita',
-                prefixText: 'Bs. ',
+                prefixText: 'Bs ',
               ),
               validator: _validatePrice,
               onChanged: (_) => _emitChanges(),
@@ -355,7 +355,7 @@ class _EventPricingPhasesEditorState extends State<EventPricingPhasesEditor> {
                   decoration: const InputDecoration(
                     labelText: 'Stock total de entradas *',
                     hintText: 'Ej. 100',
-                    suffixText: 'tickets',
+                    suffixText: 'entradas',
                   ),
                   validator: _validateStock,
                   onChanged: (_) => _emitChanges(),
@@ -424,7 +424,7 @@ class _EventPricingPhasesEditorState extends State<EventPricingPhasesEditor> {
                               decoration: const InputDecoration(
                                 labelText: 'Precio *',
                                 hintText: '0.00',
-                                prefixText: 'Bs. ',
+                                prefixText: 'Bs ',
                                 isDense: true,
                                 contentPadding: EdgeInsets.symmetric(
                                   vertical: 8,
@@ -502,7 +502,7 @@ class _EventPricingPhasesEditorState extends State<EventPricingPhasesEditor> {
                                 ),
                                 decoration: const InputDecoration(
                                   labelText: 'Cupos *',
-                                  suffixText: 'tickets',
+                                  suffixText: 'entradas',
                                   isDense: true,
                                   contentPadding: EdgeInsets.symmetric(
                                     vertical: 6,

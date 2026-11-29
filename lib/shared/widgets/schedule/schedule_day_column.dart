@@ -33,7 +33,7 @@ class ScheduleDayColumn extends StatelessWidget {
   final void Function(String classId) onOpenClass;
   final VoidCallback? onAddClass;
 
-  /// Tipo de acceso del alumno por clase (solo en "Mis clases").
+  /// Tipo de acceso del estudiante por clase (solo en "Mis clases").
   final ClassAccess? Function(String classId)? accessFor;
 
   /// Muestra logo + nombre de la academia en cada tarjeta.

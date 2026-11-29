@@ -8,10 +8,7 @@ import '../../../tickets/views/purchase_tickets_screen.dart';
 import '../../../tickets/views/seat_selection_ticket_screen.dart';
 
 class EventTicketActionBar extends StatelessWidget {
-  const EventTicketActionBar({
-    super.key,
-    required this.event,
-  });
+  const EventTicketActionBar({super.key, required this.event});
 
   final EventModel event;
 
@@ -19,10 +16,8 @@ class EventTicketActionBar extends StatelessWidget {
     if (event.venueId != null && event.venueId!.isNotEmpty) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => SeatSelectionTicketScreen(
-            eventId: event.id,
-            event: event,
-          ),
+          builder: (_) =>
+              SeatSelectionTicketScreen(eventId: event.id, event: event),
         ),
       );
     } else {
@@ -37,8 +32,9 @@ class EventTicketActionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final startingPrice = event.startingPrice;
-    final currency =
-        event.ticketTypes.isNotEmpty ? event.ticketTypes.first.currency : 'BOB';
+    final currency = event.ticketTypes.isNotEmpty
+        ? event.ticketTypes.first.currency
+        : 'BOB';
 
     final bool hasSeats = event.venueId != null && event.venueId!.isNotEmpty;
 
@@ -56,12 +52,14 @@ class EventTicketActionBar extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Precio',
-                      style: TextStyle(color: context.textMuted, fontSize: 11)),
+                  Text(
+                    'Precio',
+                    style: TextStyle(color: context.textMuted, fontSize: 11),
+                  ),
                   Text(
                     startingPrice <= 0
                         ? 'Gratis'
-                        : '$currency ${startingPrice.toStringAsFixed(2)}',
+                        : '${currency == 'BOB' ? 'Bs' : currency} ${startingPrice.toStringAsFixed(2)}',
                     style: TextStyle(
                       color: context.textOnBg,
                       fontWeight: FontWeight.bold,
@@ -83,9 +81,11 @@ class EventTicketActionBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
                   ),
                 ),
-                icon: Icon(hasSeats
-                    ? Icons.event_seat_outlined
-                    : Icons.confirmation_number_outlined),
+                icon: Icon(
+                  hasSeats
+                      ? Icons.event_seat_outlined
+                      : Icons.confirmation_number_outlined,
+                ),
                 label: Text(
                   hasSeats ? 'Elegir butaca' : 'Comprar entrada',
                   style: const TextStyle(fontWeight: FontWeight.bold),

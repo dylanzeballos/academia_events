@@ -1,7 +1,7 @@
 /// Datos del informe VIP mensual (espejo del RPC `fetch_org_vip_attendance`).
 ///
-/// Un alumno es VIP si tiene un pase de clase activo vigente en el mes. El
-/// informe cruza a los alumnos VIP con las clases incluidas del mes.
+/// Un estudiante es VIP si tiene un pase de clase activo vigente en el mes. El
+/// informe cruza a los estudiantes VIP con las clases incluidas del mes.
 class VipAttendanceData {
   const VipAttendanceData({
     required this.monthStart,
@@ -35,7 +35,7 @@ class VipAttendanceData {
     );
   }
 
-  /// Fecha/hora del check-in del alumno en una clase, si existe.
+  /// Fecha/hora del check-in del estudiante en una clase, si existe.
   DateTime? markFor(String userId, String classId) {
     for (final m in marks) {
       if (m.userId == userId && m.classId == classId) return m.recordedAt;
@@ -43,12 +43,12 @@ class VipAttendanceData {
     return null;
   }
 
-  /// Número de clases incluidas en las que el alumno hizo check-in.
+  /// Número de clases incluidas en las que el estudiante hizo check-in.
   int attendedClasses(String userId) {
     return marks.where((m) => m.userId == userId).length;
   }
 
-  /// Ingreso correspondiente al alumno: precio de cada clase asistida
+  /// Ingreso correspondiente al estudiante: precio de cada clase asistida
   /// repartido entre sus sesiones totales.
   double incomeFor(String userId) {
     var total = 0.0;

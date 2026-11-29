@@ -64,7 +64,7 @@ class _PublicOrganizationDetailViewState
         backgroundColor: context.scaffoldBg,
         body: Center(
           child: Text(
-            'No se pudo cargar la organización: $error',
+            'No se pudo cargar la academia: $error',
             style: TextStyle(color: context.textMuted),
           ),
         ),
@@ -208,7 +208,7 @@ class _PublicOrganizationDetailViewState
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Ver días, horas y profesores disponibles',
+                                'Ver días, horas y instructores disponibles',
                                 style: TextStyle(
                                   color: context.textMuted,
                                   fontSize: 11.5,

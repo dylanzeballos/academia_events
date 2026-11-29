@@ -1,4 +1,4 @@
-/// Estado de publicación de una clase para su organización
+/// Estado de publicación de una clase para su academia
 /// (espejo del RPC `class_publication_status`).
 ///
 /// Publicar una clase está incluido en la suscripción: solo se informa si la
@@ -14,7 +14,7 @@ class ClassPublicationStatus {
   /// Existe un pago de publicación previo (flujo anterior).
   final bool alreadyPaid;
 
-  /// La organización tiene suscripción mensual vigente.
+  /// La academia tiene suscripción mensual vigente.
   final bool monthlyMembership;
 
   /// Las clases nunca requieren pago de publicación.

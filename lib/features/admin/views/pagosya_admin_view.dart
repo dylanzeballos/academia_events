@@ -238,9 +238,9 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
       context,
       title: 'Precio de publicación',
       message:
-          'Precio único que paga cualquier organización para publicar un '
+          'Precio único que paga cualquier academia para publicar un '
           'evento. Se cobra al generar el QR desde el panel.',
-      label: 'Precio en BOB',
+      label: 'Precio en Bs',
       initialValue: current == null
           ? ''
           : current.toStringAsFixed(current == current.roundToDouble() ? 0 : 2),

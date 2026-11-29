@@ -32,7 +32,7 @@ class _StudentShellState extends ConsumerState<StudentShell> {
     Icons.notifications_outlined,
     Icons.person_outline_rounded,
   ];
-  static const _labels = ['Horario', 'Tickets', 'Clases', 'Avisos', 'Perfil'];
+  static const _labels = ['Horario', 'Entradas', 'Clases', 'Avisos', 'Perfil'];
 
   @override
   void initState() {
@@ -200,7 +200,7 @@ class _BackButtonExitGuardState extends State<_BackButtonExitGuard> {
           ..hideCurrentSnackBar()
           ..showSnackBar(
             const SnackBar(
-              content: Text('Presiona otra vez para salir'),
+              content: Text('Presioná otra vez para salir'),
               duration: Duration(seconds: 2),
             ),
           );

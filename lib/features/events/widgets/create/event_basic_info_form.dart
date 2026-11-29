@@ -42,7 +42,7 @@ class EventBasicInfoForm extends ConsumerWidget {
             hintStyle: TextStyle(color: context.textMuted.withValues(alpha: 0.6)),
           ),
           validator: (v) =>
-              v == null || v.trim().isEmpty ? 'Ingresa un título' : null,
+              v == null || v.trim().isEmpty ? 'Ingresá un título' : null,
         ),
         const SizedBox(height: 16),
         eventCategoriesAsync.when(
@@ -61,7 +61,7 @@ class EventBasicInfoForm extends ConsumerWidget {
                     ))
                 .toList(),
             onChanged: onCategoryChanged,
-            validator: (v) => v == null ? 'Selecciona una categoría' : null,
+            validator: (v) => v == null ? 'Seleccioná una categoría' : null,
           ),
           loading: () => const LinearProgressIndicator(color: AppColors.primary),
           error: (_, _) => const SizedBox.shrink(),
@@ -72,13 +72,13 @@ class EventBasicInfoForm extends ConsumerWidget {
           maxLines: 3,
           style: TextStyle(color: context.textOnBg),
           decoration: InputDecoration(
-            labelText: 'Descripción del Evento *',
+            labelText: 'Descripción del evento *',
             hintText: 'Detalles del programa, código de vestimenta, etc.',
             labelStyle: TextStyle(color: context.textMuted),
             hintStyle: TextStyle(color: context.textMuted.withValues(alpha: 0.6)),
           ),
           validator: (v) =>
-              v == null || v.trim().isEmpty ? 'Ingresa una descripción' : null,
+              v == null || v.trim().isEmpty ? 'Ingresá una descripción' : null,
         ),
         const SizedBox(height: 16),
         TextFormField(

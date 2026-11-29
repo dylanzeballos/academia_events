@@ -30,12 +30,12 @@ class EventTicketsEditor extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Entradas y Cupos',
+            'Entradas y cupos',
             style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
           const Text(
-            'Define el costo de la entrada y el límite de tickets disponibles.',
+            'Define el costo de la entrada y el límite de entradas disponibles.',
             style: TextStyle(color: Colors.grey, fontSize: 12),
           ),
           const SizedBox(height: 12),
@@ -45,14 +45,14 @@ class EventTicketsEditor extends StatelessWidget {
             controller: priceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              labelText: 'Precio de la Entrada (BOB) *',
+              labelText: 'Precio de la entrada (Bs) *',
               hintText: '0 para entrada gratuita',
-              prefixText: 'Bs. ',
+              prefixText: 'Bs ',
             ),
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Ingresa el precio';
+              if (v == null || v.trim().isEmpty) return 'Ingresá el precio';
               if (double.tryParse(v.trim()) == null) {
-                return 'Ingresa un número válido';
+                return 'Ingresá un número válido';
               }
               if (double.parse(v.trim()) < 0) {
                 return 'El precio no puede ser negativo';
@@ -86,12 +86,12 @@ class EventTicketsEditor extends StatelessWidget {
               decoration: const InputDecoration(
                 labelText: 'Cantidad total de entradas (Stock) *',
                 hintText: 'Ej. 100',
-                suffixText: 'tickets',
+                suffixText: 'entradas',
               ),
               validator: (v) {
                 if (isUnlimitedStock) return null;
                 if (v == null || v.trim().isEmpty) {
-                  return 'Ingresa la cantidad de tickets';
+                  return 'Ingresá la cantidad de entradas';
                 }
                 final qty = int.tryParse(v.trim());
                 if (qty == null || qty <= 0) {

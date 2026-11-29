@@ -21,7 +21,7 @@ import '../../../shared/widgets/loading_indicator.dart';
 import '../../tickets/widgets/class_pass_purchase_sheet.dart';
 
 /// Acceso a una clase desde "Mis clases": muestra el QR de la próxima sesión
-/// (o el estado del pase VIP/mensual) sin salir del horario.
+/// (o el estado del Pase VIP/mensual) sin salir del horario.
 class ClassAccessSheet extends ConsumerWidget {
   const ClassAccessSheet({
     super.key,

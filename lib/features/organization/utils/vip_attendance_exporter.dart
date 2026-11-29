@@ -8,7 +8,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/utils/excel_report_helpers.dart';
 import '../../../data/models/vip_attendance_model.dart';
 
-/// Genera el informe VIP mensual de la organización con el formato del Excel
+/// Genera el informe VIP mensual de la academia con el formato del Excel
 /// demostrativo:
 ///   NOMBRES · ESTADO DE INSCRIPCION · TOTAL DE SESIONES · SESIONES ASISTIDAS ·
 ///   una columna por clase · INGRESO ECONOMICO.
@@ -64,7 +64,7 @@ class VipAttendanceExporter {
 
     final columns = 4 + classes.length + 1;
     final title =
-        'INFORME DE SESION VIP MES ${_monthLabel(data.monthStart)}';
+        'INFORME DE SESIÓN VIP MES ${_monthLabel(data.monthStart)}';
     ExcelReportHelpers.writeTitle(sheet, title, columns);
 
     final headers = <String>[

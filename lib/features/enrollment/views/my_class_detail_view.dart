@@ -345,7 +345,7 @@ class _ActivePassCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             pass.isVip
-                ? 'Pase VIP de la organización'
+                ? 'Pase VIP de la academia'
                 : pass.isMonthly
                 ? 'Pase mensual de la clase'
                 : pass.passType == 'session'
@@ -381,7 +381,7 @@ class _ActivePassCard extends StatelessWidget {
   }
 }
 
-/// Historial paginado: se carga solo si el alumno lo abre.
+/// Historial paginado: se carga solo si el estudiante lo abre.
 class _PastSessionsSection extends ConsumerStatefulWidget {
   const _PastSessionsSection({
     required this.enrollment,
@@ -662,7 +662,7 @@ class _CancelButtonState extends ConsumerState<_CancelButton> {
           style: TextStyle(color: context.textOnBg),
         ),
         content: Text(
-          '¿Seguro que quieres quitar esta clase de tu horario? '
+          '¿Seguro que querés quitar esta clase de tu horario? '
           'Podés volver a anotarte cuando quieras.',
           style: TextStyle(color: context.textMuted),
         ),

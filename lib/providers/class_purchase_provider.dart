@@ -7,7 +7,7 @@ final classPurchaseRepositoryProvider = Provider<IClassPurchaseRepository>((ref)
   return const ClassPurchaseRepository();
 });
 
-/// Plan VIP vigente de la organización (null si no está configurado).
+/// Plan VIP vigente de la academia (null si no está configurado).
 final vipPlanProvider =
     FutureProvider.autoDispose.family<VipPlanModel?, String>((
       ref,
@@ -27,7 +27,7 @@ final vipPlanConfigProvider =
       return repo.fetchVipPlanConfig(organizationId);
     });
 
-/// Membresías VIP del usuario autenticado.
+/// Pases VIP del usuario autenticado.
 final myVipMembershipsProvider =
     FutureProvider.autoDispose<List<VipMembershipModel>>((ref) async {
       final repo = ref.watch(classPurchaseRepositoryProvider);

@@ -102,7 +102,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // ─────────────────────────────────────────────
       // 2. RUTAS SECUNDARIAS (PANTALLAS COMPLETAS)
       // ─────────────────────────────────────────────
-      // Profesores (Se abre desde el Dashboard)
+      // Instructores (Se abre desde el Dashboard)
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.academyTeachers,
@@ -115,7 +115,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const AcademyClassesView(),
       ),
 
-      // Organizaciones
+      // Academias
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.organizations,

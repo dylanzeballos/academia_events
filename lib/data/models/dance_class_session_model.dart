@@ -85,7 +85,7 @@ class SessionPage {
   final bool hasMore;
 }
 
-/// Próxima sesión programada de una organización (vista previa del panel).
+/// Próxima sesión programada de una academia (vista previa del panel).
 class NextClassSession {
   const NextClassSession({
     required this.id,

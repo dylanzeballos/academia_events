@@ -98,7 +98,7 @@ class PublicEventCard extends StatelessWidget {
                     ),
                   ),
 
-                  // Logo de Organización
+                  // Logo de Academia
                   if (showOrganizationLogo &&
                       event.organizationLogoUrl != null &&
                       event.organizationLogoUrl!.isNotEmpty)
@@ -206,7 +206,7 @@ class PublicEventCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
 
-                  // Organización
+                  // Academia
                   if (event.organizationName.isNotEmpty) ...[
                     Row(
                       children: [

@@ -65,7 +65,7 @@ final publicWeekEventsProvider = FutureProvider<List<PublicEventModel>>((
   return result.items;
 });
 
-/// Eventos de una organización dentro de la semana seleccionada en el
+/// Eventos de una academia dentro de la semana seleccionada en el
 /// calendario público, respetando los filtros de categoría de baile.
 final organizationWeekEventsProvider =
     FutureProvider.family<List<PublicEventModel>, String>((
@@ -204,7 +204,7 @@ final publicEventDetailProvider =
       return repo.getEventById(eventId);
     });
 
-/// Eventos de una organización desde hoy (desde las 00:00 de hoy, para que
+/// Eventos de una academia desde hoy (desde las 00:00 de hoy, para que
 /// los eventos vespertinos del día de hoy se sigan mostrando como próximos).
 final publicOrganizationEventsProvider =
     FutureProvider.family<List<PublicEventModel>, String>((

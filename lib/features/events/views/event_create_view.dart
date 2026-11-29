@@ -268,13 +268,13 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
-      AppFeedback.error(context, 'Revisa los campos marcados en rojo.');
+      AppFeedback.error(context, 'Revisá los campos marcados en rojo.');
       return;
     }
 
     final orgId = ref.read(selectedOrganizationIdProvider);
     if (orgId == null) {
-      AppFeedback.error(context, 'No hay una organización seleccionada.');
+      AppFeedback.error(context, 'No hay una academia seleccionada.');
       return;
     }
 
@@ -358,7 +358,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
           ? _configuredTicketsData
           : [
               {
-                'name': _isTheatreEvent ? 'Butaca Numerada' : 'Entrada General',
+                'name': _isTheatreEvent ? 'Butaca numerada' : 'Entrada general',
                 'description': 'Acceso general al evento',
                 'price': 50.0,
                 'quantity': _selectedVenueCapacity ?? 100,
@@ -457,7 +457,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
         backgroundColor: context.cardBg,
         elevation: 0,
         title: Text(
-          'Crear Evento',
+          'Crear evento',
           style: TextStyle(
             color: context.textOnBg,
             fontWeight: FontWeight.bold,
@@ -536,11 +536,11 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: const Text(
-                          '¿Evento en Teatro / Butacas numeradas?',
+                          '¿Evento de teatro con butacas numeradas?',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
                         subtitle: const Text(
-                          'Generará el plano físico con selección de asientos',
+                          'Generará el plano físico con selección de butacas',
                         ),
                         value: _isTheatreEvent,
                         onChanged: (val) {
@@ -579,7 +579,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                                   isExpanded: true,
                                   decoration: InputDecoration(
                                     labelText:
-                                        'Selecciona el Teatro o Recinto *',
+                                        'Seleccioná el teatro o recinto *',
                                     prefixIcon: const Icon(
                                       Icons.theater_comedy_outlined,
                                     ),
@@ -625,7 +625,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                                   },
                                   validator: (val) =>
                                       _isTheatreEvent && val == null
-                                      ? 'Selecciona un recinto para clonar las butacas'
+                                      ? 'Seleccioná un recinto para clonar las butacas'
                                       : null,
                                 );
                               },
@@ -698,7 +698,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Reglamento o Código de Vestimenta (PDF)',
+                        'Reglamento o código de vestimenta (PDF)',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
@@ -792,7 +792,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                         ),
                       )
                     : const Text(
-                        'Guardar Evento',
+                        'Guardar evento',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,

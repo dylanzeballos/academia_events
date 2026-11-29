@@ -95,7 +95,7 @@ class EventFilterDrawer extends ConsumerWidget {
                     ),
                     _buildSection(
                       context,
-                      title: 'Categoría de Baile',
+                      title: 'Categoría de baile',
                       child: danceCategoriesAsync.when(
                         loading: () => const _LoadingChips(),
                         error: (_, _) => const SizedBox.shrink(),

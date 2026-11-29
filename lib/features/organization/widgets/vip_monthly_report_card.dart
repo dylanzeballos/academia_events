@@ -39,7 +39,7 @@ class VipMonthlyReportCard extends ConsumerWidget {
       if (context.mounted) {
         AppFeedback.error(
           context,
-          'No se pudo generar el informe VIP. Inténtalo de nuevo.',
+          'No se pudo generar el informe VIP. Intentá de nuevo.',
         );
       }
     }
@@ -52,7 +52,7 @@ class VipMonthlyReportCard extends ConsumerWidget {
       icon: Icons.summarize_outlined,
       children: [
         Text(
-          'Descargá un Excel con las asistencias de los alumnos VIP del mes '
+          'Descargá un Excel con las asistencias de los estudiantes VIP del mes '
           'que elijas.',
           style: TextStyle(
             color: context.textMuted,

@@ -53,8 +53,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
 
     // Decodificar el QR una sola vez evita que se "recargue" en cada rebuild.
     _qrBytes = _decodeQr(widget.checkout.qrDataUrl);
-    _expiresAt =
-        widget.checkout.expiresAt ?? DateTime.now().add(_fallbackTtl);
+    _expiresAt = widget.checkout.expiresAt ?? DateTime.now().add(_fallbackTtl);
     _remaining = _expiresAt.difference(DateTime.now());
 
     if (_remaining <= Duration.zero) {
@@ -104,7 +103,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
     _attempts++;
     _polling = true;
 
-    // El sondeo silencioso no toca el estado visual: así el QR no parpadea.
+    // El sondeo silencioso no tocá el estado visual: así el QR no parpadea.
     if (!silent) setState(() => _checking = true);
 
     try {
@@ -119,7 +118,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
         AppFeedback.info(
           context,
           widget.checkout.sandbox
-              ? 'El sandbox no confirma pagos. Usá «Simular pago (sandbox)» '
+              ? 'El modo de prueba no confirma pagos. Usá «Simular pago (prueba)» '
                     'para completar la prueba.'
               : 'Todavía no registramos el pago. Si ya pagaste, espera unos segundos.',
         );
@@ -178,7 +177,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
     }
   }
 
-  /// Confirma el checkout de prueba sin pago real. Solo existe en sandbox.
+  /// Confirmá el checkout de prueba sin pago real. Solo existe en sandbox.
   Future<void> _simulatePayment() async {
     if (_checking || _finishing || _expired) return;
 
@@ -187,7 +186,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: context.cardBg,
         title: Text(
-          'Simular pago (sandbox)',
+          'Simular pago (prueba)',
           style: TextStyle(
             color: context.textOnBg,
             fontWeight: FontWeight.bold,
@@ -195,7 +194,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
         ),
         content: Text(
           'Se marcará este pedido como pagado sin cobro real y se emitirán '
-          'los tickets, butacas o el pase. ¿Continuar?',
+          'las entradas, butacas o el pase. ¿Continuar?',
           style: TextStyle(color: context.textMuted),
         ),
         actions: [
@@ -310,7 +309,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Escanea el QR desde tu banca móvil o abre la pasarela. '
+                    'Escaneá el QR desde la app de tu banco o abrí la pasarela. '
                     'El pago se acredita automáticamente al confirmarse.',
                     style: TextStyle(color: context.textMuted, height: 1.4),
                   ),
@@ -362,8 +361,8 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Modo sandbox: este QR es ficticio y no procesa pagos. '
-                        'Usá «Simular pago» para probar tickets y butacas.',
+                        'Modo de prueba: este QR es ficticio y no procesa pagos. '
+                        'Usá «Simular pago» para probar entradas y butacas.',
                         style: TextStyle(
                           color: context.textOnBg,
                           fontSize: 12,
@@ -429,7 +428,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
                 minimumSize: const Size.fromHeight(50),
                 side: BorderSide(color: context.divider),
               ),
-              label: const Text('Ya pagué, verificar'),
+              label: const Text('Ya pagué, verificar pago'),
             ),
             if (checkout.sandbox) ...[
               const SizedBox(height: 12),
@@ -443,7 +442,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
                   foregroundColor: Colors.white,
                   minimumSize: const Size.fromHeight(50),
                 ),
-                label: const Text('Simular pago (sandbox)'),
+                label: const Text('Simular pago (prueba)'),
               ),
             ],
             const SizedBox(height: 16),
@@ -451,10 +450,11 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
               _expired
                   ? 'El cobro expiró. Cerrá esta pantalla y generá uno nuevo.'
                   : checkout.isTicket
-                  ? 'Si cierras la app, la confirmación no depende de esta '
+                  ? 'Si cerrás la app, la confirmación no depende de esta '
                         'pantalla: verás tus entradas en "Mis entradas".'
                   : 'La operación se activa automáticamente cuando el backend '
-                        'confirma el pago.',              textAlign: TextAlign.center,
+                        'confirma el pago.',
+              textAlign: TextAlign.center,
               style: TextStyle(color: context.textMuted, fontSize: 12),
             ),
           ],

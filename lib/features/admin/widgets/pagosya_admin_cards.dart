@@ -214,7 +214,7 @@ class PagosyaPlanCard extends StatelessWidget {
   );
 }
 
-/// Organizaciones con cuenta de cobros y estado del banco.
+/// Academias con cuenta de cobros y estado del banco.
 class PagosyaAccountsCard extends StatelessWidget {
   const PagosyaAccountsCard({super.key, required this.accounts});
 
@@ -228,7 +228,7 @@ class PagosyaAccountsCard extends StatelessWidget {
       children: [
         if (accounts.isEmpty)
           Text(
-            'Todavía no hay organizaciones con cuenta de cobros.',
+            'Todavía no hay academias con cuenta de cobros.',
             style: TextStyle(color: context.textMuted, fontSize: 13),
           )
         else
@@ -253,8 +253,8 @@ class PagosyaAccountsCard extends StatelessWidget {
 
   String _organizationName(Map<String, dynamic> account) {
     final org = account['organizations'];
-    if (org is Map) return org['name']?.toString() ?? 'Organización';
-    return account['organization_id']?.toString() ?? 'Organización';
+    if (org is Map) return org['name']?.toString() ?? 'Academia';
+    return account['organization_id']?.toString() ?? 'Academia';
   }
 
   Widget _bankChip(String? status) {
@@ -274,7 +274,7 @@ class PagosyaAccountsCard extends StatelessWidget {
   }
 }
 
-/// Precio único de publicación de eventos para todas las organizaciones.
+/// Precio único de publicación de eventos para todas las academias.
 class PagosyaPublicationPriceCard extends StatelessWidget {
   const PagosyaPublicationPriceCard({
     super.key,
@@ -293,7 +293,7 @@ class PagosyaPublicationPriceCard extends StatelessWidget {
     final value = price;
     if (value == null || value <= 0) return 'Sin configurar';
     final decimals = value == value.roundToDouble() ? 0 : 2;
-    return 'BOB ${value.toStringAsFixed(decimals)}';
+    return 'Bs ${value.toStringAsFixed(decimals)}';
   }
 
   @override
@@ -303,7 +303,7 @@ class PagosyaPublicationPriceCard extends StatelessWidget {
       icon: Icons.sell_outlined,
       children: [
         Text(
-          'Precio único que paga cualquier organización para publicar un '
+          'Precio único que paga cualquier academia para publicar un '
           'evento. Se usa al generar el QR desde el panel.',
           style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
         ),

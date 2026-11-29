@@ -131,7 +131,7 @@ class OrganizationMemberWithProfile {
   }
 }
 
-/// Métricas de visitas de una organización (`get_organization_views_stats`).
+/// Métricas de visitas de una academia (`get_organization_views_stats`).
 class OrganizationViewsStats {
   const OrganizationViewsStats({
     required this.totalViews,

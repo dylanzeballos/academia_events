@@ -65,7 +65,7 @@ final classPublicationStatusProvider = FutureProvider.autoDispose
       return const PagosyaService().classPublicationStatus(classId);
     });
 
-// ─── Próxima sesión de la organización (panel) ───────
+// ─── Próxima sesión de la academia (panel) ───────
 /// Una sola sesión próxima, para la vista previa del dashboard.
 final nextOrgSessionProvider = FutureProvider.autoDispose<NextClassSession?>((
   ref,

@@ -1,6 +1,7 @@
 // lib/features/tickets/utils/ticket_share_helper.dart
 import 'dart:io';
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
@@ -25,7 +26,7 @@ class TicketShareHelper {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: const Text('No se pudo generar la imagen del ticket'),
+              content: const Text('No se pudo generar la imagen de la entrada'),
               backgroundColor: context.cardBg,
             ),
           );
@@ -34,20 +35,22 @@ class TicketShareHelper {
       }
 
       final tempDir = await getTemporaryDirectory();
-      final file = await File('${tempDir.path}/Ticket_$ticketNumber.png').create();
+      final file = await File('${tempDir.path}/Entrada_$ticketNumber.png')
+          .create();
       await file.writeAsBytes(imageBytes);
 
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path)],
-          text: '¡Aquí está tu entrada para $eventTitle!\nTicket: $ticketNumber',
+          text:
+              '¡Aquí está tu entrada para $eventTitle!\nEntrada: $ticketNumber',
         ),
       );
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al compartir ticket: $e'),
+            content: Text('Error al compartir la entrada: $e'),
             backgroundColor: context.cardBg,
           ),
         );

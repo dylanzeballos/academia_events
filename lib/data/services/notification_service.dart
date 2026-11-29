@@ -60,7 +60,7 @@ class NotificationService {
     }
   }
 
-  /// Vuelve a asociar el token actual con el usuario autenticado.
+  /// Volvé a asociar el token actual con el usuario autenticado.
   Future<void> syncTokenForCurrentUser() async {
     try {
       // ignore: deprecated_member_use

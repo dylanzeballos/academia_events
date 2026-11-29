@@ -24,9 +24,9 @@ import '../app_feedback.dart';
 
 /// Ficha de una clase, como modal desde el horario semanal.
 ///
-/// Muestra lo que el alumno necesita para decidir (ritmo, profesor, días,
+/// Muestra lo que el estudiante necesita para decidir (ritmo, instructor, días,
 /// horarios, precios y cupos) y resuelve la compra sin salir de acá: primero
-/// anota al alumno y después abre la compra del pase. La clase entra al
+/// anota al estudiante y después abre la compra del pase. La clase entra al
 /// horario recién cuando tiene un pase activo.
 class ClassDetailSheet extends ConsumerStatefulWidget {
   const ClassDetailSheet({

@@ -24,7 +24,7 @@ import '../organization/views/my_invitations_view.dart';
 /// Perfil del usuario (pestaña).
 ///
 /// Cabecera compacta + secciones agrupadas (Cuenta, Preferencias,
-/// Organización, Sesión). La edición vive en un modal, así el perfil se lee
+/// Academia, Sesión). La edición vive en un modal, así el perfil se lee
 /// rápido y no parece un formulario permanente.
 class ProfileView extends ConsumerStatefulWidget {
   const ProfileView({super.key});
@@ -70,7 +70,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         backgroundColor: context.cardBg,
         title: Text('Cerrar sesión', style: TextStyle(color: context.textOnBg)),
         content: Text(
-          '¿Estás seguro de que quieres salir?',
+          '¿Seguro que querés cerrar sesión?',
           style: TextStyle(color: context.textMuted),
         ),
         actions: [
@@ -199,7 +199,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   ? profile.phoneNumber!
                   : 'Sin teléfono',
             ),
-            _FieldRow(label: 'Email', value: email ?? 'Sin email'),
+            _FieldRow(label: 'Correo electrónico', value: email ?? 'Sin correo'),
           ],
         ),
         const SizedBox(height: 12),
@@ -247,7 +247,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
         ),
         const SizedBox(height: 12),
         AppSectionCard(
-          title: 'Organización',
+          title: 'Academia',
           icon: Icons.storefront_outlined,
           children: [
             if (!hasOrgs) ...[
@@ -347,8 +347,8 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Creá tu organización para administrar clases, eventos, '
-            'profesores y entradas.',
+            'Creá tu academia para administrar clases, eventos, '
+            'instructores y entradas.',
             style: TextStyle(
               color: context.textMuted,
               fontSize: 12,
@@ -360,7 +360,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
             width: double.infinity,
             child: FilledButton.icon(
               icon: const Icon(Icons.add_business_outlined, size: 18),
-              label: const Text('Crear mi organización'),
+              label: const Text('Crear mi academia'),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
@@ -384,7 +384,7 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
       subtitle: Text(
         pendingCount > 0
             ? '$pendingCount pendiente${pendingCount == 1 ? '' : 's'}'
-            : 'Invitaciones a organizaciones',
+            : 'Invitaciones a academias',
         style: TextStyle(color: context.textMuted, fontSize: 12),
       ),
       trailing: Row(

@@ -275,7 +275,7 @@ class _PendingSection extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              'Compra un pase para verlas en el horario.',
+              'Comprá un pase para verlas en el horario.',
               style: TextStyle(color: context.textMuted, fontSize: 11.5),
             ),
             const SizedBox(height: 6),
@@ -406,7 +406,7 @@ class _PendingOnlyState extends StatelessWidget {
         padding: const EdgeInsets.all(28),
         child: Text(
           'Tu horario se arma con las clases que tienen un pase activo. '
-          'Compra el pase de una clase pendiente para verla acá.',
+          'Comprá el pase de una clase pendiente para verla acá.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: context.textMuted,

@@ -58,7 +58,7 @@ class PagosyaNoPermission extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Text(
-          'Solo el propietario o un administrador de la organización '
+          'Solo el propietario o un administrador de la academia '
           'puede gestionar los cobros.',
           textAlign: TextAlign.center,
           style: TextStyle(color: context.textMuted),

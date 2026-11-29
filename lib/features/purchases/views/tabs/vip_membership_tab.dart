@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
@@ -21,7 +22,10 @@ class VipMembershipTab extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.7)],
+                colors: [
+                  AppColors.primary,
+                  AppColors.primary.withValues(alpha: 0.7),
+                ],
               ),
               borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
             ),
@@ -32,27 +36,45 @@ class VipMembershipTab extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     const Text(
-                      'PASE VIP ALL-ACCESS',
-                      style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                      'PASE VIP · ACCESO TOTAL',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(6)),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black26,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
                       child: const Text(
                         'ILIMITADO',
-                        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '${vipPrice.toInt()} BOB / mes',
-                  style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold),
+                  'Bs ${vipPrice.toInt()} / mes',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Entrena todos los días en cualquier disciplina',
+                  'Entrená todos los días en cualquier disciplina',
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],
@@ -61,8 +83,12 @@ class VipMembershipTab extends StatelessWidget {
           const SizedBox(height: 20),
 
           Text(
-            'Lo que incluye tu membresía VIP:',
-            style: TextStyle(color: context.textOnBg, fontSize: 15, fontWeight: FontWeight.bold),
+            'Lo que incluye tu Pase VIP:',
+            style: TextStyle(
+              color: context.textOnBg,
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 12),
           const _VipItem(
@@ -72,7 +98,7 @@ class VipMembershipTab extends StatelessWidget {
           ),
           const _VipItem(
             icon: Icons.qr_code_rounded,
-            title: 'Check-in Preferencial',
+            title: 'Check-in preferencial',
             desc: 'Acceso rápido con escáner QR sin límite de asistencias al día.',
           ),
           const _VipItem(
@@ -89,8 +115,8 @@ class VipMembershipTab extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (_) => const QrPaymentView(
-                    title: 'Pase VIP All-Access',
-                    details: 'Membresía mensual ilimitada (30 días)',
+                    title: 'Pase VIP acceso total',
+                    details: 'Pase mensual ilimitado (30 días)',
                     amount: vipPrice,
                     isVip: true,
                   ),
@@ -131,9 +157,19 @@ class _VipItem extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: TextStyle(color: context.textOnBg, fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(
+                  title,
+                  style: TextStyle(
+                    color: context.textOnBg,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 2),
-                Text(desc, style: TextStyle(color: context.textMuted, fontSize: 12)),
+                Text(
+                  desc,
+                  style: TextStyle(color: context.textMuted, fontSize: 12),
+                ),
               ],
             ),
           ),

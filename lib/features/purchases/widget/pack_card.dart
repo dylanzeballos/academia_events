@@ -24,7 +24,9 @@ class PackCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: isSelected ? AppColors.primary.withValues(alpha: 0.1) : context.cardBg,
+      color: isSelected
+          ? AppColors.primary.withValues(alpha: 0.1)
+          : context.cardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
         side: BorderSide(
@@ -55,7 +57,7 @@ class PackCard extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                '$price BOB',
+                'Bs $price',
                 style: TextStyle(
                   color: context.textOnBg,
                   fontSize: 18,

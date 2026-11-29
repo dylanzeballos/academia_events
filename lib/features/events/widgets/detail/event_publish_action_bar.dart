@@ -40,7 +40,7 @@ Future<bool> showEventPublicationFlow(
       context,
       title: 'Publicar evento',
       message:
-          'Se cobrarán BOB $label por publicar "$eventTitle". Después del '
+          'Se cobrarán Bs $label por publicar "$eventTitle". Después del '
           'pago, el evento se publica automáticamente.',
       confirmLabel: 'Generar QR',
       icon: Icons.qr_code_2,

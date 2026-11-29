@@ -77,7 +77,7 @@ class _ClassPassPurchaseSheetState
   }
 
   String _money(num amount, String currency) {
-    final symbol = currency.trim().toUpperCase() == 'BOB' ? 'Bs. ' : '';
+    final symbol = currency.trim().toUpperCase() == 'BOB' ? 'Bs ' : '';
     final value = amount.toStringAsFixed(2);
     return symbol.isNotEmpty ? '$symbol$value' : '$value $currency';
   }
@@ -106,7 +106,7 @@ class _ClassPassPurchaseSheetState
             final orgId = widget.enrollment.organizationId;
             if (orgId == null) {
               throw const TicketException(
-                'No se pudo identificar la organización.',
+                'No se pudo identificar la academia.',
               );
             }
             return const PagosyaService().createCheckout(
@@ -119,7 +119,7 @@ class _ClassPassPurchaseSheetState
       if (mode == _PurchaseMode.sessions && _selectedSessions.isEmpty) {
         setState(() {
           _busy = false;
-          _error = 'Selecciona al menos una sesión.';
+          _error = 'Seleccioná al menos una sesión.';
         });
         return;
       }
@@ -768,7 +768,7 @@ class _VipCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (organizationId == null) {
       return Text(
-        'No se pudo identificar la organización.',
+        'No se pudo identificar la academia.',
         style: TextStyle(color: context.textMuted, fontSize: 13),
       );
     }
@@ -781,13 +781,13 @@ class _VipCard extends ConsumerWidget {
         ),
       ),
       error: (_, _) => Text(
-        'No se pudo cargar el pase VIP.',
+        'No se pudo cargar el Pase VIP.',
         style: TextStyle(color: context.textMuted, fontSize: 13),
       ),
       data: (plan) {
         if (plan == null) {
           return Text(
-            'Esta organización todavía no ofrece pase VIP.',
+            'Esta academia todavía no ofrece Pase VIP.',
             style: TextStyle(color: context.textMuted, fontSize: 13),
           );
         }

@@ -11,7 +11,7 @@ import '../../../../providers/organization_provider.dart';
 import '../../../../shared/widgets/fullscreen_image_viewer.dart';
 
 /// Vista previa del evento al tocar su bloque en el calendario
-/// (estilo Google Calendar). Desde aquí se accede al detalle completo.
+/// (estilo Google Calendar). Desde aquí se accedé al detalle completo.
 class EventPreviewSheet {
   const EventPreviewSheet._();
 

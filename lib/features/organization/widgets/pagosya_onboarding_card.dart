@@ -4,7 +4,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../shared/widgets/app_section_card.dart';
 
-/// Alta del comercio en PagosYa (una sola vez por organización).
+/// Alta del comercio en PagosYa (una sola vez por academia).
 class PagosyaOnboardingCard extends StatelessWidget {
   const PagosyaOnboardingCard({
     super.key,
@@ -22,7 +22,7 @@ class PagosyaOnboardingCard extends StatelessWidget {
       icon: Icons.qr_code_2,
       children: [
         Text(
-          'Se crea el vínculo de la organización con PagosYa. El titular no '
+          'Se creá el vínculo de la academia con PagosYa. El titular no '
           'necesita una cuenta en PagosYa: solo conecta su banco.',
           style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
         ),

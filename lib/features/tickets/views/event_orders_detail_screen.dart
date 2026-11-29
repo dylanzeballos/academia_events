@@ -107,7 +107,7 @@ class EventOrdersDetailScreen extends StatelessWidget {
                       if (order.totalTickets > 1) ...[
                         const SizedBox(height: 10),
                         Text(
-                          'Entrada ${currentIndex + 1} de ${order.totalTickets} (Desliza para ver las demás)',
+                          'Entrada ${currentIndex + 1} de ${order.totalTickets} (Deslizá para ver las demás)',
                           style: TextStyle(color: context.textMuted, fontSize: 12),
                         ),
                       ],
