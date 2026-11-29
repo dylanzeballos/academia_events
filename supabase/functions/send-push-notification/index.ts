@@ -102,9 +102,14 @@ Deno.serve(async (req) => {
   }
 
   // El webhook de base de datos envía este header. Sin él, cualquiera con la
-  // URL pública podría mandar push arbitrarios a cualquier usuario.
+  // URL pública podría mandar push arbitrarios a cualquier usuario. Si el
+  // secreto no está configurado, se falla cerrado (no se acepta nada).
   const expectedSecret = Deno.env.get("PUSH_WEBHOOK_SECRET");
-  if (expectedSecret && req.headers.get("x-push-secret") !== expectedSecret) {
+  if (!expectedSecret) {
+    console.error("PUSH_WEBHOOK_SECRET no configurado");
+    return json({ error: "Not configured" }, 500);
+  }
+  if (req.headers.get("x-push-secret") !== expectedSecret) {
     return json({ error: "Unauthorized" }, 401);
   }
 
