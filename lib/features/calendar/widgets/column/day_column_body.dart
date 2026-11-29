@@ -242,7 +242,7 @@ class _InnerEventRow extends StatelessWidget {
     final event = eventRange.event;
     final color = eventColor;
     final price = event.startingPrice;
-    final priceLabel = price != null ? '\$${price.toInt()} Bs' : 'Free';
+    final priceLabel = price != null ? 'Bs ${price.toInt()}' : 'Gratis';
     final timeRange =
         '${_hhmmAtMinute(eventRange.startMin)} - ${_hhmmAtMinute(eventRange.endMin)}';
 

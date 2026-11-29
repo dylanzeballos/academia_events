@@ -49,7 +49,9 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
 
     final days = DateFormatter.weekDays(nextWeek);
     final currentDay = ref.read(selectedDayProvider);
-    final index = (currentDay.weekday - 1).clamp(0, days.length - 1);
+    // `weekDays` empieza en domingo y `DateTime.weekday` va de 1 (lunes) a
+    // 7 (domingo): el índice correcto es weekday % 7.
+    final index = (currentDay.weekday % 7).clamp(0, days.length - 1);
     ref.read(selectedDayProvider.notifier).setDay(days[index]);
   }
 
@@ -719,7 +721,10 @@ class _AgendaEventRow extends StatelessWidget {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   String _startLabel() {
-    if (event.startTime.isBefore(day)) return '00:00';
+    // `day` puede traer hora (el estado inicial es DateTime.now()); comparar
+    // solo la fecha evita etiquetar como "00:00" eventos del mismo día.
+    final dayStart = DateTime(day.year, day.month, day.day);
+    if (event.startTime.isBefore(dayStart)) return '00:00';
     return _hhmm(event.startTime);
   }
 
@@ -831,7 +836,7 @@ class _AgendaEventCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
-                                'Continúa',
+                                'Continuá',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: color,
