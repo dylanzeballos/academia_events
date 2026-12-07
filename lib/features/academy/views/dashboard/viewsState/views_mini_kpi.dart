@@ -52,11 +52,15 @@ class ViewsMiniKpi extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
+          // Sin maxLines ni ellipsis: baja de línea las veces que haga falta
           Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: context.textMuted, fontSize: 11),
+            softWrap: true,
+            style: TextStyle(
+              color: context.textMuted,
+              fontSize: 11,
+              height: 1.2,
+            ),
           ),
         ],
       ),

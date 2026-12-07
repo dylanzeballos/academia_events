@@ -169,7 +169,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           icon: const Icon(Icons.g_mobiledata, size: 22),
                           label: const Text('Continuar con Google'),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
+                            foregroundColor: context.textOnBg,
                             side: BorderSide(color: context.divider),
                             minimumSize: const Size.fromHeight(
                               AppSizes.buttonHeight,
