@@ -9,6 +9,7 @@ import '../../../core/utils/date_formatter.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../data/models/class_access.dart';
 import '../../../providers/dance_class_provider.dart';
+import 'schedule_view_toggle.dart';
 
 enum StudentScheduleMode { agenda, week }
 
@@ -80,58 +81,37 @@ class StudentClassScheduleControls extends StatelessWidget {
                 ),
                 child: const Text('Hoy'),
               ),
+              ScheduleViewToggle(
+                showingWeek: mode == StudentScheduleMode.week,
+                onToggle: () => onModeChanged(
+                  mode == StudentScheduleMode.week
+                      ? StudentScheduleMode.agenda
+                      : StudentScheduleMode.week,
+                ),
+              ),
             ],
           ),
         ),
-        SizedBox(
-          height: 60,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Row(
-              children: [
-                for (final day in days)
-                  Expanded(
-                    child: _ScheduleDayChip(
-                      day: day,
-                      selected: _sameDay(day, selectedDay),
-                      today: _sameDay(day, DateTime.now()),
-                      onTap: () => onDaySelected(day),
+        if (mode == StudentScheduleMode.agenda)
+          SizedBox(
+            height: 60,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                children: [
+                  for (final day in days)
+                    Expanded(
+                      child: _ScheduleDayChip(
+                        day: day,
+                        selected: _sameDay(day, selectedDay),
+                        today: _sameDay(day, DateTime.now()),
+                        onTap: () => onDaySelected(day),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Container(
-            height: 42,
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: context.surfaceHeader,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: context.divider),
-            ),
-            child: Row(
-              children: [
-                _ScheduleModeButton(
-                  mode: StudentScheduleMode.agenda,
-                  selectedMode: mode,
-                  icon: Icons.view_agenda_outlined,
-                  label: 'Agenda',
-                  onTap: onModeChanged,
-                ),
-                _ScheduleModeButton(
-                  mode: StudentScheduleMode.week,
-                  selectedMode: mode,
-                  icon: Icons.calendar_view_week_outlined,
-                  label: 'Semana',
-                  onTap: onModeChanged,
-                ),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -206,59 +186,6 @@ class _ScheduleDayChip extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ScheduleModeButton extends StatelessWidget {
-  const _ScheduleModeButton({
-    required this.mode,
-    required this.selectedMode,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final StudentScheduleMode mode;
-  final StudentScheduleMode selectedMode;
-  final IconData icon;
-  final String label;
-  final ValueChanged<StudentScheduleMode> onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final selected = mode == selectedMode;
-    return Expanded(
-      child: InkWell(
-        onTap: () => onTap(mode),
-        borderRadius: BorderRadius.circular(9),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          decoration: BoxDecoration(
-            color: selected ? context.cardBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected ? AppColors.primary : context.textMuted,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected ? context.textOnBg : context.textMuted,
-                  fontSize: 12,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
           ),
         ),
       ),

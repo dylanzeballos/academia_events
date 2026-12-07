@@ -34,7 +34,7 @@ class MyClassesView extends ConsumerStatefulWidget {
 
 class _MyClassesViewState extends ConsumerState<MyClassesView> {
   DateTime _selectedDay = DateTime.now();
-  StudentScheduleMode _mode = StudentScheduleMode.agenda;
+  StudentScheduleMode _mode = StudentScheduleMode.week;
 
   void _selectDay(DateTime day) {
     setState(() => _selectedDay = DateTime(day.year, day.month, day.day));
@@ -47,6 +47,8 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
   @override
   Widget build(BuildContext context) {
     final overviewAsync = ref.watch(myClassesOverviewProvider);
+    final overview = overviewAsync.value;
+    final pending = overview?.pending ?? const <PendingMyClass>[];
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
@@ -62,6 +64,27 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
           ),
         ),
         actions: [
+          if (pending.isNotEmpty)
+            IconButton(
+              tooltip: pending.length == 1
+                  ? '1 clase fuera de tu horario'
+                  : '${pending.length} clases fuera de tu horario',
+              icon: Badge(
+                label: Text('${pending.length}'),
+                backgroundColor: AppColors.warning,
+                textColor: AppColors.lightText,
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.warning,
+                ),
+              ),
+              onPressed: () => _showPendingSheet(context, pending),
+            ),
+          IconButton(
+            tooltip: 'Explorar clases',
+            icon: Icon(Icons.explore_outlined, color: context.textMuted),
+            onPressed: () => _openExplore(context),
+          ),
           IconButton(
             tooltip: 'Actualizar',
             icon: Icon(Icons.refresh_rounded, color: context.textMuted),
@@ -88,12 +111,6 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
             top: false,
             child: Column(
               children: [
-                if (overview.pending.isNotEmpty)
-                  _PendingSection(
-                    items: overview.pending,
-                    onBuy: (item) => _openPurchase(context, ref, item),
-                    onRemove: (item) => _remove(context, ref, item),
-                  ),
                 if (overview.entries.isNotEmpty)
                   StudentClassScheduleControls(
                     selectedDay: _selectedDay,
@@ -130,15 +147,36 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: 'Explorar clases',
-        onPressed: () => _openExplore(context),
-        backgroundColor: AppColors.primary,
-        foregroundColor: AppColors.onPrimary,
-        icon: const Icon(Icons.explore_outlined),
-        label: const Text('Explorar'),
-      ),
     );
+  }
+
+  Future<void> _showPendingSheet(
+    BuildContext context,
+    List<PendingMyClass> items,
+  ) async {
+    final result =
+        await showModalBottomSheet<
+          ({_PendingAction action, PendingMyClass item})
+        >(
+          context: context,
+          backgroundColor: context.cardBg,
+          isScrollControlled: true,
+          showDragHandle: true,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(AppSizes.radiusLarge),
+            ),
+          ),
+          builder: (_) => _PendingSheet(items: items),
+        );
+    if (!context.mounted || result == null) return;
+
+    switch (result.action) {
+      case _PendingAction.buy:
+        await _openPurchase(context, ref, result.item);
+      case _PendingAction.remove:
+        await _remove(context, ref, result.item);
+    }
   }
 
   void _openClass(
@@ -227,62 +265,66 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
   }
 }
 
-class _PendingSection extends StatelessWidget {
-  const _PendingSection({
-    required this.items,
-    required this.onBuy,
-    required this.onRemove,
-  });
+/// Acción elegida en el modal de clases pendientes.
+enum _PendingAction { buy, remove }
+
+class _PendingSheet extends StatelessWidget {
+  const _PendingSheet({required this.items});
 
   final List<PendingMyClass> items;
-  final ValueChanged<PendingMyClass> onBuy;
-  final ValueChanged<PendingMyClass> onRemove;
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 230),
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
-        decoration: BoxDecoration(
-          color: context.cardBg,
-          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-          border: Border.all(color: context.divider),
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.7,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const Icon(
-                  Icons.pending_actions_rounded,
-                  size: 16,
-                  color: AppColors.warning,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Clases fuera de tu horario',
-                  style: TextStyle(
-                    color: context.textOnBg,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.warning_amber_rounded,
+                    size: 20,
+                    color: AppColors.warning,
                   ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      'Clases fuera de tu horario',
+                      style: TextStyle(
+                        color: context.textOnBg,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+              child: Text(
+                'Anotaste estas clases, pero todavía no tienen un pase activo. '
+                'Comprá un pase para verlas en el horario.',
+                style: TextStyle(
+                  color: context.textMuted,
+                  fontSize: 12.5,
+                  height: 1.4,
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: 2),
-            Text(
-              'Comprá un pase para verlas en el horario.',
-              style: TextStyle(color: context.textMuted, fontSize: 11.5),
-            ),
-            const SizedBox(height: 6),
+            Divider(height: 1, color: context.divider),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
-                padding: EdgeInsets.zero,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => Divider(
                   height: 1,
@@ -292,12 +334,19 @@ class _PendingSection extends StatelessWidget {
                   final item = items[index];
                   return _PendingRow(
                     item: item,
-                    onBuy: item.canBuy ? () => onBuy(item) : null,
-                    onRemove: () => onRemove(item),
+                    onBuy: item.canBuy
+                        ? () =>
+                              Navigator.of(context)
+                                  .pop((action: _PendingAction.buy, item: item))
+                        : null,
+                    onRemove: () =>
+                        Navigator.of(context)
+                            .pop((action: _PendingAction.remove, item: item)),
                   );
                 },
               ),
             ),
+            const SizedBox(height: 12),
           ],
         ),
       ),
@@ -406,7 +455,7 @@ class _PendingOnlyState extends StatelessWidget {
         padding: const EdgeInsets.all(28),
         child: Text(
           'Tu horario se arma con las clases que tienen un pase activo. '
-          'Comprá el pase de una clase pendiente para verla acá.',
+          'Tocá el aviso de arriba para ver las clases pendientes y comprar su pase.',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: context.textMuted,

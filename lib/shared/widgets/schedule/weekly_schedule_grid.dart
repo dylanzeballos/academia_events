@@ -59,7 +59,7 @@ class _WeeklyScheduleGridState extends ConsumerState<WeeklyScheduleGrid> {
   /// `null` = todos los ritmos.
   String? _selectedGenre;
   DateTime _selectedDay = DateTime.now();
-  StudentScheduleMode _mode = StudentScheduleMode.agenda;
+  StudentScheduleMode _mode = StudentScheduleMode.week;
 
   void _selectDay(DateTime day) {
     setState(() => _selectedDay = DateTime(day.year, day.month, day.day));
