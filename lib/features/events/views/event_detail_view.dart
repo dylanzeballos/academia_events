@@ -20,7 +20,7 @@ import '../widgets/detail/event_schedule_card.dart';
 import '../widgets/detail/event_ticket_action_bar.dart';
 import '../widgets/detail/event_tickets_section.dart';
 import 'event_attendance_view.dart';
-import 'event_access_points_view.dart';
+
 
 class EventDetailView extends ConsumerWidget {
   const EventDetailView({super.key, required this.eventId});
@@ -126,7 +126,7 @@ class EventDetailView extends ConsumerWidget {
         ref.watch(effectiveLayoutModeProvider) == AppLayoutMode.academy;
     final myRole = ref.watch(myOrgRoleProvider);
     final canManageEvents = myRole?.canManageEvents ?? false;
-    final canManageAccessPoints = myRole?.canManageAccessPoints ?? false;
+   
     final canPublishEvents = myRole?.canPublishEvents ?? false;
     final canTakeAttendance = myRole?.canTakeAttendance ?? false;
 
@@ -149,26 +149,7 @@ class EventDetailView extends ConsumerWidget {
               Text('Evento', style: TextStyle(color: context.textOnBg)),
         ),
         actions: [
-          if (isAcademyMode && canManageAccessPoints)
-            eventAsync.maybeWhen(
-              data: (event) => IconButton(
-                tooltip: 'Puntos de acceso',
-                icon: Icon(
-                  Icons.meeting_room_outlined,
-                  color: context.textOnBg,
-                ),
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => EventAccessPointsView(
-                      eventId: event.id,
-                      organizationId: event.organizationId,
-                      eventTitle: event.title,
-                    ),
-                  ),
-                ),
-              ),
-              orElse: () => const SizedBox.shrink(),
-            ),
+
           if (isAcademyMode && canTakeAttendance)
             eventAsync.maybeWhen(
               data: (event) => IconButton(
