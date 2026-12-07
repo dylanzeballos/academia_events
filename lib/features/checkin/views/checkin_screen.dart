@@ -12,8 +12,6 @@ import '../../../data/models/class_model.dart';
 import '../../../data/models/dance_class_session_model.dart';
 import '../../../data/models/event_model.dart';
 import '../../../data/services/checkin_service.dart';
-import '../../../data/services/event_access_service.dart';
-import '../../../core/config/supabase_config.dart';
 import '../../../providers/checkin_provider.dart';
 import '../../../providers/dance_class_provider.dart';
 import '../../../providers/events_provider.dart';
@@ -26,7 +24,6 @@ enum _CheckinMode { event, class_ }
 
 class CheckinScreen extends ConsumerStatefulWidget {
   const CheckinScreen({super.key});
-  
 
   @override
   ConsumerState<CheckinScreen> createState() => _CheckinScreenState();
@@ -37,10 +34,6 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
   String? _eventId;
   String? _classId;
   String? _sessionId;
-  String? _accessPointId;
-  Future<List<Map<String, dynamic>>>? _accessPointsFuture;
-  bool _accessPointsLoaded = false;
-  bool _accessRequired = false;
 
   bool _busy = false;
   CheckInResultModel? _result;
@@ -84,19 +77,10 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
 
   void _setEvent(String? id) {
     if (_eventId == id) return;
-    void update() {
-      _eventId = id;
-      _accessPointId = null;
-      _accessRequired = false;
-      _accessPointsLoaded = id == null;
-      _accessPointsFuture = id == null
-          ? null
-          : const EventAccessService().fetchPoints(id);
-    }
     if (mounted) {
-      setState(update);
+      setState(() => _eventId = id);
     } else {
-      update();
+      _eventId = id;
     }
   }
 
@@ -106,10 +90,6 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
       _mode = mode;
       _result = null;
       _eventId = null;
-      _accessPointId = null;
-      _accessPointsFuture = null;
-      _accessPointsLoaded = false;
-      _accessRequired = false;
       _classId = null;
       _sessionId = null;
     });
@@ -178,7 +158,6 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
           ? await repo.registerEventCheckIn(
               tokenHash: token,
               eventId: eventId!,
-              accessPointId: _accessPointId,
             )
           : await repo.registerClassCheckIn(tokenHash: token, sessionId: sessionId!);
       if (!mounted) return;
@@ -255,12 +234,9 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
         ? ref.watch(checkinClassSessionsProvider(_classId!))
         : null;
 
-    final canScan = _busy ||
-        (_mode == _CheckinMode.event
-            ? _eventId == null ||
-                !_accessPointsLoaded ||
-                (_accessRequired && _accessPointId == null)
-            : _sessionId == null);
+    // true = botones de escaneo deshabilitados
+    final disabled = _busy ||
+        (_mode == _CheckinMode.event ? _eventId == null : _sessionId == null);
 
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -311,7 +287,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
         ),
         const SizedBox(height: 20),
 
-        if (_mode == _CheckinMode.event) ...[
+        if (_mode == _CheckinMode.event)
           eventsAsync.when(
             loading: () => const LoadingIndicator(),
             error: (e, _) => Text(friendlyError(e), style: TextStyle(color: context.textMuted)),
@@ -323,25 +299,8 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
                 setState(() => _result = null);
               },
             ),
-          ),
-          if (_eventId != null) ...[
-            const SizedBox(height: 12),
-            _AccessPointSelector(
-              key: ValueKey(_eventId),
-              future: _accessPointsFuture!,
-              selectedId: _accessPointId,
-              onSelected: (id) => setState(() => _accessPointId = id),
-              onLoaded: (required) {
-                if (!_accessPointsLoaded || _accessRequired != required) {
-                  setState(() {
-                    _accessRequired = required;
-                    _accessPointsLoaded = true;
-                  });
-                }
-              },
-            ),
-          ],
-        ] else ...[
+          )
+        else ...[
           classesAsync.when(
             loading: () => const LoadingIndicator(),
             error: (e, _) => Text(friendlyError(e), style: TextStyle(color: context.textMuted)),
@@ -395,7 +354,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
               borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
             ),
           ),
-          onPressed: canScan ? null : _openScanner,
+          onPressed: disabled ? null : _openScanner,
           icon: const Icon(Icons.qr_code_scanner),
           label: const Text('Escanear con cámara', style: TextStyle(fontWeight: FontWeight.bold)),
         ),
@@ -409,7 +368,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
               borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
             ),
           ),
-          onPressed: canScan ? null : _pickFromGallery,
+          onPressed: disabled ? null : _pickFromGallery,
           icon: const Icon(Icons.photo_library_outlined),
           label: const Text('Importar de galería'),
         ),
@@ -482,107 +441,6 @@ class _EventDropdown extends StatelessWidget {
       onChanged: onChanged,
     );
   }
-}
-
-class _AccessPointSelector extends StatelessWidget {
-  const _AccessPointSelector({
-    super.key,
-    required this.future,
-    required this.selectedId,
-    required this.onSelected,
-    required this.onLoaded,
-  });
-
-  final Future<List<Map<String, dynamic>>> future;
-  final String? selectedId;
-  final ValueChanged<String?> onSelected;
-  final ValueChanged<bool> onLoaded;
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<List<Map<String, dynamic>>>(
-        future: future,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const LinearProgressIndicator(color: AppColors.primary);
-          }
-          if (snapshot.hasError) {
-            WidgetsBinding.instance.addPostFrameCallback((_) => onLoaded(true));
-            return Text(
-              'No se pudieron consultar tus accesos: ${snapshot.error}',
-              style: TextStyle(color: context.textMuted),
-            );
-          }
-          final points = snapshot.data ?? const [];
-          final required = points.isNotEmpty;
-          WidgetsBinding.instance.addPostFrameCallback((_) => onLoaded(required));
-          if (!required) return const SizedBox.shrink();
-
-          final userId = supabase.auth.currentUser?.id;
-          final authorized = points.where((point) {
-            if (point['is_active'] != true) return false;
-            final assignments = (point['event_access_point_staff'] as List? ?? const [])
-                .cast<Map<String, dynamic>>();
-            return assignments.any((assignment) {
-              final member = assignment['organization_members'];
-              if (member is Map) {
-                return member['user_id']?.toString() == userId && member['is_active'] == true;
-              }
-              if (member is List) {
-                return member.any((entry) => entry is Map &&
-                    entry['user_id']?.toString() == userId && entry['is_active'] == true);
-              }
-              return false;
-            });
-          }).toList();
-
-          if (authorized.isEmpty) {
-            return Card(
-              color: context.cardBg,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                side: BorderSide(color: context.divider),
-              ),
-              child: ListTile(
-                leading: Icon(Icons.lock_outline, color: context.textMuted),
-                title: Text('Acceso requerido', style: TextStyle(color: context.textOnBg)),
-                subtitle: Text(
-                  'No tenés un punto de acceso activo asignado para este evento.',
-                  style: TextStyle(color: context.textMuted),
-                ),
-              ),
-            );
-          }
-          return DropdownButtonFormField<String>(
-            initialValue: authorized.any((row) => row['id'] == selectedId) ? selectedId : null,
-            isExpanded: true,
-            dropdownColor: context.cardBg,
-            style: TextStyle(color: context.textOnBg),
-            decoration: InputDecoration(
-              labelText: 'Punto de acceso autorizado',
-              labelStyle: TextStyle(color: context.textMuted),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                borderSide: BorderSide(color: context.divider),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                borderSide: BorderSide(color: context.divider),
-              ),
-            ),
-            items: [
-              for (final point in authorized)
-                DropdownMenuItem(
-                  value: point['id'].toString(),
-                  child: Text(
-                    point['name']?.toString() ?? 'Acceso',
-                    style: TextStyle(color: context.textOnBg),
-                  ),
-                ),
-            ],
-            onChanged: onSelected,
-          );
-        },
-      );
 }
 
 class _ClassDropdown extends StatelessWidget {

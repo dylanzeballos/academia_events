@@ -58,7 +58,7 @@ class CheckInRepository implements ICheckInRepository {
       tokenHash: tokenHash,
       eventId: eventId,
       deviceId: deviceId,
-      accessPointId: accessPointId,
+     
     );
     return CheckInResultModel.fromJson(raw);
   }
