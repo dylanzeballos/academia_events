@@ -115,16 +115,6 @@ class EventFiltersNotifier extends Notifier<EventFilterState> {
     state = state.copyWith(categoryIds: ids, page: 1);
   }
 
-  void toggleDanceCategory(String danceCategoryId) {
-    final ids = [...state.danceCategoryIds];
-    if (ids.contains(danceCategoryId)) {
-      ids.remove(danceCategoryId);
-    } else {
-      ids.add(danceCategoryId);
-    }
-    state = state.copyWith(danceCategoryIds: ids, page: 1);
-  }
-
   void setLocation({
     String? departmentId,
     String? provinceId,
@@ -230,6 +220,33 @@ final organizationsWithEventsProvider =
       final repo = ref.watch(publicEventsRepositoryProvider);
       return repo.getOrganizationsWithEvents(limit: 200);
     });
+
+/// Academias que coinciden con los estilos elegidos y con la búsqueda libre.
+///
+/// La usan el selector de academias del horario y el carrusel para que, al
+/// filtrar por un estilo, solo se ofrezcan academias que lo dictan.
+List<OrganizationWithEventCount> organizationsMatchingFilter(
+  List<OrganizationWithEventCount> organizations,
+  EventFilterState filter, {
+  bool onlyWithMembership = false,
+}) {
+  final query = filter.searchQuery.trim().toLowerCase();
+  return organizations.where((organization) {
+    if (onlyWithMembership && !organization.hasMembership) return false;
+    if (filter.danceCategoryIds.isNotEmpty &&
+        !organization.danceCategoryIds.any(filter.danceCategoryIds.contains)) {
+      return false;
+    }
+    if (query.isNotEmpty &&
+        !organization.name.toLowerCase().contains(query) &&
+        !organization.danceGenres.any(
+          (genre) => genre.toLowerCase().contains(query),
+        )) {
+      return false;
+    }
+    return true;
+  }).toList();
+}
 
 final publicEventCategoriesProvider = FutureProvider<List<EventCategoryModel>>((
   ref,
