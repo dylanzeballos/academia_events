@@ -21,10 +21,13 @@ class DayView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dayEvents = events
-        .where((e) => DateFormatter.rangeCoversDay(e.startTime, e.endTime, day))
-        .toList()
-      ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final dayEvents =
+        events
+            .where(
+              (e) => DateFormatter.rangeCoversDay(e.startTime, e.endTime, day),
+            )
+            .toList()
+          ..sort((a, b) => a.startTime.compareTo(b.startTime));
 
     return Scaffold(
       appBar: AppBar(
@@ -59,7 +62,7 @@ class DayView extends StatelessWidget {
               dayEvents.isEmpty
                   ? 'Sin eventos'
                   : '${dayEvents.length} '
-                      '${dayEvents.length == 1 ? 'evento' : 'eventos'}',
+                        '${dayEvents.length == 1 ? 'evento' : 'eventos'}',
               style: TextStyle(
                 color: context.textMuted,
                 fontSize: 13,
@@ -74,7 +77,6 @@ class DayView extends StatelessWidget {
               selectedDay: day,
               heightPerHour: 60,
               autoScrollToEarliest: dayEvents.isNotEmpty,
-              showNowLine: true,
               onDaySelected: (_) {},
             ),
           ),
