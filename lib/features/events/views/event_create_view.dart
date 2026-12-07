@@ -354,7 +354,8 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
         'longitude': _selectedLatLng.longitude,
       };
 
-      final ticketTypesData = _configuredTicketsData.isNotEmpty
+      final List<Map<String, dynamic>> baseTickets =
+          _configuredTicketsData.isNotEmpty
           ? _configuredTicketsData
           : [
               {
@@ -368,6 +369,18 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                 'sales_end_at': endAt.toUtc().toIso8601String(),
               },
             ];
+
+      final List<Map<String, dynamic>> ticketTypesData =
+          _isTheatreEvent && _selectedVenueCapacity != null
+          ? baseTickets
+                .map(
+                  (ticket) => <String, dynamic>{
+                    ...ticket,
+                    'quantity': _selectedVenueCapacity,
+                  },
+                )
+                .toList()
+          : baseTickets;
 
       final eventId = await ref
           .read(eventsRepositoryProvider)

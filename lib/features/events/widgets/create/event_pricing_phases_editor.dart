@@ -178,7 +178,7 @@ class _EventPricingPhasesEditorState extends State<EventPricingPhasesEditor> {
       result.add({
         'name': widget.isTheatreEvent ? 'Butaca numerada' : 'Entrada general',
         'description': widget.isTheatreEvent
-            ? 'Butaca numerada'
+            ? 'Elegís tu asiento en el plano'
             : 'Acceso general',
         'price': price,
         'quantity': stock,
