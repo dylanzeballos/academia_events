@@ -57,11 +57,11 @@ class CheckInService {
   // ─── Check-in (staff) ─────────────────────────────
 
   /// Registra el check-in de un ticket de evento.
+  /// Registra el check-in de un ticket de evento.
   Future<Map<String, dynamic>> registerEventCheckIn({
     required String tokenHash,
     required String eventId,
     String? deviceId,
-    String? accessPointId,
   }) async {
     try {
       final result = await supabase.rpc(
@@ -70,7 +70,6 @@ class CheckInService {
           'p_token_hash': tokenHash,
           'p_event_id': eventId,
           'p_device_id': deviceId,
-          'p_access_point_id': accessPointId,
         },
       );
       return Map<String, dynamic>.from(result as Map);
