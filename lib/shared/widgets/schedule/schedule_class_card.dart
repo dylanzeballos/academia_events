@@ -10,10 +10,6 @@ import '../../../providers/dance_class_provider.dart';
 
 /// Tarjeta de una clase dentro de una grilla semanal.
 ///
-/// [dense] se usa cuando en la misma celda (día + hora) hay más de una clase:
-/// se muestra una sola línea (título) y el alto lo fija la celda, para que
-/// nunca desborde cuando hay 3 o 4 clases a la misma hora.
-///
 /// [showOrganization] reemplaza la etiqueta de ritmo por el logo y el nombre de
 /// la academia; se usa en "Mis clases", donde el estudiante mezcla academias.
 class ScheduleClassCard extends StatelessWidget {
@@ -23,7 +19,6 @@ class ScheduleClassCard extends StatelessWidget {
     required this.themeColor,
     required this.styleTag,
     required this.onTap,
-    this.dense = false,
     this.access,
     this.showOrganization = false,
   });
@@ -32,7 +27,6 @@ class ScheduleClassCard extends StatelessWidget {
   final Color themeColor;
   final String styleTag;
   final VoidCallback onTap;
-  final bool dense;
 
   /// Tipo de acceso del estudiante (solo en "Mis clases").
   final ClassAccess? access;
@@ -48,7 +42,9 @@ class ScheduleClassCard extends StatelessWidget {
     final start = hhmm(schedule.startTime);
     final end = hhmm(schedule.endTime);
     final instructor =
-        schedule.instructorName ?? danceClass.instructorName ?? 'Sin instructor';
+        schedule.instructorName ??
+        danceClass.instructorName ??
+        'Sin instructor';
     final statusLabel = isDraft ? 'Borrador' : 'Publicada';
     final accessLabel = access != null ? ', acceso ${access!.label}' : '';
     final orgLabel = showOrganization && danceClass.organizationName.isNotEmpty
@@ -62,71 +58,6 @@ class ScheduleClassCard extends StatelessWidget {
         '${danceClass.title}\n$start – $end · $instructor\n'
         '${showOrganization && danceClass.organizationName.isNotEmpty ? '${danceClass.organizationName}\n' : ''}'
         '$statusLabel$accessLabel';
-
-    if (dense) {
-      return Semantics(
-        button: true,
-        label: semanticsLabel,
-        child: Tooltip(
-          message: tooltip,
-          waitDuration: const Duration(milliseconds: 600),
-          child: Material(
-            color: context.cardBg,
-            borderRadius: BorderRadius.circular(6),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(6),
-              onTap: onTap,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: themeColor.withValues(alpha: isDraft ? 0.28 : 0.5),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    if (showOrganization)
-                      _OrgAvatar(
-                        logoUrl: organizationLogoUrl(
-                          danceClass.organizationLogoUrl,
-                        ),
-                        size: 11,
-                      )
-                    else
-                      _GenreDot(color: themeColor, isDraft: isDraft, size: 5),
-                    const SizedBox(width: 5),
-                    Expanded(
-                      child: Text(
-                        danceClass.title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: context.textOnBg,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    if (isDraft) ...[
-                      const SizedBox(width: 3),
-                      const Icon(
-                        Icons.edit_note_rounded,
-                        size: 11,
-                        color: AppColors.warning,
-                      ),
-                    ] else if (access != null) ...[
-                      const SizedBox(width: 3),
-                      Icon(access!.icon, size: 11, color: access!.color),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
 
     return Semantics(
       button: true,
