@@ -7,7 +7,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_formatter.dart';
-import '../../../core/utils/public_urls.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../data/models/event_model.dart';
 import '../../../data/models/public_event_data.dart';
@@ -16,7 +15,10 @@ import '../../../providers/public_events_provider.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/app_error_state.dart';
 import '../../../shared/widgets/loading_indicator.dart';
+import '../../../shared/widgets/schedule/schedule_view_toggle.dart';
 import '../public/widgets/event_filters_bar.dart';
+import '../public/widgets/event_search_bar.dart';
+import 'widgets/academy_carousel.dart';
 import 'widgets/event_preview_sheet.dart';
 import 'widgets/week_column.dart';
 
@@ -31,7 +33,8 @@ class WeekCalendarView extends ConsumerStatefulWidget {
 }
 
 class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
-  _ScheduleView _view = _ScheduleView.agenda;
+  _ScheduleView _view = _ScheduleView.week;
+  bool _searchOpen = false;
 
   bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
@@ -89,7 +92,6 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
             _weekNavigator(context, weekDays),
             if (_view == _ScheduleView.agenda)
               _weekStrip(context, weekDays, selectedDay),
-            _viewSwitcher(context),
             const _AcademyStrip(),
             const EventFiltersBar(),
             Divider(height: 1, color: context.divider),
@@ -115,7 +117,6 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                       heightPerHour: 48,
                       onDaySelected: _selectDay,
                       autoScrollToEarliest: true,
-                      showNowLine: true,
                       showDayStrip: true,
                     );
                   }
@@ -142,31 +143,50 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Horario',
-                  style: TextStyle(
-                    color: context.textOnBg,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    height: 1.1,
+            child: _searchOpen
+                ? const EventSearchBar(
+                    hintText: 'Buscar eventos, academias o estilos...',
+                    compact: true,
+                    autoFocus: true,
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Horario',
+                        style: TextStyle(
+                          color: context.textOnBg,
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        DateFormatter.capitalize(
+                          DateFormatter.monthYear(selectedWeek),
+                        ),
+                        style: TextStyle(
+                          color: context.textMuted,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  DateFormatter.capitalize(
-                    DateFormatter.monthYear(selectedWeek),
-                  ),
-                  style: TextStyle(
-                    color: context.textMuted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+          ),
+          IconButton(
+            tooltip: _searchOpen ? 'Cerrar búsqueda' : 'Buscar',
+            icon: Icon(
+              _searchOpen ? Icons.close_rounded : Icons.search_rounded,
             ),
+            color: context.textMuted,
+            onPressed: () {
+              if (_searchOpen) {
+                ref.read(eventFiltersProvider.notifier).setSearchQuery('');
+              }
+              setState(() => _searchOpen = !_searchOpen);
+            },
           ),
           IconButton(
             tooltip: 'Actualizar horario',
@@ -174,16 +194,26 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
             color: context.textMuted,
             onPressed: _refresh,
           ),
-          TextButton(
-            onPressed: _goToday,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          if (!_searchOpen) ...[
+            TextButton(
+              onPressed: _goToday,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(0, 44),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              child: const Text('Hoy'),
             ),
-            child: const Text('Hoy'),
-          ),
+            ScheduleViewToggle(
+              showingWeek: _view == _ScheduleView.week,
+              onToggle: () => setState(
+                () => _view = _view == _ScheduleView.week
+                    ? _ScheduleView.agenda
+                    : _ScheduleView.week,
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -254,22 +284,6 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _viewSwitcher(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: _ViewSwitcher(
-              value: _view,
-              onChanged: (value) => setState(() => _view = value),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -374,92 +388,6 @@ class _DayChip extends StatelessWidget {
   }
 }
 
-class _ViewSwitcher extends StatelessWidget {
-  const _ViewSwitcher({required this.value, required this.onChanged});
-
-  final _ScheduleView value;
-  final ValueChanged<_ScheduleView> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: context.surfaceHeader,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: context.divider),
-      ),
-      child: Row(
-        children: [
-          _tab(
-            context,
-            value: _ScheduleView.agenda,
-            icon: Icons.view_agenda_outlined,
-            label: 'Agenda',
-          ),
-          _tab(
-            context,
-            value: _ScheduleView.week,
-            icon: Icons.calendar_view_week_outlined,
-            label: 'Semana',
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tab(
-    BuildContext context, {
-    required _ScheduleView value,
-    required IconData icon,
-    required String label,
-  }) {
-    final selected = this.value == value;
-    return Expanded(
-      child: InkWell(
-        onTap: () => onChanged(value),
-        borderRadius: BorderRadius.circular(9),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          decoration: BoxDecoration(
-            color: selected ? context.cardBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(9),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: context.textOnBg.withValues(alpha: 0.06),
-                      blurRadius: 6,
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 17,
-                color: selected ? AppColors.primary : context.textMuted,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected ? context.textOnBg : context.textMuted,
-                  fontSize: 12.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _AcademyStrip extends ConsumerWidget {
   const _AcademyStrip();
 
@@ -468,133 +396,50 @@ class _AcademyStrip extends ConsumerWidget {
     final orgs =
         ref.watch(organizationsWithEventsProvider).value ??
         const <OrganizationWithEventCount>[];
-    final memberOrgs = orgs
-        .where((organization) => organization.hasMembership)
-        .toList();
+    final filter = ref.watch(eventFiltersProvider);
+    final hasMemberOrgs = orgs.any(
+      (organization) => organization.hasMembership,
+    );
+    if (!hasMemberOrgs) return const SizedBox.shrink();
+
+    // Al filtrar por estilo o buscar, el carrusel solo muestra academias que
+    // coinciden con esos estilos o con el texto buscado.
+    var memberOrgs = organizationsMatchingFilter(
+      orgs,
+      filter,
+      onlyWithMembership: true,
+    );
+
+    // Si un evento coincide con la búsqueda o con el estilo elegido, también
+    // se ofrece la academia que lo dicta aunque no lo declare en su perfil.
+    if (filter.searchQuery.trim().isNotEmpty ||
+        filter.danceCategoryIds.isNotEmpty) {
+      final eventOrgIds =
+          ref
+              .watch(weekEventsProvider)
+              .value
+              ?.map((event) => event.organizationId)
+              .toSet() ??
+          const <String>{};
+      final visibleIds = memberOrgs.map((org) => org.id).toSet();
+      memberOrgs = [
+        ...memberOrgs,
+        ...orgs.where(
+          (org) =>
+              org.hasMembership &&
+              eventOrgIds.contains(org.id) &&
+              !visibleIds.contains(org.id),
+        ),
+      ];
+    }
+
     if (memberOrgs.isEmpty) return const SizedBox.shrink();
 
-    final selected = ref.watch(eventFiltersProvider).organizationId;
-    final notifier = ref.read(eventFiltersProvider.notifier);
-
-    return SizedBox(
-      height: 92,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(16, 2, 16, 6),
-        children: [
-          _AcademyAvatar(
-            label: 'Todas',
-            icon: Icons.grid_view_rounded,
-            selected: selected == null,
-            onTap: () => notifier.setOrganizationId(null),
-          ),
-          for (final organization in memberOrgs) ...[
-            const SizedBox(width: 10),
-            _AcademyAvatar(
-              label: organization.name,
-              logoUrl: organization.logoUrl,
-              selected: selected == organization.id,
-              onTap: () => notifier.setOrganizationId(
-                selected == organization.id ? null : organization.id,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _AcademyAvatar extends StatelessWidget {
-  const _AcademyAvatar({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-    this.logoUrl,
-    this.icon,
-  });
-
-  final String label;
-  final String? logoUrl;
-  final IconData? icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final url = organizationLogoUrl(logoUrl);
-    final initial = label.trim().isEmpty ? '?' : label.trim()[0].toUpperCase();
-
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: SizedBox(
-        width: 66,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.10),
-                  border: Border.all(
-                    color: selected ? AppColors.primary : context.divider,
-                    width: selected ? 2.5 : 1,
-                  ),
-                ),
-                child: ClipOval(
-                  child: url == null
-                      ? Center(
-                          child: icon != null
-                              ? Icon(icon, size: 22, color: AppColors.primary)
-                              : Text(
-                                  initial,
-                                  style: const TextStyle(
-                                    color: AppColors.primary,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                        )
-                      : Image.network(
-                          url,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => Center(
-                            child: Text(
-                              initial,
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: selected ? AppColors.primary : context.textMuted,
-                  fontSize: 10.5,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    // La clave por ids reinicia el carrusel cuando cambian los filtros, así
+    // las tarjetas y el avance automático quedan siempre sincronizados.
+    return AcademyCarousel(
+      key: ValueKey(memberOrgs.map((org) => org.id).join(',')),
+      organizations: memberOrgs,
     );
   }
 }
