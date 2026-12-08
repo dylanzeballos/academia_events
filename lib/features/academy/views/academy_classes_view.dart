@@ -16,6 +16,7 @@ import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/schedule/genre_filter_bar.dart';
 import '../../../shared/widgets/schedule/schedule_grid_body.dart';
 import '../../classes/views/class_create_view.dart';
+import '../../organization/views/organization_vip_plan_view.dart';
 
 /// Horario semanal del panel de la academia.
 ///
@@ -82,11 +83,24 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
     ref.invalidate(orgWeeklyScheduleEntriesProvider);
   }
 
+  /// Configuración del Pase VIP: antes vivía como pestaña en el detalle de la
+  /// academia; ahora se abre desde el horario, donde se vende ese pase.
+  Future<void> _openVipPlan() async {
+    final orgId = ref.read(selectedOrganizationIdProvider);
+    if (orgId == null) return;
+    await _resetToPortrait();
+    if (!mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => _VipPlanPage(organizationId: orgId)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final entriesAsync = ref.watch(orgWeeklyScheduleEntriesProvider);
     final myRole = ref.watch(myOrgRoleProvider);
     final canManage = myRole?.canManageClasses ?? false;
+    final isAdmin = ref.watch(isOrgAdminProvider);
     final legendEntries = entriesAsync.value ?? const <OrgScheduleEntry>[];
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
@@ -101,15 +115,7 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
         appBar: AppBar(
           backgroundColor: context.cardBg,
           elevation: 0,
-          leading: IconButton(
-            tooltip: 'Volver al panel',
-            icon: Icon(
-              Icons.arrow_back_ios_new_rounded,
-              color: context.textOnBg,
-              size: 20,
-            ),
-            onPressed: _backToDashboard,
-          ),
+          automaticallyImplyLeading: false,
           title: Text(
             'Horario semanal',
             style: TextStyle(
@@ -119,6 +125,12 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
             ),
           ),
           actions: [
+            if (isAdmin)
+              IconButton(
+                tooltip: 'Configurar Pase VIP',
+                icon: const Icon(Icons.stars_rounded, color: AppColors.warning),
+                onPressed: _openVipPlan,
+              ),
             IconButton(
               tooltip: isLandscape ? 'Volver a vertical' : 'Ver en horizontal',
               icon: Icon(
@@ -300,6 +312,35 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Página completa con la configuración del Pase VIP de la academia.
+class _VipPlanPage extends StatelessWidget {
+  const _VipPlanPage({required this.organizationId});
+
+  final String organizationId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: context.scaffoldBg,
+      appBar: AppBar(
+        backgroundColor: context.cardBg,
+        elevation: 0,
+        title: Text(
+          'Pase VIP',
+          style: TextStyle(
+            color: context.textOnBg,
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: OrganizationVipPlanView(organizationId: organizationId),
       ),
     );
   }

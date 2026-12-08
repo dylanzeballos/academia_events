@@ -28,7 +28,6 @@ import '../widgets/organization_share_section.dart';
 import 'organization_members_view.dart';
 import 'organization_membership_view.dart';
 import 'organization_payments_view.dart';
-import 'organization_vip_plan_view.dart';
 
 class OrganizationDetailView extends ConsumerStatefulWidget {
   const OrganizationDetailView({super.key, this.organizationId});
@@ -47,7 +46,7 @@ class _OrganizationDetailViewState extends ConsumerState<OrganizationDetailView>
   @override
   void initState() {
     super.initState();
-    _tabCtrl = TabController(length: 5, vsync: this);
+    _tabCtrl = TabController(length: 4, vsync: this);
     final id = widget.organizationId;
     if (id != null && id.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -138,7 +137,6 @@ class _OrganizationDetailViewState extends ConsumerState<OrganizationDetailView>
                   text: 'Membresía',
                 ),
                 Tab(icon: Icon(Icons.qr_code_2, size: 18), text: 'Cobros'),
-                Tab(icon: Icon(Icons.stars_rounded, size: 18), text: 'VIP'),
               ],
             ),
           ),
@@ -149,7 +147,6 @@ class _OrganizationDetailViewState extends ConsumerState<OrganizationDetailView>
               const OrganizationMembersView(),
               OrganizationMembershipView(organizationId: org.id),
               OrganizationPaymentsView(organizationId: org.id),
-              OrganizationVipPlanView(organizationId: org.id),
             ],
           ),
         );
@@ -239,8 +236,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   Future<void> _save() async {
     final phone = _phoneCtrl.text.trim();
     final savedPhone = widget.organization.phoneNumber?.trim() ?? '';
-    final phoneError =
-        phone == savedPhone ? null : AppValidators.phone(phone);
+    final phoneError = phone == savedPhone ? null : AppValidators.phone(phone);
     if (phoneError != null) {
       AppFeedback.error(context, phoneError);
       return;

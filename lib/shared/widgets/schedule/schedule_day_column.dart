@@ -8,9 +8,9 @@ import 'schedule_class_card.dart';
 
 /// Celda de una grilla semanal: un día × una hora.
 ///
-/// Si hay varias clases a la misma hora se muestran dos filas compactas y un
-/// botón "+N más" que abre la lista completa. Así la celda nunca desborda,
-/// aunque la academia tenga 4 clases en el mismo horario.
+/// Si hay varias clases a la misma hora se apilan todas como tarjetas
+/// completas. El alto de la fila lo calcula [ScheduleGridBody] a partir de la
+/// celda más cargada, así que ninguna queda en formato compacto ni se recorta.
 class ScheduleDayColumn extends StatelessWidget {
   const ScheduleDayColumn({
     super.key,
@@ -39,9 +39,11 @@ class ScheduleDayColumn extends StatelessWidget {
   /// Muestra logo + nombre de la academia en cada tarjeta.
   final bool showOrganization;
 
-  /// Filas compactas visibles antes del botón "+N más".
-  static const int _maxVisible = 2;
-  static const double _compactHeight = 27;
+  /// Alto de una tarjeta completa. Lo usa [ScheduleGridBody] para calcular el
+  /// alto de la fila de cada hora.
+  static const double cardHeight = 86;
+  static const double _cellPadding = 3;
+  static const double _cardGap = 4;
 
   int _parseHour(String timeStr) {
     try {
@@ -56,13 +58,17 @@ class ScheduleDayColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final matches = entries
-        .where(
-          (e) =>
-              e.schedule.dayOfWeek == dayOfWeek &&
-              _parseHour(e.schedule.startTime) == hour,
-        )
-        .toList();
+    final matches =
+        entries
+            .where(
+              (e) =>
+                  e.schedule.dayOfWeek == dayOfWeek &&
+                  _parseHour(e.schedule.startTime) == hour,
+            )
+            .toList()
+          ..sort(
+            (a, b) => a.schedule.startTime.compareTo(b.schedule.startTime),
+          );
 
     final border = Border(
       right: BorderSide(color: context.divider, width: 0.7),
@@ -103,170 +109,49 @@ class ScheduleDayColumn extends StatelessWidget {
       return Container(
         width: width,
         decoration: BoxDecoration(border: border),
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
-        child: ScheduleClassCard(
-          entry: entry,
-          themeColor: _colorFor(genre),
-          styleTag: genre,
-          access: accessFor?.call(entry.danceClass.id),
-          showOrganization: showOrganization,
-          onTap: () => onOpenClass(entry.danceClass.id),
+        padding: const EdgeInsets.all(_cellPadding),
+        child: Align(
+          alignment: Alignment.topCenter,
+          // Alto fijo: si la fila creció por otra clase del día, la tarjeta
+          // mantiene el tamaño por defecto en vez de estirarse.
+          child: SizedBox(
+            height: cardHeight,
+            width: double.infinity,
+            child: ScheduleClassCard(
+              entry: entry,
+              themeColor: _colorFor(genre),
+              styleTag: genre,
+              access: accessFor?.call(entry.danceClass.id),
+              showOrganization: showOrganization,
+              onTap: () => onOpenClass(entry.danceClass.id),
+            ),
+          ),
         ),
       );
     }
 
-    final visible = matches.take(_maxVisible).toList();
-    final hidden = matches.length - visible.length;
-
     return Container(
       width: width,
       decoration: BoxDecoration(border: border),
-      padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+      padding: const EdgeInsets.all(_cellPadding),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (final entry in visible) ...[
-            SizedBox(
-              height: _compactHeight,
+          for (var i = 0; i < matches.length; i++) ...[
+            if (i > 0) const SizedBox(height: _cardGap),
+            Expanded(
               child: ScheduleClassCard(
-                entry: entry,
-                themeColor: _colorFor(classGenre(entry.danceClass.title)),
-                styleTag: classGenre(entry.danceClass.title),
-                dense: true,
-                access: accessFor?.call(entry.danceClass.id),
+                entry: matches[i],
+                themeColor: _colorFor(classGenre(matches[i].danceClass.title)),
+                styleTag: classGenre(matches[i].danceClass.title),
+                access: accessFor?.call(matches[i].danceClass.id),
                 showOrganization: showOrganization,
-                onTap: () => onOpenClass(entry.danceClass.id),
+                onTap: () => onOpenClass(matches[i].danceClass.id),
               ),
             ),
-            const SizedBox(height: 3),
           ],
-          if (hidden > 0)
-            SizedBox(
-              height: 24,
-              child: Semantics(
-                button: true,
-                label:
-                    'Ver las $hidden clases restantes del ${weekdayName(dayOfWeek)} a las ${hourLabel(hour)}',
-                child: Material(
-                  color: context.surfaceHeader,
-                  borderRadius: BorderRadius.circular(6),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(6),
-                    onTap: () => _showAllClasses(context, matches),
-                    child: Center(
-                      child: Text(
-                        '+$hidden más',
-                        style: TextStyle(
-                          color: context.textMuted,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
-    );
-  }
-
-  Future<void> _showAllClasses(
-    BuildContext context,
-    List<OrgScheduleEntry> matches,
-  ) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: context.cardBg,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Text(
-                    '${matches.length} clases el ${weekdayName(dayOfWeek)} a las ${hourLabel(hour)}',
-                    style: TextStyle(
-                      color: context.textOnBg,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                for (final entry in matches)
-                  _SheetClassTile(
-                    entry: entry,
-                    color: _colorFor(classGenre(entry.danceClass.title)),
-                    onTap: () {
-                      Navigator.pop(sheetContext);
-                      onOpenClass(entry.danceClass.id);
-                    },
-                  ),
-                const SizedBox(height: 8),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _SheetClassTile extends StatelessWidget {
-  const _SheetClassTile({
-    required this.entry,
-    required this.color,
-    required this.onTap,
-  });
-
-  final OrgScheduleEntry entry;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final danceClass = entry.danceClass;
-    final schedule = entry.schedule;
-    final isDraft = !danceClass.isPublished;
-    final instructor = schedule.instructorName ?? danceClass.instructorName;
-
-    return ListTile(
-      onTap: onTap,
-      leading: Container(
-        width: 6,
-        height: 34,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-      title: Text(
-        danceClass.title,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          color: context.textOnBg,
-          fontSize: 14,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      subtitle: Text(
-        [
-          '${hhmm(schedule.startTime)} – ${hhmm(schedule.endTime)}',
-          if (instructor != null && instructor.isNotEmpty) instructor,
-          if (isDraft) 'Borrador',
-        ].join(' · '),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(color: context.textMuted, fontSize: 12),
-      ),
-      trailing: Icon(Icons.chevron_right_rounded, color: context.textMuted),
     );
   }
 }

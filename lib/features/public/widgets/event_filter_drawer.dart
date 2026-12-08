@@ -77,16 +77,25 @@ class EventFilterDrawer extends ConsumerWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: categories.map((cat) {
-                            final selected = filter.categoryIds.contains(cat.id);
+                            final selected = filter.categoryIds.contains(
+                              cat.id,
+                            );
                             return FilterChip(
                               label: Text(cat.name),
                               selected: selected,
-                              onSelected: (_) => notifier.toggleCategory(cat.id),
-                              selectedColor: AppColors.primary.withValues(alpha: 0.2),
+                              onSelected: (_) =>
+                                  notifier.toggleCategory(cat.id),
+                              selectedColor: AppColors.primary.withValues(
+                                alpha: 0.2,
+                              ),
                               checkmarkColor: AppColors.primary,
                               labelStyle: TextStyle(
-                                color: selected ? AppColors.primary : context.textOnBg,
-                                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                color: selected
+                                    ? AppColors.primary
+                                    : context.textOnBg,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                               ),
                             );
                           }).toList(),
@@ -103,16 +112,26 @@ class EventFilterDrawer extends ConsumerWidget {
                           spacing: 8,
                           runSpacing: 8,
                           children: categories.map((cat) {
-                            final selected = filter.danceCategoryIds.contains(cat.id);
+                            final selected = filter.danceCategoryIds.contains(
+                              cat.id,
+                            );
                             return FilterChip(
                               label: Text(cat.name),
                               selected: selected,
-                              onSelected: (_) => notifier.toggleDanceCategory(cat.id),
-                              selectedColor: AppColors.secondary.withValues(alpha: 0.2),
+                              onSelected: (_) => notifier.setDanceCategoryIds(
+                                selected ? const [] : [cat.id],
+                              ),
+                              selectedColor: AppColors.secondary.withValues(
+                                alpha: 0.2,
+                              ),
                               checkmarkColor: AppColors.secondary,
                               labelStyle: TextStyle(
-                                color: selected ? AppColors.secondary : context.textOnBg,
-                                fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                color: selected
+                                    ? AppColors.secondary
+                                    : context.textOnBg,
+                                fontWeight: selected
+                                    ? FontWeight.w600
+                                    : FontWeight.normal,
                               ),
                             );
                           }).toList(),
@@ -150,10 +169,7 @@ class EventFilterDrawer extends ConsumerWidget {
                     _buildSection(
                       context,
                       title: 'Ordenar por',
-                      child: _SortFilter(
-                        filter: filter,
-                        notifier: notifier,
-                      ),
+                      child: _SortFilter(filter: filter, notifier: notifier),
                     ),
                   ],
                 ),
@@ -173,7 +189,9 @@ class EventFilterDrawer extends ConsumerWidget {
                     foregroundColor: AppColors.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusMedium,
+                      ),
                     ),
                   ),
                   child: const Text(
@@ -223,14 +241,17 @@ class _LoadingChips extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: List.generate(3, (index) => Container(
-        height: 32,
-        width: 80,
-        decoration: BoxDecoration(
-          color: context.divider.withValues(alpha: 0.3),
-          borderRadius: BorderRadius.circular(16),
+      children: List.generate(
+        3,
+        (index) => Container(
+          height: 32,
+          width: 80,
+          decoration: BoxDecoration(
+            color: context.divider.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(16),
+          ),
         ),
-      )),
+      ),
     );
   }
 }
@@ -303,7 +324,8 @@ class _LocationHierarchy extends ConsumerWidget {
               label: 'Municipio',
               value: municipalities.firstWhere(
                 (m) => m.id == filter.municipalityId,
-                orElse: () => MunicipalityModel(id: '', provinceId: '', name: ''),
+                orElse: () =>
+                    MunicipalityModel(id: '', provinceId: '', name: ''),
               ),
               items: municipalities,
               onChanged: (muni) => notifier.setLocation(
@@ -343,9 +365,7 @@ class _LocationHierarchy extends ConsumerWidget {
             onPressed: () => notifier.clearLocation(),
             icon: const Icon(Icons.clear, size: 16),
             label: const Text('Limpiar ubicación'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
           ),
       ],
     );
@@ -367,7 +387,8 @@ class _DropdownField<T> extends StatelessWidget {
   final ValueChanged<T?> onChanged;
   final String Function(T) getLabel;
 
-  bool _isEmpty(dynamic v) => v == null || (v as dynamic).id?.toString().isEmpty == true;
+  bool _isEmpty(dynamic v) =>
+      v == null || (v as dynamic).id?.toString().isEmpty == true;
 
   @override
   Widget build(BuildContext context) {
@@ -382,7 +403,10 @@ class _DropdownField<T> extends StatelessWidget {
           labelStyle: TextStyle(color: context.textMuted),
           filled: true,
           fillColor: context.cardBg,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
             borderSide: BorderSide(color: context.divider),
@@ -395,7 +419,10 @@ class _DropdownField<T> extends StatelessWidget {
         items: items.map((item) {
           return DropdownMenuItem<T>(
             value: item,
-            child: Text(getLabel(item), style: TextStyle(color: context.textOnBg)),
+            child: Text(
+              getLabel(item),
+              style: TextStyle(color: context.textOnBg),
+            ),
           );
         }).toList(),
         onChanged: onChanged,
@@ -424,10 +451,7 @@ class _LoadingDropdown extends StatelessWidget {
 }
 
 class _DateRangeFilter extends ConsumerWidget {
-  const _DateRangeFilter({
-    required this.filter,
-    required this.notifier,
-  });
+  const _DateRangeFilter({required this.filter, required this.notifier});
 
   final EventFilterState filter;
   final EventFiltersNotifier notifier;
@@ -460,17 +484,19 @@ class _DateRangeFilter extends ConsumerWidget {
             onPressed: () => notifier.clearDate(),
             icon: const Icon(Icons.clear, size: 16),
             label: const Text('Limpiar fechas'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
           ),
       ],
     );
   }
 
   Future<void> _pickDate(BuildContext context, bool isFrom) async {
-    final initialDate = isFrom ? filter.dateFrom ?? DateTime.now() : filter.dateTo ?? DateTime.now();
-    final firstDate = isFrom ? DateTime.now().subtract(const Duration(days: 365)) : (filter.dateFrom ?? DateTime.now());
+    final initialDate = isFrom
+        ? filter.dateFrom ?? DateTime.now()
+        : filter.dateTo ?? DateTime.now();
+    final firstDate = isFrom
+        ? DateTime.now().subtract(const Duration(days: 365))
+        : (filter.dateFrom ?? DateTime.now());
     final lastDate = DateTime.now().add(const Duration(days: 365 * 2));
 
     final picked = await showDatePicker(
@@ -512,7 +538,10 @@ class _DateField extends StatelessWidget {
           labelStyle: TextStyle(color: context.textMuted),
           filled: true,
           fillColor: context.cardBg,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 8,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
             borderSide: BorderSide(color: context.divider),
@@ -521,10 +550,16 @@ class _DateField extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
             borderSide: BorderSide(color: context.divider),
           ),
-          suffixIcon: Icon(Icons.calendar_today_outlined, size: 18, color: context.textMuted),
+          suffixIcon: Icon(
+            Icons.calendar_today_outlined,
+            size: 18,
+            color: context.textMuted,
+          ),
         ),
         child: Text(
-          date != null ? '${date!.day}/${date!.month}/${date!.year}' : 'Seleccionar',
+          date != null
+              ? '${date!.day}/${date!.month}/${date!.year}'
+              : 'Seleccionar',
           style: TextStyle(
             color: date != null ? context.textOnBg : context.textMuted,
           ),
@@ -535,10 +570,7 @@ class _DateField extends StatelessWidget {
 }
 
 class _PriceRangeFilter extends ConsumerWidget {
-  const _PriceRangeFilter({
-    required this.filter,
-    required this.notifier,
-  });
+  const _PriceRangeFilter({required this.filter, required this.notifier});
 
   final EventFilterState filter;
   final EventFiltersNotifier notifier;
@@ -558,7 +590,10 @@ class _PriceRangeFilter extends ConsumerWidget {
                   labelStyle: TextStyle(color: context.textMuted),
                   filled: true,
                   fillColor: context.cardBg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
                     borderSide: BorderSide(color: context.divider),
@@ -575,7 +610,9 @@ class _PriceRangeFilter extends ConsumerWidget {
                     notifier.setPriceRange(parsed, filter.priceMax);
                   }
                 },
-                controller: TextEditingController(text: filter.priceMin?.toStringAsFixed(0) ?? ''),
+                controller: TextEditingController(
+                  text: filter.priceMin?.toStringAsFixed(0) ?? '',
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -588,7 +625,10 @@ class _PriceRangeFilter extends ConsumerWidget {
                   labelStyle: TextStyle(color: context.textMuted),
                   filled: true,
                   fillColor: context.cardBg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
                     borderSide: BorderSide(color: context.divider),
@@ -605,7 +645,9 @@ class _PriceRangeFilter extends ConsumerWidget {
                     notifier.setPriceRange(filter.priceMin, parsed);
                   }
                 },
-                controller: TextEditingController(text: filter.priceMax?.toStringAsFixed(0) ?? ''),
+                controller: TextEditingController(
+                  text: filter.priceMax?.toStringAsFixed(0) ?? '',
+                ),
               ),
             ),
           ],
@@ -615,9 +657,7 @@ class _PriceRangeFilter extends ConsumerWidget {
             onPressed: () => notifier.clearPrice(),
             icon: const Icon(Icons.clear, size: 16),
             label: const Text('Limpiar precio'),
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.error,
-            ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.error),
           ),
       ],
     );
@@ -625,10 +665,7 @@ class _PriceRangeFilter extends ConsumerWidget {
 }
 
 class _SortFilter extends ConsumerWidget {
-  const _SortFilter({
-    required this.filter,
-    required this.notifier,
-  });
+  const _SortFilter({required this.filter, required this.notifier});
 
   final EventFilterState filter;
   final EventFiltersNotifier notifier;
@@ -655,7 +692,10 @@ class _SortFilter extends ConsumerWidget {
       items: EventSortBy.values.map((sort) {
         return DropdownMenuItem<EventSortBy>(
           value: sort,
-          child: Text(_sortLabel(sort), style: TextStyle(color: context.textOnBg)),
+          child: Text(
+            _sortLabel(sort),
+            style: TextStyle(color: context.textOnBg),
+          ),
         );
       }).toList(),
       onChanged: (value) {

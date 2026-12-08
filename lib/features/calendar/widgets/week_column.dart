@@ -96,6 +96,10 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
   static const double _maxZoom = 4;
   double _lastColWidth = 0;
   double _lastGridWidth = 0;
+  List<DateTime> _lastRenderedDays = const [];
+
+  /// Zoom máximo que deja todo el contenido dentro del alto disponible.
+  double _fitZoom = _maxZoom;
 
   final Map<int, Offset> _points = {};
   double? _lastSpacing;
@@ -121,7 +125,9 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
 
     if (previous == null || previous <= 0 || spacing <= 0) return;
 
-    final target = (_zoom * spacing / previous).clamp(_minZoom, _maxZoom);
+    final maxAllowed = math.min(_maxZoom, _fitZoom);
+    final minAllowed = math.min(_minZoom, maxAllowed);
+    final target = (_zoom * spacing / previous).clamp(minAllowed, maxAllowed);
 
     if (target != _zoom) {
       setState(() => _zoom = target);
@@ -208,9 +214,10 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
 
   void _scrollToSelectedDay() {
     if (!_hScrollController.hasClients || _lastColWidth <= 0) return;
-    final index = widget.weekDays.indexWhere(
-      (day) => _isSameDay(day, widget.selectedDay),
-    );
+    final days = _lastRenderedDays.isEmpty
+        ? widget.weekDays
+        : _lastRenderedDays;
+    final index = days.indexWhere((day) => _isSameDay(day, widget.selectedDay));
     if (index < 0) return;
 
     final target = index * _lastColWidth - (_lastGridWidth - _lastColWidth) / 2;
@@ -296,18 +303,31 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
     // corto en esa franja, esa hora conserva su altura normal.
     final compressedHours = longEventHours.difference(shortEventHours);
 
-    final daysToRender = widget.weekDays;
+    final daysWithEvents = widget.weekDays
+        .where(
+          (day) => (dayEvents[day.weekday] ?? const <EventModel>[]).isNotEmpty,
+        )
+        .toList();
+    final hasVisibleEvents = daysWithEvents.isNotEmpty;
+    // Con eventos, la semana muestra solo los días que tienen algo agendado.
+    // Si toda la semana está vacía se mantiene completa para no dejar la
+    // pantalla en blanco.
+    final daysToRender = hasVisibleEvents ? daysWithEvents : widget.weekDays;
+    _lastRenderedDays = daysToRender;
+
+    // Sin eventos no tiene sentido exigir columnas anchas: los 7 días entran
+    // completos y el zoom no altera el alto de la grilla vacía.
+    final effectiveZoom = hasVisibleEvents ? _zoom : 1.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableWidth = constraints.maxWidth;
-        final labelWidth = _timelineLabelWidth * _zoom;
+        final labelWidth = _timelineLabelWidth * effectiveZoom;
         final gridWidth = availableWidth - labelWidth;
-        final baseColWidth = math.max(
-          gridWidth / daysToRender.length,
-          _minDayColumnWidth,
-        );
-        final colWidth = baseColWidth * _zoom;
+        final baseColWidth = hasVisibleEvents
+            ? math.max(gridWidth / daysToRender.length, _minDayColumnWidth)
+            : gridWidth / daysToRender.length;
+        final colWidth = baseColWidth * effectiveZoom;
         final totalDaysWidth = colWidth * daysToRender.length;
         _lastColWidth = colWidth;
         _lastGridWidth = gridWidth;
@@ -347,7 +367,7 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                                 isSelected: _isSameDay(day, widget.selectedDay),
                                 eventCount: eventsForDay.length,
                                 onTap: () => widget.onDaySelected(day),
-                                zoom: _zoom,
+                                zoom: effectiveZoom,
                               ),
                             );
                           }),
@@ -357,6 +377,43 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, innerConstraints) {
+                        // Alto que ocuparía el calendario a zoom 1. El zoom se
+                        // limita para que nunca lo supere y el horario no
+                        // desborde el alto disponible.
+                        final baseScale = TimelineScale(
+                          startHour: startHour,
+                          endHour: endHour,
+                          activeHours: activeHours,
+                          compressedHours: compressedHours,
+                          activePxPerHour: widget.heightPerHour,
+                          availableHeight: innerConstraints.maxHeight,
+                          zoom: 1,
+                          collapseInactiveHours:
+                              widget.weekDays.length > 1 && hasVisibleEvents,
+                          centerContentIfShort: false,
+                        );
+                        final baseHeight = baseScale.totalHeight;
+                        final fitZoom = baseHeight > 0
+                            ? (innerConstraints.maxHeight / baseHeight)
+                                  .clamp(0.1, _maxZoom)
+                                  .toDouble()
+                            : _maxZoom;
+                        _fitZoom = fitZoom;
+                        final layoutZoom = hasVisibleEvents
+                            ? _zoom
+                                  .clamp(
+                                    math.min(_minZoom, fitZoom),
+                                    math.min(_maxZoom, fitZoom),
+                                  )
+                                  .toDouble()
+                            : 1.0;
+                        if (hasVisibleEvents &&
+                            (layoutZoom - _zoom).abs() > 0.001) {
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) setState(() => _zoom = layoutZoom);
+                          });
+                        }
+
                         final scale = TimelineScale(
                           startHour: startHour,
                           endHour: endHour,
@@ -364,9 +421,12 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                           compressedHours: compressedHours,
                           activePxPerHour: widget.heightPerHour,
                           availableHeight: innerConstraints.maxHeight,
-                          zoom: _zoom,
-                          collapseInactiveHours: widget.weekDays.length > 1,
-                          centerContentIfShort: widget.weekDays.length > 1,
+                          zoom: layoutZoom,
+                          collapseInactiveHours:
+                              widget.weekDays.length > 1 && hasVisibleEvents,
+                          centerContentIfShort: false,
+                          fillAvailableHeight: !hasVisibleEvents,
+                          stretchToFill: hasVisibleEvents,
                         );
 
                         return SingleChildScrollView(
@@ -381,7 +441,8 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                                   width: labelWidth,
                                   child: TimelineLabels(
                                     scale: scale,
-                                    zoom: _zoom,
+                                    zoom: layoutZoom,
+                                    hourStep: 3,
                                   ),
                                 ),
                                 Expanded(
@@ -419,6 +480,7 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                                               events: eventsForDay,
                                               scale: scale,
                                               showNowLine: widget.showNowLine,
+                                              hourLineStep: 3,
                                               onTap: () =>
                                                   widget.onDaySelected(day),
                                             ),

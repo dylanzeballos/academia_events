@@ -23,6 +23,7 @@ class DayColumnBody extends StatelessWidget {
     required this.scale,
     required this.onTap,
     this.showNowLine = false,
+    this.hourLineStep = 1,
   });
 
   final DateTime day;
@@ -31,6 +32,9 @@ class DayColumnBody extends StatelessWidget {
   final TimelineScale scale;
   final VoidCallback onTap;
   final bool showNowLine;
+
+  /// Cada cuántas horas se dibuja una línea horizontal (1 = todas).
+  final int hourLineStep;
 
   static const double _minSingleCardHeight = 28.0;
 
@@ -90,7 +94,9 @@ class DayColumnBody extends StatelessWidget {
           children: [
             ...List.generate(scale.totalHours + 1, (i) {
               final hour = scale.startHour + i;
-              if (!scale.shouldDrawHourBoundary(hour)) {
+              final isBoundary = i == 0 || i == scale.totalHours;
+              if ((!isBoundary && i % hourLineStep != 0) ||
+                  !scale.shouldDrawHourBoundary(hour)) {
                 return const SizedBox.shrink();
               }
               return Positioned(

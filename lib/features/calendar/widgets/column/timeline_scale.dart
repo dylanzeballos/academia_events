@@ -11,6 +11,8 @@ class TimelineScale {
     this.zoom = 1,
     this.collapseInactiveHours = false,
     this.centerContentIfShort = false,
+    this.fillAvailableHeight = false,
+    this.stretchToFill = false,
   }) {
     _activeHours = Set<int>.unmodifiable(activeHours);
     _compressedHours = Set<int>.unmodifiable(compressedHours);
@@ -19,6 +21,16 @@ class TimelineScale {
       _verticalOffset = 0;
       _perHour = const [];
       _top = const [0];
+      return;
+    }
+
+    // Calendario vacío: repartir las 24 h en el alto disponible en vez de
+    // dejar todas las franjas comprimidas y centradas.
+    if (fillAvailableHeight && availableHeight.isFinite) {
+      final perHour = availableHeight / n;
+      _perHour = List<double>.filled(n, perHour);
+      _top = List<double>.generate(n + 1, (i) => perHour * i);
+      _verticalOffset = 0;
       return;
     }
 
@@ -37,18 +49,44 @@ class TimelineScale {
       );
     }
 
-    _perHour = List<double>.generate(n, (i) => base[i] * zoom, growable: false);
+    var perHour = List<double>.generate(
+      n,
+      (i) => base[i] * zoom,
+      growable: false,
+    );
+    var top = _topsFor(perHour);
 
-    _top = List<double>.generate(n + 1, (i) {
-      var y = 0.0;
-      for (var j = 0; j < i; j++) {
-        y += _perHour[j];
+    // Al alejar el zoom el contenido quedaría más bajo que el calendario. En
+    // vez de centrarlo y dejar franjas vacías arriba y abajo de las 00 y las
+    // 24, se estira proporcionalmente para ocupar todo el alto.
+    if (stretchToFill && availableHeight.isFinite) {
+      final contentHeight = top.last;
+      if (contentHeight > 0 && contentHeight < availableHeight) {
+        final factor = availableHeight / contentHeight;
+        perHour = List<double>.generate(
+          n,
+          (i) => perHour[i] * factor,
+          growable: false,
+        );
+        top = _topsFor(perHour);
       }
-      return y;
-    });
+    }
+
+    _perHour = perHour;
+    _top = top;
     _verticalOffset = centerContentIfShort && availableHeight.isFinite
         ? math.max(0, (availableHeight - _top.last) / 2)
         : 0;
+  }
+
+  static List<double> _topsFor(List<double> perHour) {
+    return List<double>.generate(perHour.length + 1, (i) {
+      var y = 0.0;
+      for (var j = 0; j < i; j++) {
+        y += perHour[j];
+      }
+      return y;
+    });
   }
 
   final int startHour;
@@ -57,6 +95,8 @@ class TimelineScale {
   final double zoom;
   final bool collapseInactiveHours;
   final bool centerContentIfShort;
+  final bool fillAvailableHeight;
+  final bool stretchToFill;
 
   static const double _inactiveBasePx = 28;
   static const double _activeFloorPx = 45;

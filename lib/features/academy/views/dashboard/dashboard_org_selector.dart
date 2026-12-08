@@ -160,7 +160,7 @@ class DashboardOrgSelector extends ConsumerWidget {
                         ],
                         Flexible(
                           child: Text(
-                            'Miembros · Membresía · Cobros · VIP',
+                            'Miembros · Membresía · Cobros',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

@@ -32,6 +32,18 @@ class EventFiltersBar extends ConsumerWidget {
     final dance = danceAsync.value ?? const <DanceCategoryModel>[];
     final orgs = orgsAsync.value ?? const <OrganizationWithEventCount>[];
     final departments = departmentsAsync.value ?? const <DepartmentModel>[];
+    final selectableOrgs = organizationsMatchingFilter(orgs, filter);
+
+    // Si el estilo o la búsqueda excluyen a la academia elegida, se limpia la
+    // selección para no dejar un filtro activo que ya no aparece en la lista.
+    ref.listen(eventFiltersProvider, (previous, next) {
+      final organizationId = next.organizationId;
+      if (organizationId == null || orgs.isEmpty) return;
+      final visible = organizationsMatchingFilter(orgs, next);
+      if (!visible.any((organization) => organization.id == organizationId)) {
+        ref.read(eventFiltersProvider.notifier).setOrganizationId(null);
+      }
+    });
 
     final selectedDanceNames = <String>[];
     if (filter.danceCategoryIds.isNotEmpty) {
@@ -44,8 +56,8 @@ class EventFiltersBar extends ConsumerWidget {
     final danceLabel = filter.danceCategoryIds.isEmpty
         ? 'Estilo'
         : selectedDanceNames.isEmpty
-            ? '${filter.danceCategoryIds.length} estilos'
-            : selectedDanceNames.join(' · ');
+        ? '${filter.danceCategoryIds.length} estilos'
+        : selectedDanceNames.join(' · ');
 
     String? selectedOrgName;
     for (final o in orgs) {
@@ -84,7 +96,12 @@ class EventFiltersBar extends ConsumerWidget {
                   .read(eventFiltersProvider.notifier)
                   .setDepartmentId(value == _allValue ? null : value),
               itemBuilder: (context) => [
-                _radioItem(context, _allValue, filter.departmentId == null, 'Todas'),
+                _radioItem(
+                  context,
+                  _allValue,
+                  filter.departmentId == null,
+                  'Todas',
+                ),
                 for (final department in departments)
                   _radioItem(
                     context,
@@ -104,31 +121,24 @@ class EventFiltersBar extends ConsumerWidget {
 
             _PillMenu<String>(
               tooltip: 'Filtrar por estilo de baile',
-              onSelected: (value) {
-                final notifier = ref.read(eventFiltersProvider.notifier);
-                if (value == _allDanceValue) {
-                  notifier.setDanceCategoryIds(const []);
-                } else {
-                  notifier.toggleDanceCategory(value);
-                }
-              },
-              itemBuilder: (context) => [
-                CheckedPopupMenuItem<String>(
-                  value: _allDanceValue,
-                  checked: filter.danceCategoryIds.isEmpty,
-                  child: Text(
-                    'Todos los estilos',
-                    style: TextStyle(color: context.textOnBg),
+              onSelected: (value) => ref
+                  .read(eventFiltersProvider.notifier)
+                  .setDanceCategoryIds(
+                    value == _allDanceValue ? const [] : [value],
                   ),
+              itemBuilder: (context) => [
+                _radioItem(
+                  context,
+                  _allDanceValue,
+                  filter.danceCategoryIds.isEmpty,
+                  'Todos los estilos',
                 ),
                 for (final c in dance)
-                  CheckedPopupMenuItem<String>(
-                    value: c.id,
-                    checked: filter.danceCategoryIds.contains(c.id),
-                    child: Text(
-                      c.name,
-                      style: TextStyle(color: context.textOnBg),
-                    ),
+                  _radioItem(
+                    context,
+                    c.id,
+                    filter.danceCategoryIds.contains(c.id),
+                    c.name,
                   ),
               ],
               child: _FilterPill(
@@ -143,14 +153,24 @@ class EventFiltersBar extends ConsumerWidget {
             if (showOrganizationFilter) ...[
               _PillMenu<String>(
                 tooltip: 'Filtrar por academia',
-                enabled: orgs.isNotEmpty,
+                enabled: selectableOrgs.isNotEmpty,
                 onSelected: (value) => ref
                     .read(eventFiltersProvider.notifier)
                     .setOrganizationId(value == _allValue ? null : value),
                 itemBuilder: (context) => [
-                  _radioItem(context, _allValue, selectedOrgName == null, 'Todas'),
-                  for (final o in orgs)
-                    _radioItem(context, o.id, o.id == filter.organizationId, o.name),
+                  _radioItem(
+                    context,
+                    _allValue,
+                    selectedOrgName == null,
+                    'Todas',
+                  ),
+                  for (final o in selectableOrgs)
+                    _radioItem(
+                      context,
+                      o.id,
+                      o.id == filter.organizationId,
+                      o.name,
+                    ),
                 ],
                 child: _FilterPill(
                   icon: Icons.apartment_rounded,
@@ -165,7 +185,8 @@ class EventFiltersBar extends ConsumerWidget {
             if (filter.hasActiveFilters) ...[
               const SizedBox(width: 6),
               TextButton.icon(
-                onPressed: () => ref.read(eventFiltersProvider.notifier).reset(),
+                onPressed: () =>
+                    ref.read(eventFiltersProvider.notifier).reset(),
                 icon: const Icon(Icons.close_rounded, size: 16),
                 label: const Text('Limpiar'),
                 style: TextButton.styleFrom(
@@ -232,7 +253,9 @@ class EventFiltersButton extends ConsumerWidget {
           ),
           tooltip: 'Filtros',
           icon: Icon(
-            hasActiveFilters ? Icons.filter_alt_rounded : Icons.filter_alt_outlined,
+            hasActiveFilters
+                ? Icons.filter_alt_rounded
+                : Icons.filter_alt_outlined,
             color: context.textOnBg,
           ),
         ),
@@ -262,7 +285,9 @@ Future<void> showEventFiltersSheet(
     context: context,
     backgroundColor: context.cardBg,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(AppSizes.radiusLarge)),
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppSizes.radiusLarge),
+      ),
     ),
     builder: (sheetContext) {
       return SafeArea(
@@ -348,7 +373,9 @@ class _FilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = active ? AppColors.primary : context.textOnBg;
-    final bg = active ? AppColors.primary.withValues(alpha: 0.14) : context.cardBg;
+    final bg = active
+        ? AppColors.primary.withValues(alpha: 0.14)
+        : context.cardBg;
     final border = active ? AppColors.primary : context.divider;
 
     return Container(
@@ -378,7 +405,11 @@ class _FilterPill extends StatelessWidget {
             ),
           ),
           SizedBox(width: dense ? 2 : 4),
-          Icon(Icons.keyboard_arrow_down_rounded, size: dense ? 16 : 18, color: fg),
+          Icon(
+            Icons.keyboard_arrow_down_rounded,
+            size: dense ? 16 : 18,
+            color: fg,
+          ),
         ],
       ),
     );

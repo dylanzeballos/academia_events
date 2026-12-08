@@ -46,8 +46,17 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
 
   static const double _timeColWidth = 54.0;
   static const double _minColWidth = 95.0;
-  static const double _slotHeight = 92.0;
   static const double _headerHeight = 44.0;
+
+  /// Relleno de la celda y separación entre tarjetas apiladas.
+  static const double _cellPadding = 3.0;
+  static const double _cardGap = 4.0;
+
+  /// Alto de una tarjeta completa (el mismo que usa [ScheduleDayColumn]).
+  static const double _cardHeight = ScheduleDayColumn.cardHeight;
+
+  /// Alto mínimo de una fila: una tarjeta completa + relleno.
+  static const double _slotHeight = _cardHeight + _cellPadding * 2;
 
   @override
   void initState() {
@@ -97,6 +106,35 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
     }
   }
 
+  /// Cuántas clases caen en la celda día × hora.
+  int _countAt(List<OrgScheduleEntry> entries, int day, int hour) {
+    return entries
+        .where(
+          (e) =>
+              e.schedule.dayOfWeek == day &&
+              _parseHour(e.schedule.startTime) == hour,
+        )
+        .length;
+  }
+
+  /// Alto de la fila de una hora: crece con la celda más cargada del día para
+  /// que todas las tarjetas entren completas, sin formato compacto ni "+N más".
+  double _rowHeightFor(
+    List<OrgScheduleEntry> entries,
+    List<int> days,
+    int hour,
+  ) {
+    var maxCount = 0;
+    for (final day in days) {
+      final count = _countAt(entries, day, hour);
+      if (count > maxCount) maxCount = count;
+    }
+    if (maxCount <= 1) return _slotHeight;
+    return _cellPadding * 2 +
+        maxCount * _cardHeight +
+        (maxCount - 1) * _cardGap;
+  }
+
   @override
   Widget build(BuildContext context) {
     final entries = widget.entries;
@@ -111,6 +149,11 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
     if (hours.isEmpty || days.isEmpty) {
       return const SizedBox.shrink();
     }
+
+    final dayInts = days.map((day) => day.$1).toList();
+    final rowHeights = [
+      for (final hour in hours) _rowHeightFor(entries, dayInts, hour),
+    ];
 
     // La grilla tiene alto fijo por franja: acotamos el escalado de texto para
     // que no desborde con tipografía grande del sistema.
@@ -171,7 +214,7 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
                               children: [
                                 if (isBigGap) const _GapRow(),
                                 SizedBox(
-                                  height: _slotHeight,
+                                  height: rowHeights[index],
                                   child: ScheduleHoursColumn(
                                     hour: hour,
                                     width: _timeColWidth,
@@ -215,7 +258,7 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
                                   children: [
                                     if (isBigGap) const _GapRow(),
                                     SizedBox(
-                                      height: _slotHeight,
+                                      height: rowHeights[index],
                                       child: Row(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,

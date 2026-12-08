@@ -77,10 +77,11 @@ bool _scheduleEventMatches(EventModel e, EventFilterState f) {
     final matchesOrganization = e.organizationName.toLowerCase().contains(
       searchQuery,
     );
+    final matchesTitle = e.title.toLowerCase().contains(searchQuery);
     final matchesDanceGenre = e.danceCategoryNames.any(
       (genre) => genre.toLowerCase().contains(searchQuery),
     );
-    if (!matchesOrganization && !matchesDanceGenre) {
+    if (!matchesOrganization && !matchesTitle && !matchesDanceGenre) {
       return false;
     }
   }
