@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/department_order.dart';
 import '../data/models/geographic_model.dart';
 import '../data/repositories/geographic_repository.dart';
 
@@ -9,10 +10,12 @@ final geographicRepositoryProvider = Provider<IGeographicRepository>((ref) {
 
 // ─── Departments ───────────────────────────────────
 
-final departmentsProvider =
-    FutureProvider<List<DepartmentModel>>((ref) async {
+final departmentsProvider = FutureProvider<List<DepartmentModel>>((ref) async {
   final repo = ref.watch(geographicRepositoryProvider);
-  return repo.fetchDepartments();
+  final departments = await repo.fetchDepartments();
+  return sortBolivianDepartmentsFirst(departments, (department) {
+    return department.name;
+  });
 });
 
 // ─── Provinces (depend on selected department) ─────
@@ -26,11 +29,10 @@ class SelectedDepartmentIdNotifier extends Notifier<String?> {
 
 final selectedDepartmentIdProvider =
     NotifierProvider<SelectedDepartmentIdNotifier, String?>(
-  () => SelectedDepartmentIdNotifier(),
-);
+      () => SelectedDepartmentIdNotifier(),
+    );
 
-final provincesProvider =
-    FutureProvider<List<ProvinceModel>>((ref) async {
+final provincesProvider = FutureProvider<List<ProvinceModel>>((ref) async {
   final deptId = ref.watch(selectedDepartmentIdProvider);
   if (deptId == null) return [];
   final repo = ref.watch(geographicRepositoryProvider);
@@ -48,11 +50,12 @@ class SelectedProvinceIdNotifier extends Notifier<String?> {
 
 final selectedProvinceIdProvider =
     NotifierProvider<SelectedProvinceIdNotifier, String?>(
-  () => SelectedProvinceIdNotifier(),
-);
+      () => SelectedProvinceIdNotifier(),
+    );
 
-final municipalitiesProvider =
-    FutureProvider<List<MunicipalityModel>>((ref) async {
+final municipalitiesProvider = FutureProvider<List<MunicipalityModel>>((
+  ref,
+) async {
   final provId = ref.watch(selectedProvinceIdProvider);
   if (provId == null) return [];
   final repo = ref.watch(geographicRepositoryProvider);
@@ -70,8 +73,8 @@ class SelectedMunicipalityIdNotifier extends Notifier<String?> {
 
 final selectedMunicipalityIdProvider =
     NotifierProvider<SelectedMunicipalityIdNotifier, String?>(
-  () => SelectedMunicipalityIdNotifier(),
-);
+      () => SelectedMunicipalityIdNotifier(),
+    );
 
 final citiesProvider = FutureProvider<List<CityModel>>((ref) async {
   final muniId = ref.watch(selectedMunicipalityIdProvider);
@@ -91,8 +94,8 @@ class SelectedCityIdNotifier extends Notifier<String?> {
 
 final selectedCityIdProvider =
     NotifierProvider<SelectedCityIdNotifier, String?>(
-  () => SelectedCityIdNotifier(),
-);
+      () => SelectedCityIdNotifier(),
+    );
 
 // ─── Reset helpers ─────────────────────────────────
 

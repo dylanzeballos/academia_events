@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/utils/date_formatter.dart';
+import '../core/utils/department_order.dart';
 import '../data/models/event_filter_state.dart';
 import '../data/models/event_model.dart';
 import '../data/repositories/events_repository.dart';
@@ -179,7 +180,10 @@ final departmentsProvider = FutureProvider<List<Map<String, dynamic>>>((
   ref,
 ) async {
   final service = ref.watch(locationsServiceProvider);
-  return service.fetchDepartments();
+  final departments = await service.fetchDepartments();
+  return sortBolivianDepartmentsFirst(departments, (department) {
+    return department['name'] as String;
+  });
 });
 
 final provincesProvider =

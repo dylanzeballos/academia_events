@@ -20,6 +20,7 @@ import '../../../providers/public_events_provider.dart'
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/app_error_state.dart';
 import '../../../shared/widgets/app_feedback.dart';
+import '../../../shared/widgets/app_phone_number_field.dart';
 import '../../../shared/widgets/app_section_card.dart';
 import '../../../shared/widgets/geographic_location_picker.dart';
 import '../../../shared/widgets/loading_indicator.dart';
@@ -170,8 +171,8 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   late final TextEditingController _legalNameCtrl;
   late final TextEditingController _descCtrl;
   late final TextEditingController _emailCtrl;
-  late final TextEditingController _phoneCtrl;
   late final TextEditingController _websiteCtrl;
+  late String _phoneNumber;
   bool _editing = false;
   Uint8List? _logoBytes;
   String? _logoExtension;
@@ -188,7 +189,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     _legalNameCtrl = TextEditingController(text: widget.organization.legalName);
     _descCtrl = TextEditingController(text: widget.organization.description);
     _emailCtrl = TextEditingController(text: widget.organization.email);
-    _phoneCtrl = TextEditingController(text: widget.organization.phoneNumber);
+    _phoneNumber = widget.organization.phoneNumber ?? '';
     _websiteCtrl = TextEditingController(text: widget.organization.websiteUrl);
     if (widget.organization.latitude != null &&
         widget.organization.longitude != null) {
@@ -220,13 +221,12 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     _legalNameCtrl.dispose();
     _descCtrl.dispose();
     _emailCtrl.dispose();
-    _phoneCtrl.dispose();
     _websiteCtrl.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
-    final phone = _phoneCtrl.text.trim();
+    final phone = _phoneNumber.trim();
     final savedPhone = widget.organization.phoneNumber?.trim() ?? '';
     final phoneError = phone == savedPhone ? null : AppValidators.phone(phone);
     if (phoneError != null) {
@@ -246,9 +246,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             ? null
             : _descCtrl.text.trim(),
         'email': _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
-        'phone_number': _phoneCtrl.text.trim().isEmpty
-            ? null
-            : _phoneCtrl.text.trim(),
+        'phone_number': phone.isEmpty ? null : phone,
         'website_url': _websiteCtrl.text.trim().isEmpty
             ? null
             : _websiteCtrl.text.trim(),
@@ -682,15 +680,11 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _phoneCtrl,
-              keyboardType: TextInputType.phone,
-              style: TextStyle(color: context.textOnBg),
-              decoration: InputDecoration(
-                labelText: 'Teléfono con código de país',
-                hintText: 'Ej. +591 71234567',
-                labelStyle: TextStyle(color: context.textMuted),
-              ),
+            AppPhoneNumberField(
+              initialValue: widget.organization.phoneNumber ?? '',
+              onChanged: (value) => _phoneNumber = value,
+              labelText: 'Teléfono',
+              hintText: 'Ingresá el número',
             ),
             const SizedBox(height: 12),
             TextFormField(

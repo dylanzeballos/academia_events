@@ -15,6 +15,7 @@ import '../../../core/utils/validators.dart';
 import '../../../providers/organization_provider.dart';
 import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/error_banner.dart';
+import '../../../shared/widgets/app_phone_number_field.dart';
 import '../../../providers/geographic_provider.dart';
 import '../../../shared/widgets/geographic_location_picker.dart';
 import '../../../shared/widgets/location_picker_map.dart';
@@ -34,8 +35,8 @@ class _OrganizationCreateViewState
   final _legalNameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
-  final _phoneCtrl = TextEditingController();
   final _websiteCtrl = TextEditingController();
+  String _phoneNumber = '';
 
   Uint8List? _logoBytes;
   String? _logoExtension;
@@ -51,7 +52,6 @@ class _OrganizationCreateViewState
     _legalNameCtrl.dispose();
     _descCtrl.dispose();
     _emailCtrl.dispose();
-    _phoneCtrl.dispose();
     _websiteCtrl.dispose();
     super.dispose();
   }
@@ -122,9 +122,7 @@ class _OrganizationCreateViewState
               ? null
               : _descCtrl.text.trim(),
           email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
-          phoneNumber: _phoneCtrl.text.trim().isEmpty
-              ? null
-              : _phoneCtrl.text.trim(),
+          phoneNumber: _phoneNumber.trim().isEmpty ? null : _phoneNumber.trim(),
           websiteUrl: _websiteCtrl.text.trim().isEmpty
               ? null
               : _websiteCtrl.text.trim(),
@@ -377,17 +375,11 @@ class _OrganizationCreateViewState
               ),
               const SizedBox(height: 16),
 
-              TextFormField(
-                controller: _phoneCtrl,
-                keyboardType: TextInputType.phone,
-                style: TextStyle(color: context.textOnBg),
-                validator: AppValidators.phone,
-                decoration: InputDecoration(
-                  labelText: 'Teléfono con código de país (opcional)',
-                  hintText: 'Ej. +591 71234567',
-                  labelStyle: TextStyle(color: context.textMuted),
-                  prefixIcon: const Icon(Icons.phone_outlined),
-                ),
+              AppPhoneNumberField(
+                initialValue: '',
+                onChanged: (value) => _phoneNumber = value,
+                labelText: 'Teléfono (opcional)',
+                hintText: 'Ingresá el número',
               ),
               const SizedBox(height: 16),
 

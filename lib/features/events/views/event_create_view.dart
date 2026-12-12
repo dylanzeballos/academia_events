@@ -38,8 +38,8 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
 
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
-  final _contactPhoneController = TextEditingController();
   final _capacityController = TextEditingController();
+  String _contactPhone = '';
 
   List<Map<String, dynamic>> _configuredTicketsData = [];
 
@@ -75,7 +75,6 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
   void dispose() {
     _titleController.dispose();
     _descriptionController.dispose();
-    _contactPhoneController.dispose();
     _capacityController.dispose();
     _locationNameController.dispose();
     super.dispose();
@@ -312,7 +311,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
       final slug =
           '${cleanSlugBase.isEmpty ? 'evento' : cleanSlugBase}-${DateTime.now().millisecondsSinceEpoch}';
 
-      final contact = _contactPhoneController.text.trim();
+      final contact = _contactPhone.trim();
       final description = _descriptionController.text.trim();
 
       // Capacidad: si es Teatro usa la del recinto; si no, suma cupos de tickets
@@ -512,7 +511,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
               EventBasicInfoForm(
                 titleController: _titleController,
                 descriptionController: _descriptionController,
-                contactPhoneController: _contactPhoneController,
+                onContactPhoneChanged: (value) => _contactPhone = value,
                 capacityController: _capacityController,
                 selectedCategoryId: _selectedCategoryId,
                 onCategoryChanged: (val) =>

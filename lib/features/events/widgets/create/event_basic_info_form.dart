@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
 import '../../../../core/utils/uppercase_text_input_formatter.dart';
-import '../../../../core/utils/validators.dart';
 import '../../../../providers/categories_provider.dart';
+import '../../../../shared/widgets/app_phone_number_field.dart';
 
 class EventBasicInfoForm extends ConsumerWidget {
   const EventBasicInfoForm({
     super.key,
     required this.titleController,
     required this.descriptionController,
-    required this.contactPhoneController,
+    required this.onContactPhoneChanged,
     required this.capacityController,
     required this.selectedCategoryId,
     required this.onCategoryChanged,
@@ -21,7 +21,7 @@ class EventBasicInfoForm extends ConsumerWidget {
 
   final TextEditingController titleController;
   final TextEditingController descriptionController;
-  final TextEditingController contactPhoneController;
+  final ValueChanged<String> onContactPhoneChanged;
   final TextEditingController capacityController;
   final String? selectedCategoryId;
   final ValueChanged<String?> onCategoryChanged;
@@ -94,19 +94,11 @@ class EventBasicInfoForm extends ConsumerWidget {
               v == null || v.trim().isEmpty ? 'Ingresá una descripción' : null,
         ),
         const SizedBox(height: 16),
-        TextFormField(
-          controller: contactPhoneController,
-          keyboardType: TextInputType.phone,
-          style: TextStyle(color: context.textOnBg),
-          validator: AppValidators.phone,
-          decoration: InputDecoration(
-            labelText: 'Teléfono de contacto con código de país',
-            hintText: 'Ej. +591 71234567',
-            labelStyle: TextStyle(color: context.textMuted),
-            hintStyle: TextStyle(
-              color: context.textMuted.withValues(alpha: 0.6),
-            ),
-          ),
+        AppPhoneNumberField(
+          initialValue: '',
+          onChanged: onContactPhoneChanged,
+          labelText: 'Teléfono de contacto (opcional)',
+          hintText: 'Ingresá el número',
         ),
       ],
     );

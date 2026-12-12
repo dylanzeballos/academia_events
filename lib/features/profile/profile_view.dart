@@ -16,6 +16,7 @@ import '../../../providers/layout_mode_provider.dart';
 import '../../../providers/organization_provider.dart';
 import '../../../providers/theme_provider.dart';
 import '../../../shared/widgets/app_feedback.dart';
+import '../../../shared/widgets/app_phone_number_field.dart';
 import '../../../shared/widgets/app_section_card.dart';
 import '../../../shared/widgets/error_banner.dart';
 import '../../../shared/widgets/fullscreen_image_viewer.dart';
@@ -199,7 +200,10 @@ class _ProfileViewState extends ConsumerState<ProfileView> {
                   ? profile.phoneNumber!
                   : 'Sin teléfono',
             ),
-            _FieldRow(label: 'Correo electrónico', value: email ?? 'Sin correo'),
+            _FieldRow(
+              label: 'Correo electrónico',
+              value: email ?? 'Sin correo',
+            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -885,7 +889,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _firstNameCtrl;
   late final TextEditingController _lastNameCtrl;
-  late final TextEditingController _phoneCtrl;
+  late String _phoneNumber;
   bool _saving = false;
 
   @override
@@ -893,14 +897,13 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
     super.initState();
     _firstNameCtrl = TextEditingController(text: widget.profile.firstName);
     _lastNameCtrl = TextEditingController(text: widget.profile.lastName);
-    _phoneCtrl = TextEditingController(text: widget.profile.phoneNumber ?? '');
+    _phoneNumber = widget.profile.phoneNumber ?? '';
   }
 
   @override
   void dispose() {
     _firstNameCtrl.dispose();
     _lastNameCtrl.dispose();
-    _phoneCtrl.dispose();
     super.dispose();
   }
 
@@ -914,7 +917,7 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
           .updateProfile(
             firstName: _firstNameCtrl.text.trim(),
             lastName: _lastNameCtrl.text.trim(),
-            phone: _phoneCtrl.text.trim(),
+            phone: _phoneNumber.trim(),
           );
       ref.invalidate(currentProfileProvider);
       if (!mounted) return;
@@ -973,19 +976,11 @@ class _EditProfileSheetState extends ConsumerState<_EditProfileSheet> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextFormField(
-                controller: _phoneCtrl,
-                style: TextStyle(color: context.textOnBg),
-                keyboardType: TextInputType.phone,
-                validator: (value) =>
-                    value?.trim() == widget.profile.phoneNumber?.trim()
-                    ? null
-                    : AppValidators.phone(value),
-                decoration: const InputDecoration(
-                  labelText: 'Teléfono con código de país',
-                  hintText: 'Ej. +591 71234567',
-                  prefixIcon: Icon(Icons.phone_outlined),
-                ),
+              AppPhoneNumberField(
+                initialValue: widget.profile.phoneNumber ?? '',
+                onChanged: (value) => _phoneNumber = value,
+                labelText: 'Teléfono',
+                hintText: 'Ingresá el número',
               ),
               const SizedBox(height: 20),
               FilledButton(
