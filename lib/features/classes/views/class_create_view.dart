@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
+import '../../../core/utils/uppercase_text_input_formatter.dart';
 import '../../../providers/dance_class_provider.dart';
 import '../../../providers/categories_provider.dart';
 import '../../../providers/membership_provider.dart';
@@ -89,7 +90,10 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
         elevation: 0,
         title: Text(
           'Crear horario de clase',
-          style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: context.textOnBg,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -113,14 +117,13 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                   child: LinearProgressIndicator(),
                 )
               else if (membership?.hasError == true)
-                MembershipRequiredNotice(
-                  organizationId: orgId,
-                  error: true,
-                )
+                MembershipRequiredNotice(organizationId: orgId, error: true)
               else if (membership?.value == false)
                 MembershipRequiredNotice(organizationId: orgId),
               TextFormField(
                 controller: _titleController,
+                textCapitalization: TextCapitalization.characters,
+                inputFormatters: const [UpperCaseTextInputFormatter()],
                 style: TextStyle(color: context.textOnBg),
                 decoration: InputDecoration(
                   labelText: 'Título de la clase (ej: Salsa Cubana)',
@@ -136,7 +139,8 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     borderSide: BorderSide(color: context.divider),
                   ),
                 ),
-                validator: (v) => v == null || v.trim().isEmpty ? 'Ingresá el nombre' : null,
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Ingresá el nombre' : null,
               ),
               const SizedBox(height: 14),
 
@@ -145,7 +149,8 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                 maxLines: 2,
                 style: TextStyle(color: context.textOnBg),
                 decoration: InputDecoration(
-                  labelText: 'Descripción (ej: Nivel básico, traer ropa cómoda)',
+                  labelText:
+                      'Descripción (ej: Nivel básico, traer ropa cómoda)',
                   labelStyle: TextStyle(color: context.textMuted),
                   filled: true,
                   fillColor: context.cardBg,
@@ -163,7 +168,11 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
 
               Text(
                 'DÍAS EN LOS QUE SE IMPARTE',
-                style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold, fontSize: 12),
+                style: TextStyle(
+                  color: context.textOnBg,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 8),
 
@@ -206,7 +215,8 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     onTap: () {
                       setState(() {
                         if (isSelected) {
-                          if (_selectedDays.length > 1) _selectedDays.remove(d.$1);
+                          if (_selectedDays.length > 1)
+                            _selectedDays.remove(d.$1);
                         } else {
                           _selectedDays.add(d.$1);
                         }
@@ -220,13 +230,17 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                         color: isSelected ? AppColors.primary : context.cardBg,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: isSelected ? Colors.transparent : context.divider,
+                          color: isSelected
+                              ? Colors.transparent
+                              : context.divider,
                         ),
                       ),
                       child: Text(
                         d.$2,
                         style: TextStyle(
-                          color: isSelected ? AppColors.onPrimary : context.textMuted,
+                          color: isSelected
+                              ? AppColors.onPrimary
+                              : context.textMuted,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -243,15 +257,29 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     child: ListTile(
                       tileColor: context.cardBg,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusMedium,
+                        ),
                         side: BorderSide(color: context.divider),
                       ),
-                      title: Text('Hora Inicio', style: TextStyle(color: context.textMuted, fontSize: 12)),
+                      title: Text(
+                        'Hora Inicio',
+                        style: TextStyle(
+                          color: context.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
                       subtitle: Text(
                         _startTime.format(context),
-                        style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: context.textOnBg,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      trailing: const Icon(Icons.access_time, color: AppColors.primary),
+                      trailing: const Icon(
+                        Icons.access_time,
+                        color: AppColors.primary,
+                      ),
                       onTap: () => _pickTime(true),
                     ),
                   ),
@@ -260,15 +288,29 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     child: ListTile(
                       tileColor: context.cardBg,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusMedium,
+                        ),
                         side: BorderSide(color: context.divider),
                       ),
-                      title: Text('Hora Fin', style: TextStyle(color: context.textMuted, fontSize: 12)),
+                      title: Text(
+                        'Hora Fin',
+                        style: TextStyle(
+                          color: context.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
                       subtitle: Text(
                         _endTime.format(context),
-                        style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: context.textOnBg,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                      trailing: const Icon(Icons.access_time, color: AppColors.primary),
+                      trailing: const Icon(
+                        Icons.access_time,
+                        color: AppColors.primary,
+                      ),
                       onTap: () => _pickTime(false),
                     ),
                   ),
@@ -289,11 +331,15 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                         filled: true,
                         fillColor: context.cardBg,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusMedium,
+                          ),
                           borderSide: BorderSide(color: context.divider),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusMedium,
+                          ),
                           borderSide: BorderSide(color: context.divider),
                         ),
                       ),
@@ -311,11 +357,15 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                         filled: true,
                         fillColor: context.cardBg,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusMedium,
+                          ),
                           borderSide: BorderSide(color: context.divider),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusMedium,
+                          ),
                           borderSide: BorderSide(color: context.divider),
                         ),
                       ),
@@ -335,16 +385,23 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                       decoration: InputDecoration(
                         labelText: 'Precio mensual (Bs)',
                         helperText: '0 = no ofrecer mensual',
-                        helperStyle: TextStyle(color: context.textMuted, fontSize: 11),
+                        helperStyle: TextStyle(
+                          color: context.textMuted,
+                          fontSize: 11,
+                        ),
                         labelStyle: TextStyle(color: context.textMuted),
                         filled: true,
                         fillColor: context.cardBg,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusMedium,
+                          ),
                           borderSide: BorderSide(color: context.divider),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                          borderRadius: BorderRadius.circular(
+                            AppSizes.radiusMedium,
+                          ),
                           borderSide: BorderSide(color: context.divider),
                         ),
                       ),
@@ -354,7 +411,9 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                   Expanded(
                     child: Consumer(
                       builder: (context, ref, _) {
-                        final categoriesAsync = ref.watch(danceCategoriesProvider);
+                        final categoriesAsync = ref.watch(
+                          danceCategoriesProvider,
+                        );
                         final categories = (categoriesAsync.value ?? const [])
                             .where((c) => c.isActive)
                             .toList();
@@ -362,20 +421,25 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                           initialValue: _selectedCategoryId,
                           isExpanded: true,
                           dropdownColor: context.cardBg,
-                          style: TextStyle(color: context.textOnBg, fontSize: 13),
+                          style: TextStyle(
+                            color: context.textOnBg,
+                            fontSize: 13,
+                          ),
                           decoration: InputDecoration(
                             labelText: 'Ritmo',
                             labelStyle: TextStyle(color: context.textMuted),
                             filled: true,
                             fillColor: context.cardBg,
                             border: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusMedium),
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusMedium,
+                              ),
                               borderSide: BorderSide(color: context.divider),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius:
-                                  BorderRadius.circular(AppSizes.radiusMedium),
+                              borderRadius: BorderRadius.circular(
+                                AppSizes.radiusMedium,
+                              ),
                               borderSide: BorderSide(color: context.divider),
                             ),
                           ),
@@ -411,7 +475,9 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusMedium,
+                      ),
                     ),
                   ),
                   onPressed: (state.isLoading || !canCreate)
@@ -419,15 +485,23 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                       : () async {
                           if (!_formKey.currentState!.validate()) return;
                           final messenger = ScaffoldMessenger.of(context);
-                          final ok = await ref.read(createClassProvider.notifier).createWithDays(
+                          final ok = await ref
+                              .read(createClassProvider.notifier)
+                              .createWithDays(
                                 title: _titleController.text.trim(),
                                 description: _descController.text.trim(),
-                                price: double.tryParse(_priceController.text) ?? 0.0,
+                                price:
+                                    double.tryParse(_priceController.text) ??
+                                    0.0,
                                 priceMonthly:
-                                    double.tryParse(_monthlyPriceController.text) ??
-                                        0.0,
+                                    double.tryParse(
+                                      _monthlyPriceController.text,
+                                    ) ??
+                                    0.0,
                                 danceCategoryId: _selectedCategoryId,
-                                capacity: int.tryParse(_capacityController.text),
+                                capacity: int.tryParse(
+                                  _capacityController.text,
+                                ),
                                 startTime: _formatTime(_startTime),
                                 endTime: _formatTime(_endTime),
                                 selectedDays: _selectedDays,
@@ -444,10 +518,15 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                           }
                         },
                   child: state.isLoading
-                      ? const CircularProgressIndicator(color: AppColors.onPrimary)
+                      ? const CircularProgressIndicator(
+                          color: AppColors.onPrimary,
+                        )
                       : const Text(
                           'Guardar horario',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                 ),
               ),

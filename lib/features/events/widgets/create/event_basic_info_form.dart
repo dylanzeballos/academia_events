@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
+import '../../../../core/utils/uppercase_text_input_formatter.dart';
 import '../../../../core/utils/validators.dart';
 import '../../../../providers/categories_provider.dart';
 
@@ -34,12 +35,16 @@ class EventBasicInfoForm extends ConsumerWidget {
       children: [
         TextFormField(
           controller: titleController,
+          textCapitalization: TextCapitalization.characters,
+          inputFormatters: const [UpperCaseTextInputFormatter()],
           style: TextStyle(color: context.textOnBg),
           decoration: InputDecoration(
             labelText: 'Título del evento *',
             hintText: 'Ej. Social Salsa & Bachata Night',
             labelStyle: TextStyle(color: context.textMuted),
-            hintStyle: TextStyle(color: context.textMuted.withValues(alpha: 0.6)),
+            hintStyle: TextStyle(
+              color: context.textMuted.withValues(alpha: 0.6),
+            ),
           ),
           validator: (v) =>
               v == null || v.trim().isEmpty ? 'Ingresá un título' : null,
@@ -55,15 +60,21 @@ class EventBasicInfoForm extends ConsumerWidget {
               labelStyle: TextStyle(color: context.textMuted),
             ),
             items: categories
-                .map((c) => DropdownMenuItem(
-                      value: c.id,
-                      child: Text(c.name, style: TextStyle(color: context.textOnBg)),
-                    ))
+                .map(
+                  (c) => DropdownMenuItem(
+                    value: c.id,
+                    child: Text(
+                      c.name,
+                      style: TextStyle(color: context.textOnBg),
+                    ),
+                  ),
+                )
                 .toList(),
             onChanged: onCategoryChanged,
             validator: (v) => v == null ? 'Seleccioná una categoría' : null,
           ),
-          loading: () => const LinearProgressIndicator(color: AppColors.primary),
+          loading: () =>
+              const LinearProgressIndicator(color: AppColors.primary),
           error: (_, _) => const SizedBox.shrink(),
         ),
         const SizedBox(height: 16),
@@ -75,7 +86,9 @@ class EventBasicInfoForm extends ConsumerWidget {
             labelText: 'Descripción del evento *',
             hintText: 'Detalles del programa, código de vestimenta, etc.',
             labelStyle: TextStyle(color: context.textMuted),
-            hintStyle: TextStyle(color: context.textMuted.withValues(alpha: 0.6)),
+            hintStyle: TextStyle(
+              color: context.textMuted.withValues(alpha: 0.6),
+            ),
           ),
           validator: (v) =>
               v == null || v.trim().isEmpty ? 'Ingresá una descripción' : null,
@@ -90,7 +103,9 @@ class EventBasicInfoForm extends ConsumerWidget {
             labelText: 'Teléfono de contacto con código de país',
             hintText: 'Ej. +591 71234567',
             labelStyle: TextStyle(color: context.textMuted),
-            hintStyle: TextStyle(color: context.textMuted.withValues(alpha: 0.6)),
+            hintStyle: TextStyle(
+              color: context.textMuted.withValues(alpha: 0.6),
+            ),
           ),
         ),
       ],
