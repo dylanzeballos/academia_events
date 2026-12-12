@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl_phone_field_continued/countries.dart';
 import 'package:intl_phone_field_continued/intl_phone_field.dart';
 import 'package:intl_phone_field_continued/phone_number.dart';
 
@@ -24,6 +25,22 @@ class AppPhoneNumberField extends StatefulWidget {
 }
 
 class _AppPhoneNumberFieldState extends State<AppPhoneNumberField> {
+  static const _commonCountryCodes = {
+    'BO',
+    'AR',
+    'BR',
+    'CL',
+    'CO',
+    'EC',
+    'ES',
+    'MX',
+    'PE',
+    'PY',
+    'US',
+    'UY',
+    'VE',
+  };
+
   late String _initialCountryCode;
   late String _initialNumber;
   late String _currentNumber;
@@ -73,12 +90,27 @@ class _AppPhoneNumberFieldState extends State<AppPhoneNumberField> {
     return '$countryCode${phoneNumber.number}';
   }
 
+  List<Country> get _availableCountries {
+    final countryCodes = {..._commonCountryCodes, _initialCountryCode};
+    final availableCountries = countries
+        .where((country) => countryCodes.contains(country.code))
+        .toList();
+    availableCountries.sort((a, b) {
+      if (a.code == b.code) return 0;
+      if (a.code == 'BO') return -1;
+      if (b.code == 'BO') return 1;
+      return a.name.compareTo(b.name);
+    });
+    return availableCountries;
+  }
+
   @override
   Widget build(BuildContext context) {
     return IntlPhoneField(
       key: ValueKey('${_initialCountryCode}_$_initialNumber'),
       initialCountryCode: _initialCountryCode,
       initialValue: _initialNumber,
+      countries: _availableCountries,
       languageCode: 'es',
       disableLengthCheck: true,
       decoration: InputDecoration(
