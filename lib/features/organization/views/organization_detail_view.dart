@@ -172,7 +172,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   late final TextEditingController _emailCtrl;
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _websiteCtrl;
-  late final TextEditingController _addressCtrl;
   bool _editing = false;
   Uint8List? _logoBytes;
   String? _logoExtension;
@@ -191,7 +190,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     _emailCtrl = TextEditingController(text: widget.organization.email);
     _phoneCtrl = TextEditingController(text: widget.organization.phoneNumber);
     _websiteCtrl = TextEditingController(text: widget.organization.websiteUrl);
-    _addressCtrl = TextEditingController(text: widget.organization.address);
     if (widget.organization.latitude != null &&
         widget.organization.longitude != null) {
       _selectedLatLng = LatLng(
@@ -224,7 +222,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _websiteCtrl.dispose();
-    _addressCtrl.dispose();
     super.dispose();
   }
 
@@ -258,9 +255,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
         'department_id': ref.read(selectedDepartmentIdProvider),
         'province_id': ref.read(selectedProvinceIdProvider),
         'municipality_id': ref.read(selectedMunicipalityIdProvider),
-        'address': _addressCtrl.text.trim().isEmpty
-            ? null
-            : _addressCtrl.text.trim(),
+        'address': null,
         'latitude': _selectedLatLng?.latitude,
         'longitude': _selectedLatLng?.longitude,
       });
@@ -442,7 +437,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     final hasStyles = selectedStyleNames.isNotEmpty;
     final hasLocation =
         (org.locationName?.isNotEmpty ?? false) ||
-        (org.address?.isNotEmpty ?? false) ||
         (org.latitude != null && org.longitude != null);
 
     return SingleChildScrollView(
@@ -712,17 +706,34 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             const _SectionLabel('Ubicación'),
             const SizedBox(height: 8),
             const GeographicLocationPicker(),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _addressCtrl,
-              style: TextStyle(color: context.textOnBg),
-              decoration: InputDecoration(
-                labelText: 'Dirección',
-                labelStyle: TextStyle(color: context.textMuted),
-                prefixIcon: const Icon(Icons.home_outlined),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: _pickLocation,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: context.textOnBg,
+                side: BorderSide(color: context.divider),
+                minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                ),
+              ),
+              icon: const Icon(Icons.map_outlined),
+              label: Text(
+                _selectedLatLng == null
+                    ? 'Seleccionar ubicación en el mapa'
+                    : 'Cambiar ubicación en el mapa',
               ),
             ),
-            const SizedBox(height: 16),
+            if (_selectedLatLng != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Coordenadas: '
+                '${_selectedLatLng!.latitude.toStringAsFixed(5)}, '
+                '${_selectedLatLng!.longitude.toStringAsFixed(5)}',
+                style: TextStyle(color: context.textMuted, fontSize: 12),
+              ),
+            ],
+            const SizedBox(height: 20),
             Text(
               'Estilos de baile',
               style: TextStyle(
@@ -780,32 +791,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: _pickLocation,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: context.textOnBg,
-                side: BorderSide(color: context.divider),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                ),
-              ),
-              icon: const Icon(Icons.map_outlined),
-              label: Text(
-                _selectedLatLng == null
-                    ? 'Seleccionar ubicación en el mapa'
-                    : 'Cambiar ubicación en el mapa',
-              ),
-            ),
-            if (_selectedLatLng != null) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Ubicación seleccionada: '
-                '${_selectedLatLng!.latitude.toStringAsFixed(5)}, '
-                '${_selectedLatLng!.longitude.toStringAsFixed(5)}',
-                style: TextStyle(color: context.textMuted, fontSize: 12),
-              ),
-            ],
             const SizedBox(height: 24),
             Row(
               children: [
@@ -859,8 +844,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
                 children: [
                   if (org.locationName != null && org.locationName!.isNotEmpty)
                     _InfoRow(label: 'Sede', value: org.locationName!),
-                  if (org.address != null && org.address!.isNotEmpty)
-                    _InfoRow(label: 'Dirección', value: org.address!),
                   if (org.latitude != null && org.longitude != null)
                     _InfoRow(
                       label: 'Coordenadas',

@@ -54,7 +54,6 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
   String? _rulesPdfFileName;
 
   final _locationNameController = TextEditingController();
-  final _addressController = TextEditingController();
 
   String? _selectedCategoryId;
   String? _selectedDepartmentId;
@@ -79,7 +78,6 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
     _contactPhoneController.dispose();
     _capacityController.dispose();
     _locationNameController.dispose();
-    _addressController.dispose();
     super.dispose();
   }
 
@@ -349,7 +347,6 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
         'municipality_id': _selectedMunicipalityId,
         'city_id': _selectedCityId,
         'location_name': _locationNameController.text.trim(),
-        'address_line_1': _addressController.text.trim(),
         'latitude': _selectedLatLng.latitude,
         'longitude': _selectedLatLng.longitude,
       };
@@ -627,13 +624,6 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                                         _locationNameController.text =
                                             venue['name'] as String;
                                       }
-                                      if (venue['address'] != null &&
-                                          (venue['address'] as String)
-                                              .trim()
-                                              .isNotEmpty) {
-                                        _addressController.text =
-                                            venue['address'] as String;
-                                      }
                                     });
                                   },
                                   validator: (val) =>
@@ -664,7 +654,6 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
               // 6. Ubicación y División Territorial
               EventLocationForm(
                 locationNameController: _locationNameController,
-                addressController: _addressController,
                 selectedLatLng: _selectedLatLng,
                 isTheatreEvent: _isTheatreEvent,
                 onMapTap: _openMapPicker,

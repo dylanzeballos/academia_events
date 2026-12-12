@@ -36,7 +36,6 @@ class _OrganizationCreateViewState
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _websiteCtrl = TextEditingController();
-  final _addressCtrl = TextEditingController();
 
   Uint8List? _logoBytes;
   String? _logoExtension;
@@ -54,7 +53,6 @@ class _OrganizationCreateViewState
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _websiteCtrl.dispose();
-    _addressCtrl.dispose();
     super.dispose();
   }
 
@@ -130,9 +128,6 @@ class _OrganizationCreateViewState
           websiteUrl: _websiteCtrl.text.trim().isEmpty
               ? null
               : _websiteCtrl.text.trim(),
-          address: _addressCtrl.text.trim().isEmpty
-              ? null
-              : _addressCtrl.text.trim(),
           latitude: _selectedLatLng?.latitude,
           longitude: _selectedLatLng?.longitude,
           logoBytes: _logoBytes,
@@ -338,17 +333,6 @@ class _OrganizationCreateViewState
               const GeographicLocationPicker(),
               const SizedBox(height: 16),
 
-              TextFormField(
-                controller: _addressCtrl,
-                style: TextStyle(color: context.textOnBg),
-                decoration: InputDecoration(
-                  labelText: 'Dirección (opcional)',
-                  labelStyle: TextStyle(color: context.textMuted),
-                  prefixIcon: const Icon(Icons.home_outlined),
-                ),
-              ),
-              const SizedBox(height: 16),
-
               OutlinedButton.icon(
                 onPressed: _openMapPicker,
                 icon: const Icon(Icons.map_outlined),
@@ -369,7 +353,7 @@ class _OrganizationCreateViewState
               if (_selectedLatLng != null) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Ubicación seleccionada: '
+                  'Coordenadas: '
                   '${_selectedLatLng!.latitude.toStringAsFixed(5)}, '
                   '${_selectedLatLng!.longitude.toStringAsFixed(5)}',
                   style: TextStyle(color: context.textMuted, fontSize: 12),

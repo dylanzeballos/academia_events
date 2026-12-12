@@ -17,9 +17,7 @@ class _CleanMapTileLayerState extends State<CleanMapTileLayer> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final styleName = Theme.of(context).brightness == Brightness.dark
-        ? 'dark'
-        : 'positron';
+    const styleName = 'positron';
     if (styleName != _styleName) {
       _styleName = styleName;
       _styleFuture = StyleReader(

@@ -10,7 +10,6 @@ class EventLocationForm extends ConsumerWidget {
   const EventLocationForm({
     super.key,
     required this.locationNameController,
-    required this.addressController,
     required this.selectedLatLng,
     required this.onMapTap,
     required this.selectedDepartmentId,
@@ -25,7 +24,6 @@ class EventLocationForm extends ConsumerWidget {
   });
 
   final TextEditingController locationNameController;
-  final TextEditingController addressController;
   final LatLng selectedLatLng;
   final VoidCallback onMapTap;
   final bool isTheatreEvent;
@@ -205,31 +203,6 @@ class EventLocationForm extends ConsumerWidget {
         ),
         const SizedBox(height: 12),
 
-        TextFormField(
-          controller: addressController,
-          maxLength: 120,
-          style: TextStyle(color: context.textOnBg),
-          decoration: InputDecoration(
-            labelText: 'Dirección exacta *',
-            hintText: 'Ej. Av. Heroínas #456',
-            counterText: '',
-            labelStyle: TextStyle(color: context.textMuted),
-          ),
-          validator: (v) => (v == null || v.trim().isEmpty)
-              ? 'Ingresá la dirección del evento'
-              : null,
-        ),
-        const SizedBox(height: 16),
-
-        Text(
-          'Ubicación exacta en el mapa',
-          style: TextStyle(
-            color: context.textOnBg,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: onMapTap,
           icon: const Icon(Icons.map_outlined),
@@ -242,7 +215,7 @@ class EventLocationForm extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Ubicación seleccionada: '
+          'Coordenadas: '
           '${selectedLatLng.latitude.toStringAsFixed(5)}, '
           '${selectedLatLng.longitude.toStringAsFixed(5)}',
           style: TextStyle(color: context.textMuted, fontSize: 12),
