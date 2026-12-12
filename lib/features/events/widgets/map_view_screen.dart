@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
+import '../../../shared/widgets/clean_map_tile_layer.dart';
 
 class MapViewScreen extends StatelessWidget {
   const MapViewScreen({
@@ -43,7 +44,13 @@ class MapViewScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: context.cardBg,
         elevation: 0,
-        title: Text(title ?? 'Ubicación', style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold)),
+        title: Text(
+          title ?? 'Ubicación',
+          style: TextStyle(
+            color: context.textOnBg,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: 'Abrir en Google Maps',
@@ -57,10 +64,7 @@ class MapViewScreen extends StatelessWidget {
           FlutterMap(
             options: MapOptions(initialCenter: center, initialZoom: 16),
             children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.example.academia_events',
-              ),
+              const CleanMapTileLayer(),
               MarkerLayer(
                 markers: [
                   Marker(
@@ -83,7 +87,10 @@ class MapViewScreen extends StatelessWidget {
               left: 12,
               right: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: context.cardBg.withValues(alpha: 0.95),
                   borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
@@ -91,8 +98,11 @@ class MapViewScreen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.place_outlined,
-                        color: AppColors.primary, size: 18),
+                    const Icon(
+                      Icons.place_outlined,
+                      color: AppColors.primary,
+                      size: 18,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

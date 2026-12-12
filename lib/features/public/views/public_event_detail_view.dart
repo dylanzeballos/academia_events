@@ -10,6 +10,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
+import '../../../shared/widgets/clean_map_tile_layer.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../data/models/public_event_model.dart';
 import '../../../../data/models/public_ticket_type_model.dart';
@@ -444,11 +445,7 @@ class _PublicEventDetailBody extends ConsumerWidget {
                                   ),
                                 ),
                                 children: [
-                                  TileLayer(
-                                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                    userAgentPackageName:
-                                        'com.example.academia_events',
-                                  ),
+                                  const CleanMapTileLayer(),
                                   MarkerLayer(
                                     markers: [
                                       Marker(

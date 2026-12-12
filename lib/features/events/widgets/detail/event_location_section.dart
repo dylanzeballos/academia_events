@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
+import '../../../../shared/widgets/clean_map_tile_layer.dart';
 import '../../../../data/models/event_model.dart';
 import '../map_view_screen.dart';
 
@@ -38,8 +39,10 @@ class EventLocationSection extends StatelessWidget {
   void _openFullMap(BuildContext context) {
     final loc = event.location!;
     final subtitleParts = [
-      if (loc.locationName != null && loc.locationName!.isNotEmpty) loc.locationName!,
-      if (loc.addressLine1 != null && loc.addressLine1!.isNotEmpty) loc.addressLine1!,
+      if (loc.locationName != null && loc.locationName!.isNotEmpty)
+        loc.locationName!,
+      if (loc.addressLine1 != null && loc.addressLine1!.isNotEmpty)
+        loc.addressLine1!,
     ];
 
     Navigator.of(context, rootNavigator: true).push(
@@ -56,7 +59,8 @@ class EventLocationSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final location = event.location;
-    final hasLocation = location?.latitude != null && location?.longitude != null;
+    final hasLocation =
+        location?.latitude != null && location?.longitude != null;
 
     final locationLines = [
       if (location?.locationName != null && location!.locationName!.isNotEmpty)
@@ -92,22 +96,29 @@ class EventLocationSection extends StatelessWidget {
                   children: [
                     FlutterMap(
                       options: MapOptions(
-                        initialCenter: LatLng(location!.latitude!, location.longitude!),
+                        initialCenter: LatLng(
+                          location!.latitude!,
+                          location.longitude!,
+                        ),
                         initialZoom: 15,
                         interactionOptions: const InteractionOptions(flags: 0),
                       ),
                       children: [
-                        TileLayer(
-                          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'com.example.academia_events',
-                        ),
+                        const CleanMapTileLayer(),
                         MarkerLayer(
                           markers: [
                             Marker(
-                              point: LatLng(location.latitude!, location.longitude!),
+                              point: LatLng(
+                                location.latitude!,
+                                location.longitude!,
+                              ),
                               width: 40,
                               height: 40,
-                              child: const Icon(Icons.location_on, color: AppColors.error, size: 38),
+                              child: const Icon(
+                                Icons.location_on,
+                                color: AppColors.error,
+                                size: 38,
+                              ),
                             ),
                           ],
                         ),
@@ -117,7 +128,10 @@ class EventLocationSection extends StatelessWidget {
                       right: 8,
                       bottom: 8,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: context.cardBg.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(20),
@@ -126,7 +140,11 @@ class EventLocationSection extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.fullscreen, size: 16, color: accentColor),
+                            Icon(
+                              Icons.fullscreen,
+                              size: 16,
+                              color: accentColor,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               'Ampliar',
@@ -176,7 +194,9 @@ class EventLocationSection extends StatelessWidget {
                     foregroundColor: accentColor,
                     side: BorderSide(color: accentColor),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusMedium,
+                      ),
                     ),
                   ),
                   icon: const Icon(Icons.fullscreen, size: 18),
@@ -194,7 +214,9 @@ class EventLocationSection extends StatelessWidget {
                     backgroundColor: accentColor,
                     foregroundColor: AppColors.onPrimary,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusMedium,
+                      ),
                     ),
                   ),
                   icon: const Icon(Icons.open_in_new, size: 18),

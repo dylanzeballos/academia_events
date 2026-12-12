@@ -24,7 +24,7 @@ import '../widgets/create/event_pricing_phases_editor.dart';
 import '../widgets/create/event_schedule_form.dart';
 import '../widgets/create/image_picker_box.dart';
 import '../widgets/detail/event_publish_action_bar.dart';
-import '../widgets/map.dart';
+import '../../../shared/widgets/location_picker_map.dart';
 
 class EventCreateView extends ConsumerStatefulWidget {
   const EventCreateView({super.key});
@@ -62,7 +62,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
   String? _selectedMunicipalityId;
   String? _selectedCityId;
 
-  LatLng _selectedLatLng = const LatLng(-17.3935, -66.2825);
+  LatLng _selectedLatLng = const LatLng(-17.3935, -66.1570);
 
   DateTime _startDate = DateTime.now().add(const Duration(days: 1));
   TimeOfDay _startTime = const TimeOfDay(hour: 19, minute: 0);

@@ -23,7 +23,7 @@ import '../../../shared/widgets/app_feedback.dart';
 import '../../../shared/widgets/app_section_card.dart';
 import '../../../shared/widgets/geographic_location_picker.dart';
 import '../../../shared/widgets/loading_indicator.dart';
-import '../../events/widgets/map.dart';
+import '../../../shared/widgets/location_picker_map.dart';
 import '../widgets/organization_share_section.dart';
 import 'organization_members_view.dart';
 import 'organization_membership_view.dart';
@@ -172,7 +172,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
   late final TextEditingController _emailCtrl;
   late final TextEditingController _phoneCtrl;
   late final TextEditingController _websiteCtrl;
-  late final TextEditingController _locationNameCtrl;
   late final TextEditingController _addressCtrl;
   bool _editing = false;
   Uint8List? _logoBytes;
@@ -192,9 +191,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     _emailCtrl = TextEditingController(text: widget.organization.email);
     _phoneCtrl = TextEditingController(text: widget.organization.phoneNumber);
     _websiteCtrl = TextEditingController(text: widget.organization.websiteUrl);
-    _locationNameCtrl = TextEditingController(
-      text: widget.organization.locationName,
-    );
     _addressCtrl = TextEditingController(text: widget.organization.address);
     if (widget.organization.latitude != null &&
         widget.organization.longitude != null) {
@@ -228,7 +224,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _websiteCtrl.dispose();
-    _locationNameCtrl.dispose();
     _addressCtrl.dispose();
     super.dispose();
   }
@@ -263,9 +258,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
         'department_id': ref.read(selectedDepartmentIdProvider),
         'province_id': ref.read(selectedProvinceIdProvider),
         'municipality_id': ref.read(selectedMunicipalityIdProvider),
-        'location_name': _locationNameCtrl.text.trim().isEmpty
-            ? null
-            : _locationNameCtrl.text.trim(),
         'address': _addressCtrl.text.trim().isEmpty
             ? null
             : _addressCtrl.text.trim(),
@@ -367,7 +359,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
       context,
       MaterialPageRoute(
         builder: (_) => LocationPickerMap(
-          initialLatLng: _selectedLatLng ?? const LatLng(-17.3935, -66.2825),
+          initialLatLng: _selectedLatLng ?? const LatLng(-17.3935, -66.1570),
         ),
       ),
     );
@@ -722,16 +714,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
             const GeographicLocationPicker(),
             const SizedBox(height: 12),
             TextFormField(
-              controller: _locationNameCtrl,
-              style: TextStyle(color: context.textOnBg),
-              decoration: InputDecoration(
-                labelText: 'Lugar o sede',
-                labelStyle: TextStyle(color: context.textMuted),
-                prefixIcon: const Icon(Icons.place_outlined),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
               controller: _addressCtrl,
               style: TextStyle(color: context.textOnBg),
               decoration: InputDecoration(
@@ -812,10 +794,18 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
               label: Text(
                 _selectedLatLng == null
                     ? 'Seleccionar ubicación en el mapa'
-                    : 'Cambiar ubicación (${_selectedLatLng!.latitude.toStringAsFixed(5)}, '
-                          '${_selectedLatLng!.longitude.toStringAsFixed(5)})',
+                    : 'Cambiar ubicación en el mapa',
               ),
             ),
+            if (_selectedLatLng != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Ubicación seleccionada: '
+                '${_selectedLatLng!.latitude.toStringAsFixed(5)}, '
+                '${_selectedLatLng!.longitude.toStringAsFixed(5)}',
+                style: TextStyle(color: context.textMuted, fontSize: 12),
+              ),
+            ],
             const SizedBox(height: 24),
             Row(
               children: [
@@ -868,7 +858,7 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
                 icon: Icons.place_outlined,
                 children: [
                   if (org.locationName != null && org.locationName!.isNotEmpty)
-                    _InfoRow(label: 'Lugar', value: org.locationName!),
+                    _InfoRow(label: 'Sede', value: org.locationName!),
                   if (org.address != null && org.address!.isNotEmpty)
                     _InfoRow(label: 'Dirección', value: org.address!),
                   if (org.latitude != null && org.longitude != null)

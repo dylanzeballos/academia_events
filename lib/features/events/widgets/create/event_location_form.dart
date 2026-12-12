@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
 import '../../../../providers/events_provider.dart';
@@ -69,24 +67,29 @@ class EventLocationForm extends ConsumerWidget {
               labelStyle: TextStyle(color: context.textMuted),
             ),
             items: deps
-                .map((d) => DropdownMenuItem(
-                      value: d['id'] as String,
-                      child: Text(
-                        d['name'] as String,
-                        style: TextStyle(color: context.textOnBg),
-                      ),
-                    ))
+                .map(
+                  (d) => DropdownMenuItem(
+                    value: d['id'] as String,
+                    child: Text(
+                      d['name'] as String,
+                      style: TextStyle(color: context.textOnBg),
+                    ),
+                  ),
+                )
                 .toList(),
             onChanged: onDepartmentChanged,
             validator: (v) => v == null ? 'Seleccioná un departamento' : null,
           ),
-          loading: () => const LinearProgressIndicator(color: AppColors.primary),
+          loading: () =>
+              const LinearProgressIndicator(color: AppColors.primary),
           error: (_, _) => const SizedBox.shrink(),
         ),
         const SizedBox(height: 12),
 
         if (selectedDepartmentId != null)
-          ref.watch(provincesProvider(selectedDepartmentId!)).when(
+          ref
+              .watch(provincesProvider(selectedDepartmentId!))
+              .when(
                 data: (provinces) => DropdownButtonFormField<String>(
                   key: ValueKey(selectedDepartmentId),
                   initialValue: selectedProvinceId,
@@ -97,13 +100,15 @@ class EventLocationForm extends ConsumerWidget {
                     labelStyle: TextStyle(color: context.textMuted),
                   ),
                   items: provinces
-                      .map((p) => DropdownMenuItem(
-                            value: p['id'] as String,
-                            child: Text(
-                              p['name'] as String,
-                              style: TextStyle(color: context.textOnBg),
-                            ),
-                          ))
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p['id'] as String,
+                          child: Text(
+                            p['name'] as String,
+                            style: TextStyle(color: context.textOnBg),
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: onProvinceChanged,
                 ),
@@ -114,7 +119,9 @@ class EventLocationForm extends ConsumerWidget {
         if (selectedDepartmentId != null) const SizedBox(height: 12),
 
         if (selectedProvinceId != null)
-          ref.watch(municipalitiesProvider(selectedProvinceId!)).when(
+          ref
+              .watch(municipalitiesProvider(selectedProvinceId!))
+              .when(
                 data: (munis) => DropdownButtonFormField<String>(
                   key: ValueKey(selectedProvinceId),
                   initialValue: selectedMunicipalityId,
@@ -125,13 +132,15 @@ class EventLocationForm extends ConsumerWidget {
                     labelStyle: TextStyle(color: context.textMuted),
                   ),
                   items: munis
-                      .map((m) => DropdownMenuItem(
-                            value: m['id'] as String,
-                            child: Text(
-                              m['name'] as String,
-                              style: TextStyle(color: context.textOnBg),
-                            ),
-                          ))
+                      .map(
+                        (m) => DropdownMenuItem(
+                          value: m['id'] as String,
+                          child: Text(
+                            m['name'] as String,
+                            style: TextStyle(color: context.textOnBg),
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: onMunicipalityChanged,
                 ),
@@ -142,7 +151,9 @@ class EventLocationForm extends ConsumerWidget {
         if (selectedProvinceId != null) const SizedBox(height: 12),
 
         if (selectedMunicipalityId != null)
-          ref.watch(citiesProvider(selectedMunicipalityId!)).when(
+          ref
+              .watch(citiesProvider(selectedMunicipalityId!))
+              .when(
                 data: (cities) => DropdownButtonFormField<String>(
                   key: ValueKey(selectedMunicipalityId),
                   initialValue: selectedCityId,
@@ -153,13 +164,15 @@ class EventLocationForm extends ConsumerWidget {
                     labelStyle: TextStyle(color: context.textMuted),
                   ),
                   items: cities
-                      .map((c) => DropdownMenuItem(
-                            value: c['id'] as String,
-                            child: Text(
-                              c['name'] as String,
-                              style: TextStyle(color: context.textOnBg),
-                            ),
-                          ))
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c['id'] as String,
+                          child: Text(
+                            c['name'] as String,
+                            style: TextStyle(color: context.textOnBg),
+                          ),
+                        ),
+                      )
                       .toList(),
                   onChanged: onCityChanged,
                 ),
@@ -217,96 +230,22 @@ class EventLocationForm extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 8),
-
-        InkWell(
-          onTap: onMapTap,
-          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-          child: Container(
-            height: 160,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-              border: Border.all(color: context.divider),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-              child: Stack(
-                children: [
-                  IgnorePointer(
-                    child: FlutterMap(
-                      key: ValueKey(
-                          '${selectedLatLng.latitude}_${selectedLatLng.longitude}'),
-                      options: MapOptions(
-                        initialCenter: selectedLatLng,
-                        initialZoom: 15.0,
-                      ),
-                      children: [
-                        TileLayer(
-                          urlTemplate:
-                              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                          userAgentPackageName: 'com.example.academia_events',
-                        ),
-                        MarkerLayer(
-                          markers: [
-                            Marker(
-                              point: selectedLatLng,
-                              width: 40,
-                              height: 40,
-                              child: const Icon(
-                                Icons.location_on,
-                                color: AppColors.error,
-                                size: 38,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    child: Container(
-                      color: context.cardBg.withValues(alpha: 0.85),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 8,
-                        horizontal: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.touch_app,
-                            color: AppColors.primary,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Lat: ${selectedLatLng.latitude.toStringAsFixed(4)}, Lng: ${selectedLatLng.longitude.toStringAsFixed(4)}',
-                              style: TextStyle(
-                                color: context.textOnBg,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          const Text(
-                            'Cambiar',
-                            style: TextStyle(
-                              color: AppColors.primary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+        OutlinedButton.icon(
+          onPressed: onMapTap,
+          icon: const Icon(Icons.map_outlined),
+          label: const Text('Seleccionar ubicación en el mapa'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: context.textOnBg,
+            side: BorderSide(color: context.divider),
+            minimumSize: const Size.fromHeight(48),
           ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Ubicación seleccionada: '
+          '${selectedLatLng.latitude.toStringAsFixed(5)}, '
+          '${selectedLatLng.longitude.toStringAsFixed(5)}',
+          style: TextStyle(color: context.textMuted, fontSize: 12),
         ),
       ],
     );

@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/theme_extensions.dart';
+import '../../../../shared/widgets/clean_map_tile_layer.dart';
 import '../../../../data/models/organization_model.dart';
 
 class OrgLocationSection extends StatelessWidget {
@@ -88,10 +89,7 @@ class OrgLocationSection extends StatelessWidget {
                           ),
                         ),
                         children: [
-                          TileLayer(
-                            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName: 'com.example.academia_events',
-                          ),
+                          const CleanMapTileLayer(),
                           MarkerLayer(
                             markers: [
                               Marker(
@@ -122,7 +120,11 @@ class OrgLocationSection extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       side: const BorderSide(color: AppColors.primary),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSizes.radiusSmall)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusSmall,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -131,7 +133,7 @@ class OrgLocationSection extends StatelessWidget {
               if (locationName.isNotEmpty)
                 _InfoRow(
                   icon: Icons.place_outlined,
-                  title: 'Lugar o sede',
+                  title: 'Sede',
                   subtitle: locationName,
                 ),
               if (address.isNotEmpty) ...[

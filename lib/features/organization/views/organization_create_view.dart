@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,7 +17,7 @@ import '../../../shared/widgets/app_button.dart';
 import '../../../shared/widgets/error_banner.dart';
 import '../../../providers/geographic_provider.dart';
 import '../../../shared/widgets/geographic_location_picker.dart';
-import '../../events/widgets/map.dart';
+import '../../../shared/widgets/location_picker_map.dart';
 
 class OrganizationCreateView extends ConsumerStatefulWidget {
   const OrganizationCreateView({super.key});
@@ -37,7 +36,6 @@ class _OrganizationCreateViewState
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _websiteCtrl = TextEditingController();
-  final _locationNameCtrl = TextEditingController();
   final _addressCtrl = TextEditingController();
 
   Uint8List? _logoBytes;
@@ -46,7 +44,7 @@ class _OrganizationCreateViewState
   Uint8List? _coverBytes;
   String? _coverExtension;
   String? _coverPreviewPath;
-  LatLng _selectedLatLng = const LatLng(-17.3935, -66.2825);
+  LatLng? _selectedLatLng;
 
   @override
   void dispose() {
@@ -56,7 +54,6 @@ class _OrganizationCreateViewState
     _emailCtrl.dispose();
     _phoneCtrl.dispose();
     _websiteCtrl.dispose();
-    _locationNameCtrl.dispose();
     _addressCtrl.dispose();
     super.dispose();
   }
@@ -103,7 +100,9 @@ class _OrganizationCreateViewState
     final pickedLocation = await Navigator.push<LatLng>(
       context,
       MaterialPageRoute(
-        builder: (_) => LocationPickerMap(initialLatLng: _selectedLatLng),
+        builder: (_) => LocationPickerMap(
+          initialLatLng: _selectedLatLng ?? const LatLng(-17.3935, -66.1570),
+        ),
       ),
     );
     if (pickedLocation != null && mounted) {
@@ -114,30 +113,28 @@ class _OrganizationCreateViewState
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    final success = await ref.read(createOrgProvider.notifier).create(
+    final success = await ref
+        .read(createOrgProvider.notifier)
+        .create(
           name: _nameCtrl.text.trim(),
           legalName: _legalNameCtrl.text.trim().isEmpty
               ? null
               : _legalNameCtrl.text.trim(),
-          description:
-              _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-          email: _emailCtrl.text.trim().isEmpty
+          description: _descCtrl.text.trim().isEmpty
               ? null
-              : _emailCtrl.text.trim(),
+              : _descCtrl.text.trim(),
+          email: _emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim(),
           phoneNumber: _phoneCtrl.text.trim().isEmpty
               ? null
               : _phoneCtrl.text.trim(),
           websiteUrl: _websiteCtrl.text.trim().isEmpty
               ? null
               : _websiteCtrl.text.trim(),
-          locationName: _locationNameCtrl.text.trim().isEmpty
-              ? null
-              : _locationNameCtrl.text.trim(),
           address: _addressCtrl.text.trim().isEmpty
               ? null
               : _addressCtrl.text.trim(),
-          latitude: _selectedLatLng.latitude,
-          longitude: _selectedLatLng.longitude,
+          latitude: _selectedLatLng?.latitude,
+          longitude: _selectedLatLng?.longitude,
           logoBytes: _logoBytes,
           logoExtension: _logoExtension,
           coverBytes: _coverBytes,
@@ -170,7 +167,10 @@ class _OrganizationCreateViewState
         elevation: 0,
         title: Text(
           'Nueva academia',
-          style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: context.textOnBg,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
       body: SingleChildScrollView(
@@ -196,8 +196,9 @@ class _OrganizationCreateViewState
                     children: [
                       CircleAvatar(
                         radius: 48,
-                        backgroundColor:
-                            AppColors.primary.withValues(alpha: 0.15),
+                        backgroundColor: AppColors.primary.withValues(
+                          alpha: 0.15,
+                        ),
                         backgroundImage: _logoPreviewPath != null
                             ? FileImage(File(_logoPreviewPath!))
                             : null,
@@ -338,17 +339,6 @@ class _OrganizationCreateViewState
               const SizedBox(height: 16),
 
               TextFormField(
-                controller: _locationNameCtrl,
-                style: TextStyle(color: context.textOnBg),
-                decoration: InputDecoration(
-                  labelText: 'Lugar o sede (opcional)',
-                  labelStyle: TextStyle(color: context.textMuted),
-                  prefixIcon: const Icon(Icons.place_outlined),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              TextFormField(
                 controller: _addressCtrl,
                 style: TextStyle(color: context.textOnBg),
                 decoration: InputDecoration(
@@ -359,75 +349,32 @@ class _OrganizationCreateViewState
               ),
               const SizedBox(height: 16),
 
-              InkWell(
-                onTap: _openMapPicker,
-                borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                child: Container(
-                  height: 170,
-                  decoration: BoxDecoration(
+              OutlinedButton.icon(
+                onPressed: _openMapPicker,
+                icon: const Icon(Icons.map_outlined),
+                label: Text(
+                  _selectedLatLng == null
+                      ? 'Seleccionar ubicación en el mapa'
+                      : 'Cambiar ubicación en el mapa',
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: context.textOnBg,
+                  side: BorderSide(color: context.divider),
+                  minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+                  shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                    border: Border.all(color: context.divider),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-                    child: Stack(
-                      children: [
-                        IgnorePointer(
-                          child: FlutterMap(
-                            key: ValueKey(
-                              '${_selectedLatLng.latitude}_${_selectedLatLng.longitude}',
-                            ),
-                            options: MapOptions(
-                              initialCenter: _selectedLatLng,
-                              initialZoom: 15,
-                            ),
-                            children: [
-                              TileLayer(
-                                urlTemplate:
-                                    'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                                userAgentPackageName:
-                                    'com.example.academia_events',
-                              ),
-                              MarkerLayer(
-                                markers: [
-                                  Marker(
-                                    point: _selectedLatLng,
-                                    width: 40,
-                                    height: 40,
-                                    child: const Icon(
-                                      Icons.location_on,
-                                      color: AppColors.error,
-                                      size: 38,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            color: context.cardBg.withValues(alpha: 0.85),
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              'Tocá el mapa para elegir la ubicación  '
-                              '${_selectedLatLng.latitude.toStringAsFixed(5)}, '
-                              '${_selectedLatLng.longitude.toStringAsFixed(5)}',
-                              style: TextStyle(
-                                color: context.textOnBg,
-                                fontSize: 12,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
                 ),
               ),
+              if (_selectedLatLng != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Ubicación seleccionada: '
+                  '${_selectedLatLng!.latitude.toStringAsFixed(5)}, '
+                  '${_selectedLatLng!.longitude.toStringAsFixed(5)}',
+                  style: TextStyle(color: context.textMuted, fontSize: 12),
+                ),
+              ],
               const SizedBox(height: 16),
 
               TextFormField(
