@@ -334,6 +334,18 @@ class _StudentClassAgendaRow extends StatelessWidget {
         schedule.locationOverride?['address_line_1']?.toString();
     final price = danceClass.price;
     final imageUrl = danceClass.coverImageUrl;
+    final cardSurface = showOrganization
+        ? Color.alphaBlend(
+            color.withValues(alpha: context.isDarkMode ? 0.22 : 0.12),
+            context.cardBg,
+          )
+        : Colors.transparent;
+    final cardShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+      side: showOrganization
+          ? BorderSide(color: color.withValues(alpha: 0.72), width: 1.6)
+          : BorderSide.none,
+    );
 
     return Semantics(
       button: true,
@@ -344,7 +356,9 @@ class _StudentClassAgendaRow extends StatelessWidget {
         if (access != null) access!.label,
       ].join(', '),
       child: Material(
-        color: Colors.transparent,
+        color: cardSurface,
+        shape: cardShape,
+        clipBehavior: showOrganization ? Clip.antiAlias : Clip.none,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppSizes.radiusMedium),

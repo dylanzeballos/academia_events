@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/class_presentation.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../data/models/class_access.dart';
@@ -48,15 +49,17 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
   static const double _minColWidth = 95.0;
   static const double _headerHeight = 44.0;
 
-  /// Relleno de la celda y separación entre tarjetas apiladas.
-  static const double _cellPadding = 3.0;
-  static const double _cardGap = 4.0;
+  /// Relleno de la celda, separación entre tarjetas apiladas y línea inferior
+  /// de cada fila (los mismos valores que usa [ScheduleDayColumn]).
+  static const double _cellPadding = ScheduleDayColumn.cellPadding;
+  static const double _cardGap = ScheduleDayColumn.cardGap;
+  static const double _rowBorder = ScheduleDayColumn.rowBorder;
 
   /// Alto de una tarjeta completa (el mismo que usa [ScheduleDayColumn]).
   static const double _cardHeight = ScheduleDayColumn.cardHeight;
 
-  /// Alto mínimo de una fila: una tarjeta completa + relleno.
-  static const double _slotHeight = _cardHeight + _cellPadding * 2;
+  /// Alto mínimo de una fila: una tarjeta completa + relleno + línea inferior.
+  static const double _slotHeight = _cardHeight + _cellPadding * 2 + _rowBorder;
 
   @override
   void initState() {
@@ -131,6 +134,7 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
     }
     if (maxCount <= 1) return _slotHeight;
     return _cellPadding * 2 +
+        _rowBorder +
         maxCount * _cardHeight +
         (maxCount - 1) * _cardGap;
   }
@@ -212,12 +216,17 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
                             return Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                if (isBigGap) const _GapRow(),
+                                if (isBigGap)
+                                  _GapRow(
+                                    highlight: widget.showOrganization,
+                                    timeAxis: true,
+                                  ),
                                 SizedBox(
                                   height: rowHeights[index],
                                   child: ScheduleHoursColumn(
                                     hour: hour,
                                     width: _timeColWidth,
+                                    highlightSchedule: widget.showOrganization,
                                   ),
                                 ),
                               ],
@@ -256,7 +265,10 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
                                 return Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    if (isBigGap) const _GapRow(),
+                                    if (isBigGap)
+                                      _GapRow(
+                                        highlight: widget.showOrganization,
+                                      ),
                                     SizedBox(
                                       height: rowHeights[index],
                                       child: Row(
@@ -298,10 +310,65 @@ class _ScheduleGridBodyState extends State<ScheduleGridBody> {
 }
 
 class _GapRow extends StatelessWidget {
-  const _GapRow();
+  const _GapRow({this.highlight = false, this.timeAxis = false});
+
+  final bool highlight;
+  final bool timeAxis;
 
   @override
   Widget build(BuildContext context) {
+    if (highlight) {
+      final separatorColor = AppColors.primary.withValues(alpha: 0.55);
+      return Container(
+        height: 32,
+        padding: EdgeInsets.symmetric(horizontal: timeAxis ? 6 : 12),
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(
+            AppColors.primary.withValues(
+              alpha: context.isDarkMode ? 0.18 : 0.08,
+            ),
+            context.cardBg,
+          ),
+          border: Border.symmetric(
+            horizontal: BorderSide(color: separatorColor, width: 1.2),
+          ),
+        ),
+        child: timeAxis
+            ? Center(
+                child: Container(
+                  width: 24,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              )
+            : Row(
+                children: [
+                  Expanded(
+                    child: Divider(color: separatorColor, thickness: 1.5),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      'SIN CLASES',
+                      style: TextStyle(
+                        color: context.textOnBg,
+                        fontSize: 9.5,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Divider(color: separatorColor, thickness: 1.5),
+                  ),
+                ],
+              ),
+      );
+    }
+
     return Container(
       height: 24,
       color: context.cardBg.withValues(alpha: 0.4),

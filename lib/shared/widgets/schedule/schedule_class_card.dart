@@ -39,6 +39,15 @@ class ScheduleClassCard extends StatelessWidget {
     final danceClass = entry.danceClass;
     final schedule = entry.schedule;
     final isDraft = !danceClass.isPublished;
+    final cardSurface = showOrganization
+        ? Color.alphaBlend(
+            themeColor.withValues(alpha: context.isDarkMode ? 0.22 : 0.14),
+            context.cardBg,
+          )
+        : context.cardBg;
+    final borderAlpha = showOrganization
+        ? (isDraft ? 0.7 : 1.0)
+        : (isDraft ? 0.4 : 0.85);
     final start = hhmm(schedule.startTime);
     final end = hhmm(schedule.endTime);
     final instructor =
@@ -66,7 +75,7 @@ class ScheduleClassCard extends StatelessWidget {
         message: tooltip,
         waitDuration: const Duration(milliseconds: 600),
         child: Material(
-          color: context.cardBg,
+          color: cardSurface,
           borderRadius: BorderRadius.circular(8),
           child: InkWell(
             borderRadius: BorderRadius.circular(8),
@@ -76,7 +85,9 @@ class ScheduleClassCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: themeColor.withValues(alpha: isDraft ? 0.28 : 0.6),
+                  color: themeColor.withValues(alpha: borderAlpha),
+                  // Borde grueso del color de la clase.
+                  width: showOrganization ? 3 : 2.5,
                 ),
               ),
               child: Column(

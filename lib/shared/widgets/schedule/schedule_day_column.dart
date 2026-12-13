@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/class_presentation.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../data/models/class_access.dart';
@@ -42,8 +43,14 @@ class ScheduleDayColumn extends StatelessWidget {
   /// Alto de una tarjeta completa. Lo usa [ScheduleGridBody] para calcular el
   /// alto de la fila de cada hora.
   static const double cardHeight = 86;
-  static const double _cellPadding = 3;
-  static const double _cardGap = 4;
+
+  /// Relleno de la celda y separación entre tarjetas apiladas (públicos para
+  /// que [ScheduleGridBody] use los mismos valores).
+  static const double cellPadding = 6;
+  static const double cardGap = 8;
+
+  /// Grosor de la línea inferior que separa un horario del siguiente.
+  static const double rowBorder = 2;
 
   int _parseHour(String timeStr) {
     try {
@@ -70,8 +77,14 @@ class ScheduleDayColumn extends StatelessWidget {
             (a, b) => a.schedule.startTime.compareTo(b.schedule.startTime),
           );
 
+    final lineColor = showOrganization
+        ? AppColors.primary.withValues(alpha: 0.45)
+        : context.divider;
+
     final border = Border(
-      right: BorderSide(color: context.divider, width: 0.7),
+      right: BorderSide(color: lineColor, width: 1.5),
+      // Línea que separa un horario de otro.
+      bottom: BorderSide(color: lineColor, width: rowBorder),
     );
 
     if (matches.isEmpty) {
@@ -109,7 +122,7 @@ class ScheduleDayColumn extends StatelessWidget {
       return Container(
         width: width,
         decoration: BoxDecoration(border: border),
-        padding: const EdgeInsets.all(_cellPadding),
+        padding: const EdgeInsets.all(cellPadding),
         child: Align(
           alignment: Alignment.topCenter,
           // Alto fijo: si la fila creció por otra clase del día, la tarjeta
@@ -133,12 +146,12 @@ class ScheduleDayColumn extends StatelessWidget {
     return Container(
       width: width,
       decoration: BoxDecoration(border: border),
-      padding: const EdgeInsets.all(_cellPadding),
+      padding: const EdgeInsets.all(cellPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (var i = 0; i < matches.length; i++) ...[
-            if (i > 0) const SizedBox(height: _cardGap),
+            if (i > 0) const SizedBox(height: cardGap),
             Expanded(
               child: ScheduleClassCard(
                 entry: matches[i],
