@@ -115,6 +115,7 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                       events: events,
                       selectedDay: selectedDay,
                       heightPerHour: 48,
+                      hourMarkStep: 6,
                       onDaySelected: _selectDay,
                       autoScrollToEarliest: true,
                       showDayStrip: true,

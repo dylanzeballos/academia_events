@@ -268,15 +268,11 @@ class _InnerEventRow extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        timeRange,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: color,
-                          fontSize: 10 * zoom,
-                          fontWeight: FontWeight.w700,
-                        ),
+                      _EventTimeRangeChip(
+                        label: timeRange,
+                        color: color,
+                        zoom: zoom,
+                        compact: true,
                       ),
                       Text(
                         event.title,
@@ -298,25 +294,10 @@ class _InnerEventRow extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 5 * zoom,
-                              vertical: 2 * zoom,
-                            ),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.85),
-                              borderRadius: BorderRadius.circular(
-                                AppSizes.radiusSmall * zoom,
-                              ),
-                            ),
-                            child: Text(
-                              timeRange,
-                              style: TextStyle(
-                                color: context.scaffoldBg,
-                                fontSize: 10 * zoom,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
+                          _EventTimeRangeChip(
+                            label: timeRange,
+                            color: color,
+                            zoom: zoom,
                           ),
                           SizedBox(width: 5 * zoom),
                           if (event.organizationName.isNotEmpty)
@@ -379,6 +360,44 @@ class _InnerEventRow extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _EventTimeRangeChip extends StatelessWidget {
+  const _EventTimeRangeChip({
+    required this.label,
+    required this.color,
+    required this.zoom,
+    this.compact = false,
+  });
+
+  final String label;
+  final Color color;
+  final double zoom;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: (compact ? 4 : 5) * zoom,
+        vertical: (compact ? 0 : 2) * zoom,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(AppSizes.radiusSmall * zoom),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(
+          color: context.scaffoldBg,
+          fontSize: (compact ? 9.5 : 10) * zoom,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
   }
 }
