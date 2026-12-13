@@ -160,4 +160,37 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Concluido anterior')).dy),
     );
   });
+
+  testWidgets('las semanas anteriores muestran sus eventos como concluidos', (
+    tester,
+  ) async {
+    final start = DateTime.now().subtract(const Duration(days: 14));
+    final event = _event(
+      id: 'completed-week',
+      title: 'Evento de una semana pasada',
+      start: DateTime(start.year, start.month, start.day, 19),
+      end: DateTime(start.year, start.month, start.day, 20),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        eventsRepositoryProvider.overrideWithValue(_FakeEventsRepo([event])),
+        organizationsWithEventsProvider.overrideWith((ref) async => []),
+        publicDanceCategoriesProvider.overrideWith((ref) async => []),
+        publicDepartmentsProvider.overrideWith((ref) async => []),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.read(selectedWeekProvider.notifier).setWeek(start);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: WeekCalendarView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(event.title), findsOneWidget);
+    expect(find.text('Concluido'), findsOneWidget);
+  });
 }

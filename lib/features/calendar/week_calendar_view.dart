@@ -86,6 +86,20 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
         : ref.watch(timelineEventsProvider);
     final filters = ref.watch(eventFiltersProvider);
     final weekDays = DateFormatter.weekDays(selectedWeek);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final isCurrentWeek = DateUtils.isSameDay(
+      DateFormatter.startOfWeek(selectedWeek),
+      DateFormatter.startOfWeek(now),
+    );
+    final visibleWeekDays = isCurrentWeek
+        ? weekDays
+              .where(
+                (day) =>
+                    !DateTime(day.year, day.month, day.day).isBefore(today),
+              )
+              .toList()
+        : weekDays;
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
@@ -112,7 +126,7 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                 data: (events) {
                   if (_view == _ScheduleView.week) {
                     return WeekColumns(
-                      weekDays: weekDays,
+                      weekDays: visibleWeekDays,
                       events: events,
                       selectedDay: selectedDay,
                       heightPerHour: 48,
@@ -120,6 +134,9 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                       onDaySelected: _selectDay,
                       autoScrollToEarliest: true,
                       showDayStrip: true,
+                      emptyMessage: isCurrentWeek
+                          ? 'No hay eventos próximos esta semana'
+                          : 'No hay eventos esta semana',
                     );
                   }
                   return _AgendaView(
@@ -523,9 +540,7 @@ class _AgendaDayHeader extends StatelessWidget {
         : diff == -1
         ? 'Ayer'
         : null;
-    final label = _capitalize(
-      DateFormat("EEEE d 'de' MMMM", 'es').format(day),
-    );
+    final label = _capitalize(DateFormat("EEEE d 'de' MMMM", 'es').format(day));
 
     return Padding(
       padding: EdgeInsets.fromLTRB(4, isFirst ? 6 : 16, 4, 10),
@@ -596,6 +611,13 @@ class _AgendaEventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AppColors.colorForOrganization(event.organizationId);
+    final visualColor = isCompleted ? context.textMuted : color;
+    final cardColor = isCompleted
+        ? Color.alphaBlend(
+            context.textMuted.withValues(alpha: 0.12),
+            context.cardBg,
+          )
+        : context.cardBg;
     final radius = BorderRadius.circular(AppSizes.radiusMedium);
 
     final price = event.startingPrice;
@@ -622,9 +644,9 @@ class _AgendaEventCard extends StatelessWidget {
 
     // Hora: si termina otro día se aclara con "+1 día" (reemplaza al antiguo
     // cartelito "Continuá" de la imagen).
-    final extraDays = DateUtils.dateOnly(
-      end,
-    ).difference(DateUtils.dateOnly(start)).inDays;
+    final extraDays = DateUtils.dateOnly(end)
+        .difference(DateUtils.dateOnly(start))
+        .inDays;
     final timeLabel =
         '${_hhmm(start)} – ${_hhmm(end)}'
         '${extraDays > 0 ? (extraDays == 1 ? '  (+1 día)' : '  (+$extraDays días)') : ''}';
@@ -647,11 +669,15 @@ class _AgendaEventCard extends StatelessWidget {
           borderRadius: radius,
           child: Card(
             margin: EdgeInsets.zero,
-            color: context.cardBg,
+            color: cardColor,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: radius,
-              side: BorderSide(color: context.divider),
+              side: BorderSide(
+                color: isCompleted
+                    ? context.textMuted.withValues(alpha: 0.55)
+                    : context.divider,
+              ),
             ),
             child: Stack(
               children: [
@@ -670,10 +696,16 @@ class _AgendaEventCard extends StatelessWidget {
                           imageUrl: event.coverImageUrl!,
                           fit: BoxFit.cover,
                           errorWidget: (_, _, _) =>
-                              _EventAgendaImageFallback(color: color),
+                              _EventAgendaImageFallback(color: visualColor),
                         )
                       else
-                        _EventAgendaImageFallback(color: color),
+                        _EventAgendaImageFallback(color: visualColor),
+                      if (isCompleted)
+                        Positioned.fill(
+                          child: ColoredBox(
+                            color: context.textMuted.withValues(alpha: 0.18),
+                          ),
+                        ),
                       // Día y mes del evento.
                       Positioned(
                         left: 8,
@@ -693,7 +725,9 @@ class _AgendaEventCard extends StatelessWidget {
                               Text(
                                 '${start.day}',
                                 style: TextStyle(
-                                  color: context.textOnBg,
+                                  color: isCompleted
+                                      ? context.textMuted
+                                      : context.textOnBg,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                   height: 1.1,
@@ -702,7 +736,7 @@ class _AgendaEventCard extends StatelessWidget {
                               Text(
                                 monthLabel,
                                 style: TextStyle(
-                                  color: color,
+                                  color: visualColor,
                                   fontSize: 9,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 0.4,
@@ -720,14 +754,14 @@ class _AgendaEventCard extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 3),
                             decoration: BoxDecoration(
-                              color: context.scaffoldBg.withValues(alpha: 0.9),
+                              color: context.textMuted,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'Concluido',
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: context.textOnBg,
+                                color: context.cardBg,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -762,7 +796,9 @@ class _AgendaEventCard extends StatelessWidget {
                               maxLines: 3,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: context.textOnBg,
+                                color: isCompleted
+                                    ? context.textMuted
+                                    : context.textOnBg,
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
                                 height: 1.15,
@@ -775,7 +811,7 @@ class _AgendaEventCard extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: color,
+                                  color: visualColor,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -785,12 +821,14 @@ class _AgendaEventCard extends StatelessWidget {
                             _EventAgendaInfoRow(
                               icon: Icons.calendar_today_outlined,
                               text: dateLabel,
+                              textColor: isCompleted ? context.textMuted : null,
                             ),
                             const SizedBox(height: 5),
                             _EventAgendaInfoRow(
                               icon: Icons.schedule_rounded,
                               text: timeLabel,
-                              strong: true,
+                              strong: !isCompleted,
+                              textColor: isCompleted ? context.textMuted : null,
                             ),
                             if (location != null &&
                                 location.trim().isNotEmpty) ...[
@@ -798,6 +836,9 @@ class _AgendaEventCard extends StatelessWidget {
                               _EventAgendaInfoRow(
                                 icon: Icons.place_outlined,
                                 text: location,
+                                textColor: isCompleted
+                                    ? context.textMuted
+                                    : null,
                               ),
                             ],
                             if (genres != null && genres.isNotEmpty) ...[
@@ -805,6 +846,9 @@ class _AgendaEventCard extends StatelessWidget {
                               _EventAgendaInfoRow(
                                 icon: Icons.sell_outlined,
                                 text: genres,
+                                textColor: isCompleted
+                                    ? context.textMuted
+                                    : null,
                               ),
                             ],
                           ],
@@ -818,7 +862,7 @@ class _AgendaEventCard extends StatelessWidget {
                                 child: Text(
                                   priceLabel,
                                   style: TextStyle(
-                                    color: color,
+                                    color: visualColor,
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w900,
                                   ),
@@ -850,6 +894,7 @@ class _EventAgendaInfoRow extends StatelessWidget {
     required this.icon,
     required this.text,
     this.strong = false,
+    this.textColor,
   });
 
   final IconData icon;
@@ -857,6 +902,7 @@ class _EventAgendaInfoRow extends StatelessWidget {
 
   /// Resalta la fila (se usa para la hora).
   final bool strong;
+  final Color? textColor;
 
   @override
   Widget build(BuildContext context) {
@@ -874,9 +920,11 @@ class _EventAgendaInfoRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: strong
-                  ? context.textOnBg
-                  : context.textOnBg.withValues(alpha: 0.72),
+              color:
+                  textColor ??
+                  (strong
+                      ? context.textOnBg
+                      : context.textOnBg.withValues(alpha: 0.72)),
               fontSize: 11.5,
               fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
             ),

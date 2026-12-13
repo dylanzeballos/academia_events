@@ -112,6 +112,7 @@ class WeekColumns extends ConsumerStatefulWidget {
     this.hourMarkStep = 3,
     this.startHour = 0,
     this.endHour = 24,
+    this.emptyMessage = 'No hay eventos esta semana',
   });
 
   final List<DateTime> weekDays;
@@ -125,6 +126,7 @@ class WeekColumns extends ConsumerStatefulWidget {
   final int hourMarkStep;
   final int startHour;
   final int endHour;
+  final String emptyMessage;
 
   final ValueChanged<DateTime> onDaySelected;
   final bool autoScrollToEarliest;
@@ -285,8 +287,7 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
 
   void _onPointerUp(PointerUpEvent event) => _endPointer(event.pointer);
 
-  void _onPointerCancel(PointerCancelEvent event) =>
-      _endPointer(event.pointer);
+  void _onPointerCancel(PointerCancelEvent event) => _endPointer(event.pointer);
 
   @override
   void initState() {
@@ -502,7 +503,7 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                       child: !hasEvents
                           ? Center(
                               child: Text(
-                                'No hay eventos esta semana',
+                                widget.emptyMessage,
                                 style: TextStyle(
                                   color: context.textMuted,
                                   fontSize: 13,
@@ -578,13 +579,10 @@ class _WeekColumnsState extends ConsumerState<WeekColumns> {
                                                       _EventCell(
                                                         m: m,
                                                         width: colWidth,
-                                                        isSelected:
-                                                            _isSameDay(
-                                                              widget
-                                                                  .weekDays[i],
-                                                              widget
-                                                                  .selectedDay,
-                                                            ),
+                                                        isSelected: _isSameDay(
+                                                          widget.weekDays[i],
+                                                          widget.selectedDay,
+                                                        ),
                                                         slots: [
                                                           for (final s
                                                               in perDay[i])
@@ -844,7 +842,8 @@ class _EventCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final event = slot.event;
-    final color = _eventColor(event);
+    final isCompleted = event.endTime.isBefore(DateTime.now());
+    final color = isCompleted ? context.textMuted : _eventColor(event);
     final price = event.startingPrice;
     final priceLabel = price != null ? 'Bs ${price.toInt()}' : 'Gratis';
     final timeRange = '${_hhmm(slot.startMin)} - ${_hhmm(slot.endMin)}';
@@ -853,8 +852,12 @@ class _EventCard extends StatelessWidget {
     final radius = BorderRadius.circular(math.max(4.0, 8 * m.z));
     final scaler = MediaQuery.textScalerOf(context);
 
+    final cardColor = isCompleted
+        ? Color.alphaBlend(color.withValues(alpha: 0.12), context.cardBg)
+        : Color.alphaBlend(color.withValues(alpha: 0.24), context.cardBg);
+
     return Material(
-      color: Color.alphaBlend(color.withValues(alpha: 0.24), context.cardBg),
+      color: cardColor,
       borderRadius: radius,
       child: InkWell(
         borderRadius: radius,
@@ -864,8 +867,14 @@ class _EventCard extends StatelessWidget {
             final borderW = math.max(1.2, 2.5 * m.z);
             final padH = 7 * m.z;
             final padV = 5 * m.z;
-            final innerW = math.max(10.0, constraints.maxWidth - 2 * padH - 2 * borderW);
-            final innerH = math.max(10.0, constraints.maxHeight - 2 * padV - 2 * borderW);
+            final innerW = math.max(
+              10.0,
+              constraints.maxWidth - 2 * padH - 2 * borderW,
+            );
+            final innerH = math.max(
+              10.0,
+              constraints.maxHeight - 2 * padV - 2 * borderW,
+            );
 
             // Medidas de lo que va arriba y abajo del nombre.
             final chipFs = math.max(5.5, 10 * m.z);
@@ -901,12 +910,20 @@ class _EventCard extends StatelessWidget {
                 innerH - chipH - gap - detailsH - (detailsH > 0 ? gap : 0);
             final bothH = priceH + (hasOrg ? orgH : 0);
             var tier = 0;
-            if (titleHeight(baseFs) <= availFor(bothH)) {
+            if (isCompleted) {
+              tier = 1;
+            } else if (titleHeight(baseFs) <= availFor(bothH)) {
               tier = hasOrg ? 2 : 1;
             } else if (titleHeight(baseFs) <= availFor(priceH)) {
               tier = 1;
             }
-            final detailsH = tier == 2 ? bothH : (tier == 1 ? priceH : 0.0);
+            final detailsH = isCompleted
+                ? priceH
+                : tier == 2
+                ? bothH
+                : tier == 1
+                ? priceH
+                : 0.0;
 
             // Si ni siquiera entra solo, se achica la letra del nombre.
             var titleFs = baseFs;
@@ -919,7 +936,10 @@ class _EventCard extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: padH, vertical: padV),
               decoration: BoxDecoration(
                 borderRadius: radius,
-                border: Border.all(color: color, width: borderW),
+                border: Border.all(
+                  color: isCompleted ? color.withValues(alpha: 0.55) : color,
+                  width: borderW,
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -933,6 +953,9 @@ class _EventCard extends StatelessWidget {
                       label: timeRange,
                       color: color,
                       fontSize: chipFs,
+                      foregroundColor: isCompleted
+                          ? context.cardBg
+                          : context.scaffoldBg,
                     ),
                   ),
                   SizedBox(height: gap),
@@ -944,7 +967,9 @@ class _EventCard extends StatelessWidget {
                         event.title,
                         softWrap: true,
                         style: TextStyle(
-                          color: context.textOnBg,
+                          color: isCompleted
+                              ? context.textMuted
+                              : context.textOnBg,
                           fontSize: titleFs,
                           fontWeight: FontWeight.w800,
                           height: 1.1,
@@ -952,7 +977,17 @@ class _EventCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (tier >= 1) ...[
+                  if (isCompleted) ...[
+                    SizedBox(height: gap),
+                    Text(
+                      'Concluido',
+                      style: TextStyle(
+                        color: context.textMuted,
+                        fontSize: priceFs,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ] else if (tier >= 1) ...[
                     SizedBox(height: gap),
                     if (tier == 2)
                       Text(
@@ -1000,12 +1035,14 @@ class _TimeChip extends StatelessWidget {
     required this.label,
     required this.color,
     required this.fontSize,
+    required this.foregroundColor,
   });
 
   final _M m;
   final String label;
   final Color color;
   final double fontSize;
+  final Color foregroundColor;
 
   @override
   Widget build(BuildContext context) {
@@ -1020,7 +1057,7 @@ class _TimeChip extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         style: TextStyle(
-          color: context.scaffoldBg,
+          color: foregroundColor,
           fontSize: fontSize,
           fontWeight: FontWeight.w700,
         ),
