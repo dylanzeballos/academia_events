@@ -50,6 +50,8 @@ class TicketService {
     }
   }
 
+  /// Entradas del usuario para la pantalla "Mis entradas".
+  /// Oculta (no borra) las escaneadas o de eventos terminados hace más de 1 día.
   Future<List<Map<String, dynamic>>> fetchUserEventTickets() async {
     try {
       final userId = supabase.auth.currentUser?.id;
@@ -61,28 +63,42 @@ class TicketService {
             id, order_id, ticket_number, attendee_name, status, created_at,
             ticket_types!inner(
               name,
-              events!inner(id, title, cover_image_url, start_at)
+              events!inner(id, title, cover_image_url, start_at, end_at)
             ),
-            ticket_qr_codes(token_hash)
+            ticket_qr_codes(token_hash),
+            check_ins(scanned_at)
           ''')
           .eq('user_id', userId)
           .order('created_at', ascending: false);
 
-      return (rows as List).map((row) {
-        final map = Map<String, dynamic>.from(row as Map);
+      final limite = DateTime.now().subtract(const Duration(days: 1));
 
-        final qrData = map['ticket_qr_codes'];
-        String? token;
-        if (qrData is Map) {
-          token = qrData['token_hash']?.toString();
-        } else if (qrData is List && qrData.isNotEmpty) {
-          token = (qrData.first as Map)['token_hash']?.toString();
-        }
+      bool vencido(Object? fecha) {
+        final d = DateTime.tryParse(fecha?.toString() ?? '');
+        return d != null && d.isBefore(limite);
+      }
 
-        map['qr_data'] = token ?? map['ticket_number']?.toString();
-        map['attendee_name'] = map['attendee_name']?.toString();
-        return map;
-      }).toList();
+      // Supabase puede devolver la relación como objeto o como lista
+      Map? primero(Object? v) {
+        if (v is Map) return v;
+        if (v is List && v.isNotEmpty) return v.first as Map;
+        return null;
+      }
+
+      return (rows as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .where((map) {
+            final usado = primero(map['check_ins'])?['scanned_at'];
+            final fin = (map['ticket_types'] as Map)['events']['end_at'];
+            return !vencido(usado) && !vencido(fin);
+          })
+          .map((map) {
+            final token =
+                primero(map['ticket_qr_codes'])?['token_hash']?.toString();
+            map['qr_data'] = token ?? map['ticket_number']?.toString();
+            return map;
+          })
+          .toList();
     } on PostgrestException catch (e) {
       throw TicketException(e.message);
     }
@@ -128,7 +144,6 @@ class TicketService {
         };
       }).toList();
 
-      // Extracción a prueba de nulos o variaciones de estructura
       String eventTitle = 'Evento';
       final eventData = row['events'];
       if (eventData is Map) {
