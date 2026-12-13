@@ -36,9 +36,6 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
   _ScheduleView _view = _ScheduleView.week;
   bool _searchOpen = false;
 
-  bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
   void _selectDay(DateTime day) {
     final date = DateTime(day.year, day.month, day.day);
     ref.read(selectedDayProvider.notifier).setDay(date);
@@ -66,10 +63,15 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
 
   Future<void> _refresh() async {
     ref.invalidate(weekEventsProvider);
+    ref.invalidate(timelineEventsProvider);
     ref.invalidate(dayEventsProvider);
     ref.invalidate(organizationsWithEventsProvider);
     try {
-      await ref.read(weekEventsProvider.future);
+      await ref.read(
+        _view == _ScheduleView.agenda
+            ? timelineEventsProvider.future
+            : weekEventsProvider.future,
+      );
     } catch (_) {
       // El error se muestra en la vista.
     }
@@ -79,7 +81,9 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
   Widget build(BuildContext context) {
     final selectedDay = ref.watch(selectedDayProvider);
     final selectedWeek = ref.watch(selectedWeekProvider);
-    final eventsAsync = ref.watch(weekEventsProvider);
+    final eventsAsync = _view == _ScheduleView.week
+        ? ref.watch(weekEventsProvider)
+        : ref.watch(timelineEventsProvider);
     final filters = ref.watch(eventFiltersProvider);
     final weekDays = DateFormatter.weekDays(selectedWeek);
 
@@ -89,9 +93,7 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
         child: Column(
           children: [
             _header(context, selectedWeek),
-            _weekNavigator(context, weekDays),
-            if (_view == _ScheduleView.agenda)
-              _weekStrip(context, weekDays, selectedDay),
+            if (_view == _ScheduleView.week) _weekNavigator(context, weekDays),
             const _AcademyStrip(),
             const EventFiltersBar(),
             Divider(height: 1, color: context.divider),
@@ -108,7 +110,6 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                   ),
                 ),
                 data: (events) {
-                  final dayEvents = _eventsForDay(events, selectedDay);
                   if (_view == _ScheduleView.week) {
                     return WeekColumns(
                       weekDays: weekDays,
@@ -122,8 +123,7 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                     );
                   }
                   return _AgendaView(
-                    day: selectedDay,
-                    events: dayEvents,
+                    events: events,
                     hasActiveFilters: filters.hasActiveFilters,
                     onRefresh: _refresh,
                     onClearFilters: () =>
@@ -154,7 +154,7 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Horario',
+                        _view == _ScheduleView.agenda ? 'Eventos' : 'Horario',
                         style: TextStyle(
                           color: context.textOnBg,
                           fontSize: 24,
@@ -164,9 +164,11 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        DateFormatter.capitalize(
-                          DateFormatter.monthYear(selectedWeek),
-                        ),
+                        _view == _ScheduleView.agenda
+                            ? 'Próximos y concluidos por fecha'
+                            : DateFormatter.capitalize(
+                                DateFormatter.monthYear(selectedWeek),
+                              ),
                         style: TextStyle(
                           color: context.textMuted,
                           fontSize: 12.5,
@@ -196,16 +198,17 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
             onPressed: _refresh,
           ),
           if (!_searchOpen) ...[
-            TextButton(
-              onPressed: _goToday,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.primary,
-                minimumSize: const Size(0, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                textStyle: const TextStyle(fontWeight: FontWeight.w700),
+            if (_view == _ScheduleView.week)
+              TextButton(
+                onPressed: _goToday,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  minimumSize: const Size(0, 44),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                child: const Text('Hoy'),
               ),
-              child: const Text('Hoy'),
-            ),
             ScheduleViewToggle(
               showingWeek: _view == _ScheduleView.week,
               onToggle: () => setState(
@@ -256,134 +259,6 @@ class _WeekCalendarViewState extends ConsumerState<WeekCalendarView> {
             onPressed: () => _shiftWeek(1),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _weekStrip(
-    BuildContext context,
-    List<DateTime> weekDays,
-    DateTime selectedDay,
-  ) {
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: 1.2,
-      child: SizedBox(
-        height: 66,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          child: Row(
-            children: [
-              for (final day in weekDays)
-                Expanded(
-                  child: _DayChip(
-                    day: day,
-                    selected: _sameDay(day, selectedDay),
-                    today: _sameDay(day, DateTime.now()),
-                    onTap: () => _selectDay(day),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  List<EventModel> _eventsForDay(List<EventModel> events, DateTime day) {
-    return events
-        .where(
-          (event) =>
-              DateFormatter.rangeCoversDay(event.startTime, event.endTime, day),
-        )
-        .toList()
-      ..sort((a, b) => a.startTime.compareTo(b.startTime));
-  }
-}
-
-class _DayChip extends StatelessWidget {
-  const _DayChip({
-    required this.day,
-    required this.selected,
-    required this.today,
-    required this.onTap,
-  });
-
-  final DateTime day;
-  final bool selected;
-  final bool today;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final labelColor = selected ? AppColors.onPrimary : context.textOnBg;
-    final mutedColor = selected
-        ? AppColors.onPrimary.withValues(alpha: 0.8)
-        : context.textMuted;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: '${DateFormatter.shortDay(day)} ${day.day}',
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(
-              color: selected
-                  ? AppColors.primary
-                  : today
-                  ? AppColors.primary.withValues(alpha: 0.08)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: selected
-                    ? AppColors.primary
-                    : today
-                    ? AppColors.primary.withValues(alpha: 0.35)
-                    : context.divider,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  DateFormatter.shortDay(day).substring(0, 2),
-                  style: TextStyle(
-                    color: mutedColor,
-                    fontSize: 9.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${day.day}',
-                  style: TextStyle(
-                    color: labelColor,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    height: 1,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Container(
-                  width: 4,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: today
-                        ? (selected ? AppColors.onPrimary : AppColors.primary)
-                        : Colors.transparent,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -445,65 +320,140 @@ class _AcademyStrip extends ConsumerWidget {
   }
 }
 
-class _AgendaView extends StatelessWidget {
+class _AgendaView extends StatefulWidget {
   const _AgendaView({
-    required this.day,
     required this.events,
     required this.hasActiveFilters,
     required this.onRefresh,
     required this.onClearFilters,
   });
 
-  final DateTime day;
   final List<EventModel> events;
   final bool hasActiveFilters;
   final Future<void> Function() onRefresh;
   final VoidCallback onClearFilters;
 
   @override
+  State<_AgendaView> createState() => _AgendaViewState();
+}
+
+/// Cabecera de un día dentro de la lista (agrupa los eventos de ese día).
+class _DayGroup {
+  const _DayGroup(this.day, this.count);
+
+  final DateTime day;
+  final int count;
+}
+
+class _AgendaViewState extends State<_AgendaView> {
+  bool _showCompleted = false;
+
+  @override
   Widget build(BuildContext context) {
-    if (events.isEmpty) {
-      return RefreshIndicator(
-        color: AppColors.primary,
-        onRefresh: onRefresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
-          children: [
-            AppEmptyState(
-              icon: hasActiveFilters
-                  ? Icons.filter_alt_off_outlined
-                  : Icons.event_busy_outlined,
-              title: hasActiveFilters
-                  ? 'No hay eventos con estos filtros'
-                  : 'Sin eventos este día',
-              message: hasActiveFilters
-                  ? 'Hay eventos en la semana, pero no coinciden con los filtros activos.'
-                  : 'Probá con otro día de la semana o deslizá para actualizar.',
-              actionLabel: hasActiveFilters ? 'Limpiar filtros' : null,
-              onAction: hasActiveFilters ? onClearFilters : null,
-            ),
-          ],
-        ),
-      );
+    final now = DateTime.now();
+    final upcoming =
+        widget.events.where((event) => !event.endTime.isBefore(now)).toList()
+          ..sort((a, b) => a.startTime.compareTo(b.startTime));
+    final completed =
+        widget.events.where((event) => event.endTime.isBefore(now)).toList()
+          ..sort((a, b) => b.startTime.compareTo(a.startTime));
+    final visibleEvents = _showCompleted ? completed : upcoming;
+
+    // Lista plana: cabecera de día + los eventos que empiezan ese día.
+    final perDayCount = <DateTime, int>{};
+    for (final event in visibleEvents) {
+      final day = DateUtils.dateOnly(event.startTime);
+      perDayCount[day] = (perDayCount[day] ?? 0) + 1;
+    }
+    final entries = <Object>[];
+    DateTime? lastDay;
+    for (final event in visibleEvents) {
+      final day = DateUtils.dateOnly(event.startTime);
+      if (lastDay == null || day != lastDay) {
+        entries.add(_DayGroup(day, perDayCount[day] ?? 0));
+        lastDay = day;
+      }
+      entries.add(event);
     }
 
     return RefreshIndicator(
       color: AppColors.primary,
-      onRefresh: onRefresh,
+      onRefresh: widget.onRefresh,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(12, 8, 16, 28),
-        itemCount: events.length + 1,
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+        itemCount: visibleEvents.isEmpty ? 3 : entries.length + 2,
         itemBuilder: (context, index) {
           if (index == 0) {
-            return _AgendaHeader(day: day, count: events.length);
+            return _AgendaHeader(
+              title: _showCompleted ? 'Eventos concluidos' : 'Próximos eventos',
+              count: visibleEvents.length,
+            );
           }
-          final event = events[index - 1];
-          return _AgendaEventRow(
-            event: event,
-            day: day,
-            isLast: index == events.length,
+          if (index == 1) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () {
+                    setState(() => _showCompleted = !_showCompleted);
+                  },
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(0, 44),
+                  ),
+                  icon: Icon(
+                    _showCompleted
+                        ? Icons.event_available_outlined
+                        : Icons.history_rounded,
+                  ),
+                  label: Text(
+                    _showCompleted
+                        ? 'Próximos eventos (${upcoming.length})'
+                        : 'Eventos concluidos (${completed.length})',
+                  ),
+                ),
+              ),
+            );
+          }
+          if (visibleEvents.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: AppEmptyState(
+                icon: widget.hasActiveFilters
+                    ? Icons.filter_alt_off_outlined
+                    : Icons.event_busy_outlined,
+                title: widget.hasActiveFilters
+                    ? 'No hay eventos con estos filtros'
+                    : _showCompleted
+                    ? 'Todavía no hay eventos concluidos'
+                    : 'No hay próximos eventos',
+                message: widget.hasActiveFilters
+                    ? 'Probá con otros filtros para encontrar eventos.'
+                    : _showCompleted
+                    ? 'Los eventos que finalicen aparecerán en esta lista.'
+                    : 'Los eventos próximos aparecerán aquí ordenados por fecha.',
+                actionLabel: widget.hasActiveFilters ? 'Limpiar filtros' : null,
+                onAction: widget.hasActiveFilters
+                    ? widget.onClearFilters
+                    : null,
+              ),
+            );
+          }
+
+          final entry = entries[index - 2];
+          if (entry is _DayGroup) {
+            return _AgendaDayHeader(
+              day: entry.day,
+              count: entry.count,
+              isFirst: index == 2,
+            );
+          }
+          final event = entry as EventModel;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: _AgendaEventCard(event: event, isCompleted: _showCompleted),
           );
         },
       ),
@@ -512,21 +462,20 @@ class _AgendaView extends StatelessWidget {
 }
 
 class _AgendaHeader extends StatelessWidget {
-  const _AgendaHeader({required this.day, required this.count});
+  const _AgendaHeader({required this.title, required this.count});
 
-  final DateTime day;
+  final String title;
   final int count;
 
   @override
   Widget build(BuildContext context) {
-    final label = DateFormat('EEEE d MMMM', 'es').format(day);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 8, 4, 14),
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              DateFormatter.capitalize(label),
+              title,
               style: TextStyle(
                 color: context.textOnBg,
                 fontSize: 16,
@@ -548,76 +497,109 @@ class _AgendaHeader extends StatelessWidget {
   }
 }
 
-class _AgendaEventRow extends StatelessWidget {
-  const _AgendaEventRow({
-    required this.event,
+String _capitalize(String text) =>
+    text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
+
+/// Cabecera de cada día: "Hoy · Sábado 19 de diciembre" + cantidad de eventos.
+class _AgendaDayHeader extends StatelessWidget {
+  const _AgendaDayHeader({
     required this.day,
-    required this.isLast,
+    required this.count,
+    this.isFirst = false,
   });
 
-  final EventModel event;
   final DateTime day;
-  final bool isLast;
+  final int count;
+  final bool isFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = DateUtils.dateOnly(DateTime.now());
+    final diff = day.difference(today).inDays;
+    final tag = diff == 0
+        ? 'Hoy'
+        : diff == 1
+        ? 'Mañana'
+        : diff == -1
+        ? 'Ayer'
+        : null;
+    final label = _capitalize(
+      DateFormat("EEEE d 'de' MMMM", 'es').format(day),
+    );
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(4, isFirst ? 6 : 16, 4, 10),
+      child: Row(
+        children: [
+          if (tag != null) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                tag,
+                style: const TextStyle(
+                  color: AppColors.primary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: context.textOnBg,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          Text(
+            count == 1 ? '1 evento' : '$count eventos',
+            style: TextStyle(
+              color: context.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Card de un evento en la lista.
+///
+/// La altura se adapta al contenido (nunca desborda) con un mínimo para que
+/// todas se vean parejas. La imagen ocupa todo el alto del lado izquierdo.
+class _AgendaEventCard extends StatelessWidget {
+  const _AgendaEventCard({required this.event, required this.isCompleted});
+
+  final EventModel event;
+  final bool isCompleted;
+
+  static const double _imageWidth = 104;
+  static const double _minHeight = 148;
+  static const double _padding = 12;
 
   String _hhmm(DateTime value) =>
       '${value.hour.toString().padLeft(2, '0')}:'
       '${value.minute.toString().padLeft(2, '0')}';
 
-  bool _sameDay(DateTime a, DateTime b) =>
-      a.year == b.year && a.month == b.month && a.day == b.day;
-
-  String _startLabel() {
-    // `day` puede traer hora (el estado inicial es DateTime.now()); comparar
-    // solo la fecha evita etiquetar como "00:00" eventos del mismo día.
-    final dayStart = DateTime(day.year, day.month, day.day);
-    if (event.startTime.isBefore(dayStart)) return '00:00';
-    return _hhmm(event.startTime);
-  }
-
-  String _endLabel() {
-    final nextDay = DateTime(
-      day.year,
-      day.month,
-      day.day,
-    ).add(const Duration(days: 1));
-    if (!event.endTime.isBefore(nextDay)) return '24:00';
-    return _hhmm(event.endTime);
-  }
-
   @override
   Widget build(BuildContext context) {
     final color = AppColors.colorForOrganization(event.organizationId);
-    final intersectsNextDay =
-        !_sameDay(event.startTime, day) || !_sameDay(event.endTime, day);
+    final radius = BorderRadius.circular(AppSizes.radiusMedium);
 
-    return _AgendaEventCard(
-      event: event,
-      color: color,
-      startLabel: _startLabel(),
-      endLabel: _endLabel(),
-      intersectsNextDay: intersectsNextDay,
-    );
-  }
-}
-
-class _AgendaEventCard extends StatelessWidget {
-  const _AgendaEventCard({
-    required this.event,
-    required this.color,
-    required this.startLabel,
-    required this.endLabel,
-    required this.intersectsNextDay,
-  });
-
-  final EventModel event;
-  final Color color;
-  final String startLabel;
-  final String endLabel;
-  final bool intersectsNextDay;
-
-  @override
-  Widget build(BuildContext context) {
     final price = event.startingPrice;
+    final priceLabel = price != null ? 'Desde Bs ${price.toInt()}' : 'Gratis';
     final location =
         event.location?.locationName ??
         event.location?.city?.name ??
@@ -627,141 +609,234 @@ class _AgendaEventCard extends StatelessWidget {
         ? event.danceCategoryNames.take(2).join(' · ')
         : event.categoryName;
 
+    // Fecha: "Sáb 19 dic 2026" o, si cruza de día, "Sáb 19 dic – Dom 20 dic 2026".
+    final start = event.startTime;
+    final end = event.endTime;
+    final sameDay = DateUtils.isSameDay(start, end);
+    final dayFmt = DateFormat('EEE d MMM', 'es');
+    final dateLabel = sameDay
+        ? _capitalize(DateFormat('EEE d MMM yyyy', 'es').format(start))
+        : '${_capitalize(dayFmt.format(start))}'
+              '${start.year == end.year ? '' : ' ${start.year}'}'
+              ' – ${_capitalize(dayFmt.format(end))} ${end.year}';
+
+    // Hora: si termina otro día se aclara con "+1 día" (reemplaza al antiguo
+    // cartelito "Continuá" de la imagen).
+    final extraDays = DateUtils.dateOnly(
+      end,
+    ).difference(DateUtils.dateOnly(start)).inDays;
+    final timeLabel =
+        '${_hhmm(start)} – ${_hhmm(end)}'
+        '${extraDays > 0 ? (extraDays == 1 ? '  (+1 día)' : '  (+$extraDays días)') : ''}';
+
+    final monthLabel = DateFormat(
+      'MMM',
+      'es',
+    ).format(start).replaceAll('.', '').toUpperCase();
+
     return Semantics(
       button: true,
       label:
-          '${event.title}, ${event.organizationName}'
+          '$dateLabel, ${event.title}, ${event.organizationName}'
+          '${isCompleted ? ', evento concluido' : ''}'
           '${price == null ? '' : ', desde Bs ${price.toInt()}'}',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: () => EventPreviewSheet.show(context, event),
-          borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+          borderRadius: radius,
           child: Card(
             margin: EdgeInsets.zero,
             color: context.cardBg,
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+              borderRadius: radius,
               side: BorderSide(color: context.divider),
             ),
-            child: SizedBox(
-              height: 144,
-              child: Row(
-                children: [
-                  SizedBox(
-                    width: 112,
-                    height: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (event.coverImageUrl != null &&
-                            event.coverImageUrl!.isNotEmpty)
-                          CachedNetworkImage(
-                            imageUrl: event.coverImageUrl!,
-                            fit: BoxFit.cover,
-                            errorWidget: (_, _, _) =>
-                                _EventAgendaImageFallback(color: color),
-                          )
-                        else
-                          _EventAgendaImageFallback(color: color),
-                        if (intersectsNextDay)
-                          Positioned(
-                            left: 6,
-                            right: 6,
-                            bottom: 6,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: context.scaffoldBg.withValues(
-                                  alpha: 0.88,
+            child: Stack(
+              children: [
+                // Imagen: ocupa todo el alto de la card.
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: _imageWidth,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (event.coverImageUrl != null &&
+                          event.coverImageUrl!.isNotEmpty)
+                        CachedNetworkImage(
+                          imageUrl: event.coverImageUrl!,
+                          fit: BoxFit.cover,
+                          errorWidget: (_, _, _) =>
+                              _EventAgendaImageFallback(color: color),
+                        )
+                      else
+                        _EventAgendaImageFallback(color: color),
+                      // Día y mes del evento.
+                      Positioned(
+                        left: 8,
+                        top: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.scaffoldBg.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${start.day}',
+                                style: TextStyle(
+                                  color: context.textOnBg,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.1,
                                 ),
-                                borderRadius: BorderRadius.circular(6),
                               ),
-                              child: Text(
-                                'Continuá',
-                                textAlign: TextAlign.center,
+                              Text(
+                                monthLabel,
                                 style: TextStyle(
                                   color: color,
                                   fontSize: 9,
                                   fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.4,
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                      ],
-                    ),
-                  ),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 10, 8),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            event.title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: context.textOnBg,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              height: 1.15,
+                        ),
+                      ),
+                      if (isCompleted)
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          bottom: 8,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            decoration: BoxDecoration(
+                              color: context.scaffoldBg.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(6),
                             ),
-                          ),
-                          if (event.organizationName.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            Text(
-                              event.organizationName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            child: Text(
+                              'Concluido',
+                              textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: color,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                          const Spacer(),
-                          _EventAgendaInfoRow(
-                            icon: Icons.schedule_rounded,
-                            text: '$startLabel–$endLabel',
-                          ),
-                          if (location != null &&
-                              location.trim().isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            _EventAgendaInfoRow(
-                              icon: Icons.place_outlined,
-                              text: location,
-                            ),
-                          ],
-                          if (genres != null && genres.isNotEmpty) ...[
-                            const SizedBox(height: 3),
-                            _EventAgendaInfoRow(
-                              icon: Icons.sell_outlined,
-                              text: genres,
-                            ),
-                          ],
-                          if (price != null) ...[
-                            const SizedBox(height: 3),
-                            Text(
-                              'Desde Bs ${price.toInt()}',
-                              style: TextStyle(
-                                color: color,
-                                fontSize: 11,
+                                color: context.textOnBg,
+                                fontSize: 9.5,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                // Contenido: define la altura de la card.
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    _imageWidth + _padding,
+                    _padding,
+                    _padding,
+                    _padding,
+                  ),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: _minHeight - _padding * 2,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // Arriba: título, academia y datos.
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              event.title,
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: context.textOnBg,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                height: 1.15,
+                              ),
+                            ),
+                            if (event.organizationName.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                event.organizationName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: color,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 10),
+                            _EventAgendaInfoRow(
+                              icon: Icons.calendar_today_outlined,
+                              text: dateLabel,
+                            ),
+                            const SizedBox(height: 5),
+                            _EventAgendaInfoRow(
+                              icon: Icons.schedule_rounded,
+                              text: timeLabel,
+                              strong: true,
+                            ),
+                            if (location != null &&
+                                location.trim().isNotEmpty) ...[
+                              const SizedBox(height: 5),
+                              _EventAgendaInfoRow(
+                                icon: Icons.place_outlined,
+                                text: location,
+                              ),
+                            ],
+                            if (genres != null && genres.isNotEmpty) ...[
+                              const SizedBox(height: 5),
+                              _EventAgendaInfoRow(
+                                icon: Icons.sell_outlined,
+                                text: genres,
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
+                        ),
+                        // Abajo: precio, siempre al fondo de la card.
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  priceLabel,
+                                  style: TextStyle(
+                                    color: color,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right_rounded,
+                                size: 20,
+                                color: context.textMuted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -771,25 +846,39 @@ class _AgendaEventCard extends StatelessWidget {
 }
 
 class _EventAgendaInfoRow extends StatelessWidget {
-  const _EventAgendaInfoRow({required this.icon, required this.text});
+  const _EventAgendaInfoRow({
+    required this.icon,
+    required this.text,
+    this.strong = false,
+  });
 
   final IconData icon;
   final String text;
+
+  /// Resalta la fila (se usa para la hora).
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 13, color: context.textMuted),
-        const SizedBox(width: 4),
+        Icon(
+          icon,
+          size: 14,
+          color: strong ? context.textOnBg : context.textMuted,
+        ),
+        const SizedBox(width: 6),
         Expanded(
           child: Text(
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: context.textOnBg.withValues(alpha: 0.72),
-              fontSize: 11,
+              color: strong
+                  ? context.textOnBg
+                  : context.textOnBg.withValues(alpha: 0.72),
+              fontSize: 11.5,
+              fontWeight: strong ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
         ),

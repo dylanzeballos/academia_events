@@ -6,6 +6,7 @@ import '../services/events_service.dart';
 
 abstract interface class IEventsRepository {
   Future<List<EventModel>> fetchWeekEvents(DateTime weekReference);
+  Future<List<EventModel>> fetchTimelineEvents();
   Future<List<EventModel>> fetchOrganizationEvents(String organizationId);
   Future<EventModel> createEvent(Map<String, dynamic> data);
   Future<String> createFullEvent({
@@ -44,6 +45,13 @@ class EventsRepository implements IEventsRepository {
       end.toUtc().toIso8601String(),
     );
 
+    final events = rows.map((row) => EventModel.fromJson(row)).toList();
+    return _assignColors(events);
+  }
+
+  @override
+  Future<List<EventModel>> fetchTimelineEvents() async {
+    final rows = await service.fetchTimelineEvents();
     final events = rows.map((row) => EventModel.fromJson(row)).toList();
     return _assignColors(events);
   }

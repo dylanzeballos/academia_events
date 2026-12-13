@@ -72,6 +72,17 @@ final weekEventsProvider = FutureProvider<List<EventModel>>((ref) async {
   return filtered;
 });
 
+final timelineEventsProvider = FutureProvider<List<EventModel>>((ref) async {
+  final filter = ref.watch(eventFiltersProvider);
+  final eventsRepo = ref.watch(eventsRepositoryProvider);
+
+  final events = await eventsRepo.fetchTimelineEvents();
+  final filtered =
+      events.where((e) => _scheduleEventMatches(e, filter)).toList()
+        ..sort((a, b) => a.startTime.compareTo(b.startTime));
+  return filtered;
+});
+
 bool _scheduleEventMatches(EventModel e, EventFilterState f) {
   final searchQuery = f.searchQuery.trim().toLowerCase();
   if (searchQuery.isNotEmpty) {

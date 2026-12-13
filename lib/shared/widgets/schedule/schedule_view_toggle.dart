@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
 
-/// Botón compacto que alterna entre la vista de lista (agenda del día) y la
+/// Botón compacto que alterna entre la lista global de eventos y la
 /// grilla semanal. Muestra el ícono del modo activo para no ocupar una fila
 /// entera con dos etiquetas.
 class ScheduleViewToggle extends StatelessWidget {

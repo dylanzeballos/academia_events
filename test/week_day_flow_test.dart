@@ -6,20 +6,25 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
-import 'package:academia_events/data/models/class_model.dart';
 import 'package:academia_events/data/models/event_model.dart';
 import 'package:academia_events/data/repositories/events_repository.dart';
 import 'package:academia_events/features/calendar/week_calendar_view.dart';
 import 'package:academia_events/providers/events_provider.dart';
+import 'package:academia_events/providers/public_events_provider.dart';
 
 class _FakeEventsRepo implements IEventsRepository {
-  _FakeEventsRepo(this.events);
+  _FakeEventsRepo(this.events, {List<EventModel>? timelineEvents})
+    : timelineEvents = timelineEvents ?? events;
 
   final List<EventModel> events;
+  final List<EventModel> timelineEvents;
 
   @override
   Future<List<EventModel>> fetchWeekEvents(DateTime weekReference) async =>
       events;
+
+  @override
+  Future<List<EventModel>> fetchTimelineEvents() async => timelineEvents;
 
   @override
   Future<List<EventModel>> fetchOrganizationEvents(
@@ -59,31 +64,6 @@ class _FakeEventsRepo implements IEventsRepository {
   Future<EventModel> fetchEventById(String id) => throw UnimplementedError();
 }
 
-class _FakeClassesRepo implements IClassesRepository {
-  _FakeClassesRepo(this.classes);
-
-  final List<EventModel> classes;
-
-  @override
-  Future<List<EventModel>> fetchWeekClasses(DateTime weekReference) async =>
-      classes;
-
-  @override
-  Future<List<ClassModel>> fetchOrganizationClasses(String organizationId) =>
-      throw UnimplementedError();
-
-  @override
-  Future<ClassModel> createClass(Map<String, dynamic> data) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> updateClass(String id, Map<String, dynamic> data) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> deleteClass(String id) => throw UnimplementedError();
-}
-
 EventModel _event({
   required String id,
   required String title,
@@ -105,128 +85,79 @@ void main() {
     return initializeDateFormatting('es');
   });
 
-  testWidgets(
-    'al tocar un chip de día distinto a hoy se abre la vista de día con '
-    'SOLO los eventos de ese día (las clases no se muestran en el calendario)',
-    (tester) async {
-      final monday = DateTime(2025, 1, 6);
-      final events = [
-        _event(
-          id: 'e1',
-          title: 'Evento Lunes',
-          start: DateTime(2025, 1, 6, 19, 0),
-          end: DateTime(2025, 1, 6, 20, 30),
+  testWidgets('la lista global separa y ordena próximos y concluidos', (
+    tester,
+  ) async {
+    final now = DateTime.now();
+    final timelineEvents = [
+      _event(
+        id: 'upcoming-later',
+        title: 'Próximo posterior',
+        start: now.add(const Duration(days: 3)),
+        end: now.add(const Duration(days: 3, hours: 2)),
+      ),
+      _event(
+        id: 'completed-older',
+        title: 'Concluido anterior',
+        start: now.subtract(const Duration(days: 6)),
+        end: now.subtract(const Duration(days: 5)),
+      ),
+      _event(
+        id: 'upcoming-soon',
+        title: 'Próximo cercano',
+        start: now.add(const Duration(days: 1)),
+        end: now.add(const Duration(days: 1, hours: 2)),
+      ),
+      _event(
+        id: 'completed-recent',
+        title: 'Concluido reciente',
+        start: now.subtract(const Duration(days: 2)),
+        end: now.subtract(const Duration(days: 1)),
+      ),
+    ];
+    final container = ProviderContainer(
+      overrides: [
+        eventsRepositoryProvider.overrideWithValue(
+          _FakeEventsRepo(const [], timelineEvents: timelineEvents),
         ),
-        _event(
-          id: 'e-wed',
-          title: 'Evento Miércoles',
-          start: DateTime(2025, 1, 8, 19, 0),
-          end: DateTime(2025, 1, 8, 20, 30),
-        ),
-        _event(
-          id: 'e2',
-          title: 'Evento Viernes',
-          start: DateTime(2025, 1, 10, 10, 0),
-          end: DateTime(2025, 1, 10, 11, 0),
-        ),
-      ];
-      // La clase no debe aparecer en el calendario: aunque el repo de clases
-      // la devuelva, el Horario solo muestra eventos.
-      final classes = [
-        _event(
-          id: 'class-wed',
-          title: 'Clase Miércoles',
-          start: DateTime(2025, 1, 8, 19, 0),
-          end: DateTime(2025, 1, 8, 20, 30),
-        ),
-      ];
+        organizationsWithEventsProvider.overrideWith((ref) async => []),
+        publicDanceCategoriesProvider.overrideWith((ref) async => []),
+        publicDepartmentsProvider.overrideWith((ref) async => []),
+      ],
+    );
+    addTearDown(container.dispose);
 
-      final container = ProviderContainer(
-        overrides: [
-          eventsRepositoryProvider.overrideWithValue(_FakeEventsRepo(events)),
-          classesRepositoryProvider.overrideWithValue(
-            _FakeClassesRepo(classes),
-          ),
-        ],
-      );
-      addTearDown(container.dispose);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(home: WeekCalendarView()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Ver como lista'));
+    await tester.pumpAndSettle();
 
-      container.read(selectedWeekProvider.notifier).setWeek(monday);
-      container.read(selectedDayProvider.notifier).setDay(monday);
-      expect(container.read(selectedWeekProvider), DateTime(2025, 1, 5));
-      container.read(selectedWeekProvider.notifier).nextWeek();
-      expect(container.read(selectedWeekProvider), DateTime(2025, 1, 12));
-      container.read(selectedWeekProvider.notifier).previousWeek();
-      expect(container.read(selectedWeekProvider), DateTime(2025, 1, 5));
+    expect(find.text('Próximos eventos'), findsOneWidget);
+    expect(find.text('Hoy'), findsNothing);
+    expect(find.text('Próximo cercano'), findsOneWidget);
+    expect(find.text('Próximo posterior'), findsOneWidget);
+    expect(find.text('Concluido reciente'), findsNothing);
 
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: const MaterialApp(home: WeekCalendarView()),
-        ),
-      );
-      await tester.pumpAndSettle();
+    final orderedUpcoming = await container.read(timelineEventsProvider.future);
+    expect(orderedUpcoming.map((event) => event.id), [
+      'completed-older',
+      'completed-recent',
+      'upcoming-soon',
+      'upcoming-later',
+    ]);
 
-      // La vista de semana muestra todos los días de la ventana.
-      expect(find.text('Evento Lunes'), findsOneWidget);
-      expect(find.text('Evento Miércoles'), findsOneWidget);
-      expect(find.text('Evento Viernes'), findsOneWidget);
-      // Las clases no se muestran en el calendario.
-      expect(find.text('Clase Miércoles'), findsNothing);
-
-      // Tocar el chip del miércoles (día 8).
-      await tester.tap(find.text('8'));
-      await tester.pumpAndSettle();
-
-      // La vista de día muestra SOLO el miércoles: ni el lunes (6) ni el
-      // viernes (10) aparecen aunque estén en la ventana de datos.
-      expect(find.text('Evento Miércoles'), findsOneWidget);
-      expect(find.text('Evento Lunes'), findsNothing);
-      expect(find.text('Evento Viernes'), findsNothing);
-      expect(find.text('Clase Miércoles'), findsNothing);
-      expect(find.text('1 evento'), findsOneWidget);
-
-      // La tarjeta del miércoles (19:00) debe quedar DENTRO de la pantalla.
-      // El timeline es completo (0-24 h) pero la vista se desplaza
-      // automáticamente al primer evento del día para que el evento de la
-      // noche (19:00) no quede fuera de pantalla.
-      final tileRect = tester.getRect(find.text('Evento Miércoles'));
-      expect(tileRect.height, greaterThan(0));
-      expect(tileRect.top, greaterThanOrEqualTo(0));
-      expect(
-        tileRect.bottom,
-        lessThanOrEqualTo(tester.view.physicalSize.height),
-      );
-      // El timeline arranca en 00:00 (horas completas del costado).
-      expect(find.text('00:00'), findsOneWidget);
-
-      // Navegar al día siguiente (jueves 9, sin eventos).
-      await tester.tap(find.byIcon(Icons.chevron_right));
-      await tester.pumpAndSettle();
-      expect(find.text('Evento Miércoles'), findsNothing);
-      expect(find.text('Evento Viernes'), findsNothing);
-      expect(find.text('Sin eventos'), findsOneWidget);
-
-      // Volver al miércoles con la flecha de día anterior.
-      await tester.tap(find.byIcon(Icons.chevron_left));
-      await tester.pumpAndSettle();
-      expect(find.text('Evento Miércoles'), findsOneWidget);
-
-      // Volver a la semana domingo 5-sábado 11: vuelven a verse los tres eventos.
-      await tester.tap(find.byIcon(Icons.arrow_back));
-      await tester.pumpAndSettle();
-      expect(find.text('Evento Miércoles'), findsOneWidget);
-      expect(find.text('Evento Viernes'), findsOneWidget);
-      expect(find.text('Evento Lunes'), findsOneWidget);
-
-      await tester.tap(find.text('10'));
-      await tester.pumpAndSettle();
-
-      // Día 10: solo el evento del viernes.
-      expect(find.text('Evento Viernes'), findsOneWidget);
-      expect(find.text('Evento Miércoles'), findsNothing);
-      expect(find.text('Evento Lunes'), findsNothing);
-      expect(find.text('Clase Miércoles'), findsNothing);
-    },
-  );
+    await tester.tap(find.text('Eventos concluidos (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Concluido reciente'), findsOneWidget);
+    expect(find.text('Concluido anterior'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Concluido reciente')).dy,
+      lessThan(tester.getTopLeft(find.text('Concluido anterior')).dy),
+    );
+  });
 }

@@ -37,6 +37,29 @@ class EventsService {
     return List<Map<String, dynamic>>.from(response);
   }
 
+  Future<List<Map<String, dynamic>>> fetchTimelineEvents() async {
+    final response = await supabase
+        .from('events')
+        .select('''
+          id, title, organization_id, category_id, venue_id,
+          description, cover_image_url, contact_phone, rules_pdf_url,
+          start_at, end_at, timezone,
+          capacity, status, moderation_status, visibility,
+          requires_approval, published_at, created_at,
+          organizations(name, logo_url),
+          event_categories(name),
+          event_dance_categories(dance_category_id, dance_categories(name)),
+          event_locations(*),
+          event_images(*),
+          ticket_types(*)
+        ''')
+        .eq('status', 'published')
+        .eq('moderation_status', 'approved')
+        .order('start_at');
+
+    return List<Map<String, dynamic>>.from(response);
+  }
+
   Future<List<Map<String, dynamic>>> fetchOrganizationEvents(
     String organizationId,
   ) async {
