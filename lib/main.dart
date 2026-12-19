@@ -187,7 +187,7 @@ class _AcademiaAppState extends ConsumerState<AcademiaApp> {
 
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      title: 'Academia Events',
+      title: 'Beat Dance',
       locale: const Locale('es'),
       supportedLocales: const [Locale('es'), Locale('es', 'BO'), Locale('en')],
       localizationsDelegates: const [
