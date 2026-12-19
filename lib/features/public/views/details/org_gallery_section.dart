@@ -38,7 +38,7 @@ class OrgGallerySection extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Tocá una imagen para ampliarla',
+              'Toca una imagen para ampliarla',
               style: TextStyle(
                 color: context.textMuted,
                 fontSize: 12,

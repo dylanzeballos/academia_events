@@ -76,7 +76,7 @@ class EventLocationForm extends ConsumerWidget {
                 )
                 .toList(),
             onChanged: onDepartmentChanged,
-            validator: (v) => v == null ? 'Seleccioná un departamento' : null,
+            validator: (v) => v == null ? 'Selecciona un departamento' : null,
           ),
           loading: () =>
               const LinearProgressIndicator(color: AppColors.primary),
@@ -196,7 +196,7 @@ class EventLocationForm extends ConsumerWidget {
           validator: (v) {
             if (isTheatreEvent) return null;
             if (v == null || v.trim().isEmpty) {
-              return 'Indicá el nombre del salón o lugar';
+              return 'Indica el nombre del salón o lugar';
             }
             return null;
           },

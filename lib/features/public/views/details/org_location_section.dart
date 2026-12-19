@@ -248,7 +248,7 @@ class OrgLocationSection extends StatelessWidget {
                               ),
                               SizedBox(width: 4),
                               Text(
-                                'Tocá para abrir en Google Maps',
+                                'Toca para abrir en Google Maps',
                                 style: TextStyle(
                                   color: Colors.white70,
                                   fontSize: 10,

@@ -307,7 +307,7 @@ class _EventDetailContent extends StatelessWidget {
       if (!launched && context.mounted) {
         AppFeedback.error(
           context,
-          'No se pudo abrir el archivo PDF. Verificá tu conexión.',
+          'No se pudo abrir el archivo PDF. Verifica tu conexión.',
         );
       }
     } catch (e) {
@@ -489,7 +489,7 @@ class _EventDetailContent extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  'Tocá para ver el documento oficial del evento',
+                                  'Toca para ver el documento oficial del evento',
                                   style: TextStyle(
                                     color: context.textMuted,
                                     fontSize: 11,

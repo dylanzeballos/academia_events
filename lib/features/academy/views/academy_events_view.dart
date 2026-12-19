@@ -106,7 +106,7 @@ class AcademyEventsView extends ConsumerWidget {
               icon: Icons.event_available_outlined,
               title: 'Sin eventos activos',
               message: canManage
-                  ? 'Organizá y publica tu primer evento.'
+                  ? 'Organiza y publica tu primer evento.'
                   : 'No hay eventos disponibles por el momento.',
               actionLabel: canManage ? 'Crear evento' : null,
               onAction: canManage

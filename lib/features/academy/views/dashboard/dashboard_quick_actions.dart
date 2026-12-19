@@ -161,7 +161,7 @@ class DashboardQuickActions extends ConsumerWidget {
                   : () async {
                       final email = emailCtrl.text.trim();
                       if (email.isEmpty || !email.contains('@')) {
-                        AppFeedback.warning(ctx, 'Ingresá un correo válido.');
+                        AppFeedback.warning(ctx, 'Ingresa un correo válido.');
                         return;
                       }
 

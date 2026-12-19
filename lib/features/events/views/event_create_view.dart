@@ -265,7 +265,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
-      AppFeedback.error(context, 'Revisá los campos marcados en rojo.');
+      AppFeedback.error(context, 'Revisa los campos marcados en rojo.');
       return;
     }
 
@@ -399,7 +399,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
           context,
           title: 'Evento creado',
           message:
-              'Quedó guardado como borrador. ¿Querés publicarlo ahora? Se '
+              'Quedó guardado como borrador. ¿Quieres publicarlo ahora? Se '
               'cobrará el precio único de publicación configurado por la '
               'plataforma.',
           confirmLabel: 'Publicar ahora',
@@ -426,7 +426,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: const Text(
-              'Evento guardado como borrador. Podés publicarlo desde su '
+              'Evento guardado como borrador. Puedes publicarlo desde su '
               'detalle.',
             ),
             backgroundColor: context.cardBg,
@@ -588,7 +588,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                                   isExpanded: true,
                                   decoration: InputDecoration(
                                     labelText:
-                                        'Seleccioná el teatro o recinto *',
+                                        'Selecciona el teatro o recinto *',
                                     prefixIcon: const Icon(
                                       Icons.theater_comedy_outlined,
                                     ),
@@ -627,7 +627,7 @@ class _EventCreateViewState extends ConsumerState<EventCreateView> {
                                   },
                                   validator: (val) =>
                                       _isTheatreEvent && val == null
-                                      ? 'Seleccioná un recinto para clonar las butacas'
+                                      ? 'Selecciona un recinto para clonar las butacas'
                                       : null,
                                 );
                               },

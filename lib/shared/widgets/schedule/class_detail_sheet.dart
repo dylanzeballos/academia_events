@@ -106,10 +106,10 @@ class _ClassDetailSheetState extends ConsumerState<ClassDetailSheet> {
           style: TextStyle(color: dialogContext.textOnBg),
         ),
         content: Text(
-          'Para que "${danceClass.title}" aparezca en tu horario necesitás un '
-          'pase activo.\n\n'
-          'Primero te anotamos en la clase y después elegís el pase de '
-          'sesiones, mensual o VIP para pagarlo.',
+          'Anotarte no te da acceso a la clase: solo la guarda para que puedas '
+          'comprar el pase.\n\n'
+          'Para asistir y verla en tu horario necesitas un pase activo '
+          '(por sesiones, mensual o VIP).',
           style: TextStyle(color: dialogContext.textMuted, height: 1.45),
         ),
         actions: [
@@ -171,7 +171,7 @@ class _ClassDetailSheetState extends ConsumerState<ClassDetailSheet> {
       title: 'Quitar de mi horario',
       message:
           '¿Quitar "${widget.danceClass.title}" de tu horario? '
-          'Podés volver a anotarte cuando quieras.',
+          'Puedes volver a anotarte cuando quieras.',
       confirmLabel: 'Quitar',
       isDangerous: true,
     );
@@ -420,7 +420,7 @@ class _ClassDetailSheetState extends ConsumerState<ClassDetailSheet> {
                 child: Text(
                   hasAccess
                       ? 'Ya está en tu horario'
-                      : 'Falta tu pase para verla en el horario',
+                      : 'Anotada, pero sin acceso: necesitas comprar un pase',
                   style: TextStyle(
                     color: context.textMuted,
                     fontSize: 12.5,
@@ -481,6 +481,19 @@ class _ClassDetailSheetState extends ConsumerState<ClassDetailSheet> {
           ),
           const SizedBox(height: 8),
         ],
+        if (isLoggedIn) ...[
+          Text(
+            'Anotarte no te da acceso: tienes que comprar un pase para entrar a '
+            'la clase.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: context.textMuted,
+              fontSize: 11.5,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         FilledButton.icon(
           icon: _busy
               ? const SizedBox(
@@ -495,7 +508,7 @@ class _ClassDetailSheetState extends ConsumerState<ClassDetailSheet> {
           label: Text(
             isLoggedIn
                 ? 'Anotarme y comprar pase'
-                : 'Iniciá sesión para anotarte',
+                : 'Inicia sesión para anotarte',
           ),
           style: FilledButton.styleFrom(
             backgroundColor: AppColors.primary,
