@@ -25,10 +25,10 @@ class OrganizationVipPlanView extends ConsumerStatefulWidget {
 
 class _OrganizationVipPlanViewState
     extends ConsumerState<OrganizationVipPlanView> {
-  final _nameCtrl = TextEditingController(text: 'Pase VIP');
+  final _nameCtrl = TextEditingController();
   final _descCtrl = TextEditingController();
-  final _priceCtrl = TextEditingController(text: '0');
-  final _sessionsCtrl = TextEditingController(text: '20');
+  final _priceCtrl = TextEditingController();
+  final _sessionsCtrl = TextEditingController();
   bool _includeAll = true;
   bool _active = true;
   final Set<String> _classIds = {};
@@ -48,11 +48,12 @@ class _OrganizationVipPlanViewState
     if (_loaded) return;
     _loaded = true;
     if (config == null) return;
-    _nameCtrl.text = (config['name'] as String?) ?? 'Pase VIP';
+    _nameCtrl.text = (config['name'] as String?) ?? '';
     _descCtrl.text = (config['description'] as String?) ?? '';
-    _priceCtrl.text =
-        ((config['price'] ?? config['price_monthly'] as num?) ?? 0).toString();
-    _sessionsCtrl.text = ((config['sessions_count'] as num?) ?? 20).toString();
+    final rawPrice = (config['price'] ?? config['price_monthly']) as num?;
+    _priceCtrl.text = rawPrice?.toString() ?? '';
+    final rawSessions = config['sessions_count'] as num?;
+    _sessionsCtrl.text = rawSessions?.toString() ?? '';
     _includeAll = config['includes_all_classes'] as bool? ?? true;
     _active = config['is_active'] as bool? ?? true;
     final relations =
@@ -380,8 +381,8 @@ class _OrganizationVipPlanViewState
 
   InputDecoration _decoration(BuildContext context, String label) {
     return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(color: context.textMuted),
+      hintText: label,
+      hintStyle: TextStyle(color: context.textMuted),
       filled: true,
       fillColor: context.cardBg,
       border: OutlineInputBorder(
