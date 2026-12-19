@@ -21,11 +21,12 @@ const double _minDayColumnWidth = 120.0;
 const double _cardHeight = 112.0;
 
 /// Relleno de la celda y separación entre cards apiladas.
-const double _cellPadding = 6.0;
+const double _cellPadding = 10.0;
 const double _cardGap = 8.0;
 
-/// Línea inferior que separa un horario del siguiente.
-const double _rowBorder = 2.0;
+/// Grosor de los bordes que separan filas y columnas.
+const double _columnBorder = 2.5;
+const double _rowBorder = 3.0;
 
 /// Alto de la franja que separa dos bloques de horas no consecutivas.
 const double _gapHeight = 28.0;
@@ -39,7 +40,8 @@ class _M {
     : cardH = _cardHeight * z,
       pad = _cellPadding * z,
       gap = _cardGap * z,
-      rowBorder = math.max(1.0, _rowBorder * z),
+      columnBorder = math.max(1.5, _columnBorder * z),
+      rowBorder = math.max(1.5, _rowBorder * z),
       gapH = math.max(16.0, _gapHeight * z),
       hourW = _hourColWidth * z.clamp(0.8, 1.4).toDouble(),
       hourScale = z.clamp(0.75, 1.4).toDouble();
@@ -48,6 +50,7 @@ class _M {
   final double cardH;
   final double pad;
   final double gap;
+  final double columnBorder;
   final double rowBorder;
   final double gapH;
   final double hourW;
@@ -790,6 +793,8 @@ class _EventCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final separatorColor = AppColors.primary.withValues(alpha: 0.55);
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
@@ -801,8 +806,8 @@ class _EventCell extends StatelessWidget {
               ? AppColors.primary.withValues(alpha: 0.06)
               : Colors.transparent,
           border: Border(
-            right: BorderSide(color: context.divider, width: 1.5),
-            bottom: BorderSide(color: context.divider, width: m.rowBorder),
+            right: BorderSide(color: separatorColor, width: m.columnBorder),
+            bottom: BorderSide(color: separatorColor, width: m.rowBorder),
           ),
         ),
         child: Column(
