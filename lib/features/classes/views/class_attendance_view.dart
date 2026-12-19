@@ -90,24 +90,29 @@ class _ClassAttendanceViewState extends ConsumerState<ClassAttendanceView> {
 
   Future<void> _export(BuildContext context, ClassAttendanceData data) async {
     try {
-      final sessions = [...data.sessions]
-        ..sort((a, b) => a.startAt.compareTo(b.startAt));
-      if (_generalScope || _selectedSessionId == null || sessions.isEmpty) {
+      if (_generalScope) {
         await ClassAttendanceExporter.exportMonthly(
           data: data,
           classTitle: widget.classTitle,
         );
-      } else {
-        final session = sessions.firstWhere(
-          (s) => s.sessionId == _selectedSessionId,
-          orElse: () => sessions.last,
-        );
-        await ClassAttendanceExporter.exportSession(
-          data: data,
-          session: session,
-          classTitle: widget.classTitle,
-        );
+        return;
       }
+
+      final sessions = [...data.sessions]
+        ..sort((a, b) => a.sessionDate.compareTo(b.sessionDate));
+      if (sessions.isEmpty) {
+        throw const AttendanceExportException('No hay sesiones para exportar.');
+      }
+      final selectedId = _selectedSessionId ?? sessions.last.sessionId;
+      final session = sessions.firstWhere(
+        (s) => s.sessionId == selectedId,
+        orElse: () => sessions.last,
+      );
+      await ClassAttendanceExporter.exportSession(
+        data: data,
+        session: session,
+        classTitle: widget.classTitle,
+      );
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
