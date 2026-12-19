@@ -95,7 +95,7 @@ class ClassPurchaseService {
           .select('''
             id, organization_id, name, description, price, sessions_count, currency,
             includes_all_classes, is_active,
-            organization_vip_plan_categories(dance_category_id)
+            organization_vip_plan_classes(dance_class_id)
           ''')
           .eq('organization_id', organizationId)
           .maybeSingle();
@@ -113,7 +113,7 @@ class ClassPurchaseService {
     required double price,
     required int sessionsCount,
     required bool includesAllClasses,
-    required List<String> categoryIds,
+    required List<String> classIds,
     bool isActive = true,
   }) async {
     try {
@@ -135,14 +135,14 @@ class ClassPurchaseService {
       final planId = row['id'] as String;
 
       await supabase
-          .from('organization_vip_plan_categories')
+          .from('organization_vip_plan_classes')
           .delete()
           .eq('plan_id', planId);
 
-      if (!includesAllClasses && categoryIds.isNotEmpty) {
-        await supabase.from('organization_vip_plan_categories').insert([
-          for (final categoryId in categoryIds)
-            {'plan_id': planId, 'dance_category_id': categoryId},
+      if (!includesAllClasses && classIds.isNotEmpty) {
+        await supabase.from('organization_vip_plan_classes').insert([
+          for (final classId in classIds)
+            {'plan_id': planId, 'dance_class_id': classId},
         ]);
       }
       return planId;

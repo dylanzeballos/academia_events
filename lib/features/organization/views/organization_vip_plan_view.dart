@@ -5,9 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
-import '../../../data/models/dance_category_model.dart';
-import '../../../providers/categories_provider.dart';
+import '../../../data/models/class_model.dart';
 import '../../../providers/class_purchase_provider.dart';
+import '../../../providers/dance_class_provider.dart';
 import '../../../providers/organization_provider.dart';
 import '../../../shared/widgets/app_feedback.dart';
 import '../../../shared/widgets/loading_indicator.dart';
@@ -31,7 +31,7 @@ class _OrganizationVipPlanViewState
   final _sessionsCtrl = TextEditingController(text: '20');
   bool _includeAll = true;
   bool _active = true;
-  final Set<String> _categoryIds = {};
+  final Set<String> _classIds = {};
   bool _loaded = false;
   bool _saving = false;
 
@@ -56,10 +56,10 @@ class _OrganizationVipPlanViewState
     _includeAll = config['includes_all_classes'] as bool? ?? true;
     _active = config['is_active'] as bool? ?? true;
     final relations =
-        (config['organization_vip_plan_categories'] as List?) ?? const [];
+        (config['organization_vip_plan_classes'] as List?) ?? const [];
     for (final relation in relations.whereType<Map>()) {
-      final id = relation['dance_category_id'] as String?;
-      if (id != null) _categoryIds.add(id);
+      final id = relation['dance_class_id'] as String?;
+      if (id != null) _classIds.add(id);
     }
   }
 
@@ -79,22 +79,24 @@ class _OrganizationVipPlanViewState
     }
     if (!_includeAll) {
       final allowedIds = ref
-          .read(organizationDanceCategoryIdsProvider(widget.organizationId))
+          .read(organizationClassesProvider(widget.organizationId))
           .value
-          ?.toSet();
-      final categoryIds = allowedIds == null
-          ? _categoryIds.toList()
-          : _categoryIds.where(allowedIds.contains).toList();
-      if (categoryIds.isEmpty) {
+          ?.where((c) => c.isPublished)
+          .map((c) => c.id)
+          .toSet();
+      final classIds = allowedIds == null
+          ? _classIds.toList()
+          : _classIds.where(allowedIds.contains).toList();
+      if (classIds.isEmpty) {
         AppFeedback.warning(
           context,
-          'Selecciona al menos un ritmo de la academia o incluye todas las clases.',
+          'Selecciona al menos una clase de la academia o incluye todas las clases.',
         );
         return;
       }
-      _categoryIds
+      _classIds
         ..clear()
-        ..addAll(categoryIds);
+        ..addAll(classIds);
     }
 
     setState(() => _saving = true);
@@ -108,7 +110,7 @@ class _OrganizationVipPlanViewState
             price: price,
             sessionsCount: sessionsCount,
             includesAllClasses: _includeAll,
-            categoryIds: _categoryIds.toList(),
+            classIds: _classIds.toList(),
             isActive: _active,
           );
       ref.invalidate(vipPlanConfigProvider(widget.organizationId));
@@ -125,13 +127,11 @@ class _OrganizationVipPlanViewState
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(isOrgAdminProvider);
     final configAsync = ref.watch(vipPlanConfigProvider(widget.organizationId));
-    final categoriesAsync = ref.watch(danceCategoriesProvider);
-    final orgCategoryIds = ref
-        .watch(organizationDanceCategoryIdsProvider(widget.organizationId))
-        .value;
-    final allowedIds = orgCategoryIds?.toSet() ?? const <String>{};
-    final categories = (categoriesAsync.value ?? const <DanceCategoryModel>[])
-        .where((c) => allowedIds.contains(c.id))
+    final classesAsync = ref.watch(
+      organizationClassesProvider(widget.organizationId),
+    );
+    final classes = (classesAsync.value ?? const <ClassModel>[])
+        .where((c) => c.isPublished)
         .toList();
 
     return configAsync.when(
@@ -174,7 +174,7 @@ class _OrganizationVipPlanViewState
           return _VipSummary(
             organizationId: widget.organizationId,
             config: config,
-            categories: categories,
+            classes: classes,
           );
         }
 
@@ -220,9 +220,9 @@ class _OrganizationVipPlanViewState
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Da acceso a un número de sesiones de distintos '
-                          'ritmos. Elige si incluye todas las clases '
-                          'publicadas o solo algunos ritmos.',
+                          'Da acceso a un número de sesiones de distintas '
+                          'clases. Elige si incluye todas las clases '
+                          'publicadas o solo algunas clases.',
                           style: TextStyle(
                             color: context.textMuted,
                             fontSize: 12.5,
@@ -304,14 +304,14 @@ class _OrganizationVipPlanViewState
                 style: TextStyle(color: context.textOnBg),
               ),
               subtitle: Text(
-                'Desactivalo para elegir ritmos específicos.',
+                'Desactívalo para elegir clases específicas.',
                 style: TextStyle(color: context.textMuted, fontSize: 12),
               ),
             ),
             if (!_includeAll) ...[
               const SizedBox(height: 4),
               Text(
-                'Ritmos incluidos',
+                'Clases incluidas',
                 style: TextStyle(
                   color: context.textOnBg,
                   fontWeight: FontWeight.w600,
@@ -319,9 +319,9 @@ class _OrganizationVipPlanViewState
                 ),
               ),
               const SizedBox(height: 4),
-              if (categories.isEmpty)
+              if (classes.isEmpty)
                 Text(
-                  'No hay ritmos disponibles.',
+                  'No hay clases publicadas disponibles.',
                   style: TextStyle(color: context.textMuted, fontSize: 12),
                 )
               else
@@ -329,15 +329,15 @@ class _OrganizationVipPlanViewState
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    for (final category in categories.where((c) => c.isActive))
+                    for (final danceClass in classes)
                       FilterChip(
-                        label: Text(category.name),
-                        selected: _categoryIds.contains(category.id),
+                        label: Text(danceClass.title),
+                        selected: _classIds.contains(danceClass.id),
                         onSelected: (selected) => setState(() {
                           if (selected) {
-                            _categoryIds.add(category.id);
+                            _classIds.add(danceClass.id);
                           } else {
-                            _categoryIds.remove(category.id);
+                            _classIds.remove(danceClass.id);
                           }
                         }),
                         selectedColor: AppColors.primary.withValues(alpha: 0.2),
@@ -400,12 +400,12 @@ class _VipSummary extends StatelessWidget {
   const _VipSummary({
     required this.organizationId,
     required this.config,
-    required this.categories,
+    required this.classes,
   });
 
   final String organizationId;
   final Map<String, dynamic> config;
-  final List<DanceCategoryModel> categories;
+  final List<ClassModel> classes;
 
   @override
   Widget build(BuildContext context) {
@@ -413,15 +413,14 @@ class _VipSummary extends StatelessWidget {
     final sessions = (config['sessions_count'] as num?)?.toInt() ?? 0;
     final includesAll = config['includes_all_classes'] as bool? ?? true;
     final active = config['is_active'] as bool? ?? false;
-    final ids =
-        ((config['organization_vip_plan_categories'] as List?) ?? const [])
-            .whereType<Map>()
-            .map((e) => e['dance_category_id']?.toString())
-            .whereType<String>()
-            .toSet();
-    final names = categories
+    final ids = ((config['organization_vip_plan_classes'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((e) => e['dance_class_id']?.toString())
+        .whereType<String>()
+        .toSet();
+    final names = classes
         .where((c) => ids.contains(c.id))
-        .map((c) => c.name)
+        .map((c) => c.title)
         .join(', ');
 
     return ListView(
@@ -469,7 +468,7 @@ class _VipSummary extends StatelessWidget {
         Text(
           includesAll
               ? 'Incluye todas las clases publicadas de la academia.'
-              : 'Incluye los ritmos: ${names.isEmpty ? 'sin ritmos configurados' : names}.',
+              : 'Incluye las clases: ${names.isEmpty ? 'sin clases configuradas' : names}.',
           style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
         ),
       ],

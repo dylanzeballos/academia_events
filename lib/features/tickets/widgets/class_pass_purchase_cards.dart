@@ -181,7 +181,7 @@ class _VipOffer extends StatelessWidget {
           plan.description ??
           (plan.includesAllClasses
               ? 'Acceso a todas las clases publicadas de la academia.'
-              : 'Acceso a las clases de los ritmos seleccionados.'),
+              : 'Acceso a las clases seleccionadas.'),
       rows: [
         '${plan.sessionsCount} sesiones incluidas',
         if (names.isNotEmpty) names,
