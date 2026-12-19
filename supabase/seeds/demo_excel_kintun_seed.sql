@@ -41,6 +41,9 @@ declare
   v_p1 uuid := '5eed0000-0000-4000-8000-000000000901';
   v_p2 uuid := '5eed0000-0000-4000-8000-000000000902';
   v_p3 uuid := '5eed0000-0000-4000-8000-000000000903';
+  v_p4 uuid := '5eed0000-0000-4000-8000-000000000904';
+  v_p5 uuid := '5eed0000-0000-4000-8000-000000000905';
+  v_p6 uuid := '5eed0000-0000-4000-8000-000000000906';
   -- evento / entradas
   v_event uuid := '5eed0000-0000-4000-8000-000000000401';
   v_tt1   uuid := '5eed0000-0000-4000-8000-000000000501';
@@ -193,7 +196,14 @@ begin
     (v_p2, v_e2, '2026-12-01', '2026-12-31', 'active', 0, 0, 'BOB', 0, 'vip',
      (select id from public.vip_memberships where user_id = v_u2 and organization_id = v_org and status = 'active' limit 1)),
     (v_p3, v_e3, '2026-12-01', '2026-12-31', 'active', 0, 0, 'BOB', 0, 'vip',
-     (select id from public.vip_memberships where user_id = v_u3 and organization_id = v_org and status = 'active' limit 1));
+     (select id from public.vip_memberships where user_id = v_u3 and organization_id = v_org and status = 'active' limit 1)),
+    -- Compras de los demas alumnos para probar el ingreso economico:
+    -- Diego: 2 sesiones compradas (2 * 50 = 100)
+    (v_p4, v_e4, '2026-12-01', '2026-12-31', 'active', 2, 50, 'BOB', 100, 'sessions', null),
+    -- Elena: pase mensual (300)
+    (v_p5, v_e5, '2026-12-01', '2026-12-31', 'active', 4, 300, 'BOB', 300, 'monthly', null),
+    -- Fabio: 3 sesiones compradas (3 * 50 = 150)
+    (v_p6, v_e6, '2026-12-01', '2026-12-31', 'active', 3, 50, 'BOB', 150, 'sessions', null);
 
   -- Evento demo publicado con 3 tipos de entrada, ventas y check-ins
   insert into public.events
