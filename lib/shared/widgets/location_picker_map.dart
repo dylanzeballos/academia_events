@@ -37,7 +37,7 @@ class _LocationPickerMapState extends State<LocationPickerMap> {
     setState(() => _locating = true);
     try {
       if (!await Geolocator.isLocationServiceEnabled()) {
-        _showLocationError('Activá el GPS para usar tu ubicación.');
+        _showLocationError('Activa el GPS para usar tu ubicación.');
         return;
       }
 
@@ -53,7 +53,7 @@ class _LocationPickerMapState extends State<LocationPickerMap> {
       }
       if (permission != LocationPermission.always &&
           permission != LocationPermission.whileInUse) {
-        _showLocationError('Permití el acceso a tu ubicación para continuar.');
+        _showLocationError('Permite el acceso a tu ubicación para continuar.');
         return;
       }
 
@@ -69,14 +69,14 @@ class _LocationPickerMapState extends State<LocationPickerMap> {
       _mapController.move(point, 16);
       setState(() => _selectedPoint = point);
     } on LocationServiceDisabledException {
-      _showLocationError('Activá el GPS para usar tu ubicación.');
+      _showLocationError('Activa el GPS para usar tu ubicación.');
     } on PermissionDeniedException {
-      _showLocationError('Permití el acceso a tu ubicación para continuar.');
+      _showLocationError('Permite el acceso a tu ubicación para continuar.');
     } on TimeoutException {
-      _showLocationError('No se pudo obtener tu ubicación. Intentá de nuevo.');
+      _showLocationError('No se pudo obtener tu ubicación. Intenta de nuevo.');
     } on PlatformException {
       _showLocationError(
-        'No se pudo obtener tu ubicación. Revisá los permisos del dispositivo.',
+        'No se pudo obtener tu ubicación. Revisa los permisos del dispositivo.',
       );
     } finally {
       if (mounted) setState(() => _locating = false);
@@ -178,7 +178,7 @@ class _LocationPickerMapState extends State<LocationPickerMap> {
               color: context.cardBg,
               child: const Padding(
                 padding: EdgeInsets.all(12),
-                child: Text('Arrastrá el mapa para ubicar el pin.'),
+                child: Text('Arrastra el mapa para ubicar el pin.'),
               ),
             ),
           ),

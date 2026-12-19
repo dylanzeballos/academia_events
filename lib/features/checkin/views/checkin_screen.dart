@@ -139,11 +139,11 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
     final sessionId = _sessionId;
 
     if (_mode == _CheckinMode.event && eventId == null) {
-      _showSnack('Seleccioná un evento.');
+      _showSnack('Selecciona un evento.');
       return;
     }
     if (_mode == _CheckinMode.class_ && sessionId == null) {
-      _showSnack('Seleccioná la sesión a escanear.');
+      _showSnack('Selecciona la sesión a escanear.');
       return;
     }
 
@@ -242,7 +242,7 @@ class _CheckinScreenState extends ConsumerState<CheckinScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Seleccioná dónde vas a registrar la entrada:',
+          'Selecciona dónde vas a registrar la entrada:',
           style: TextStyle(color: context.textMuted, fontSize: 14),
         ),
         const SizedBox(height: 12),

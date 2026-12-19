@@ -15,7 +15,7 @@ class ScreenOrientation {
     DeviceOrientation.landscapeRight,
   ]);
 
-  /// Volvé al vertical, que es el modo por defecto de la app.
+  /// Vuelve al vertical, que es el modo por defecto de la app.
   static Future<void> lockPortrait() =>
       SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 }

@@ -45,7 +45,7 @@ class StorageService {
           msg.contains('not allowed') ||
           msg.contains('row-level security')) {
         throw const StorageException(
-          'Sin permisos para subir imagen. Revisá las políticas de almacenamiento.',
+          'Sin permisos para subir imagen. Revisa las políticas de almacenamiento.',
         );
       }
       rethrow;

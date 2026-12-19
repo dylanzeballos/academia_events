@@ -74,7 +74,7 @@ class VipMembershipTab extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 const Text(
-                  'Entrená todos los días en cualquier disciplina',
+                  'Entrena todos los días en cualquier disciplina',
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],

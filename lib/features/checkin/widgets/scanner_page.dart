@@ -110,7 +110,7 @@ class _ScannerPageState extends State<ScannerPage> {
                     border: Border.all(color: context.divider),
                   ),
                   child: Text(
-                    'Apuntá el código QR dentro del recuadro',
+                    'Apunta el código QR dentro del recuadro',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: context.textOnBg,
