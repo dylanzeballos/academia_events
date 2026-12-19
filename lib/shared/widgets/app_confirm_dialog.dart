@@ -63,59 +63,113 @@ Future<String?> showAppPrompt(
   String cancelLabel = 'Cancelar',
   bool isDangerous = false,
   bool isRequired = false,
-}) async {
-  final controller = TextEditingController(text: initialValue);
-  final result = await showDialog<String>(
+}) {
+  return showDialog<String>(
     context: context,
-    builder: (ctx) {
-      return StatefulBuilder(
-        builder: (ctx, setState) {
-          final value = controller.text.trim();
-          final canConfirm = !isRequired || value.isNotEmpty;
-          return AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
-            ),
-            title: Text(title),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(message),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: controller,
-                  autofocus: true,
-                  maxLines: 3,
-                  minLines: 1,
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: label,
-                    hintText: hint.isEmpty ? null : hint,
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx),
-                child: Text(cancelLabel),
-              ),
-              FilledButton(
-                onPressed: canConfirm
-                    ? () => Navigator.pop(ctx, controller.text.trim())
-                    : null,
-                style: isDangerous
-                    ? FilledButton.styleFrom(backgroundColor: AppColors.error)
-                    : null,
-                child: Text(confirmLabel),
-              ),
-            ],
-          );
-        },
-      );
-    },
+    builder: (_) => _AppPromptDialog(
+      title: title,
+      message: message,
+      label: label,
+      hint: hint,
+      initialValue: initialValue,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+      isDangerous: isDangerous,
+      isRequired: isRequired,
+    ),
   );
-  controller.dispose();
-  return result;
+}
+
+/// El diálogo es dueño del controlador: se libera en `dispose()`, cuando el
+/// subárbol ya terminó la animación de salida. Liberarlo afuera, apenas
+/// resuelve `showDialog`, dejaba al `TextField` vivo usando un controlador
+/// destruido y provocaba el assert `_dependents.isEmpty` del framework.
+class _AppPromptDialog extends StatefulWidget {
+  const _AppPromptDialog({
+    required this.title,
+    required this.message,
+    required this.label,
+    required this.hint,
+    required this.initialValue,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    required this.isDangerous,
+    required this.isRequired,
+  });
+
+  final String title;
+  final String message;
+  final String label;
+  final String hint;
+  final String initialValue;
+  final String confirmLabel;
+  final String cancelLabel;
+  final bool isDangerous;
+  final bool isRequired;
+
+  @override
+  State<_AppPromptDialog> createState() => _AppPromptDialogState();
+}
+
+class _AppPromptDialogState extends State<_AppPromptDialog> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool get _canConfirm =>
+      !widget.isRequired || _controller.text.trim().isNotEmpty;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSizes.radiusLarge),
+      ),
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.message),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _controller,
+            autofocus: true,
+            maxLines: 3,
+            minLines: 1,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: widget.label,
+              hintText: widget.hint.isEmpty ? null : widget.hint,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(widget.cancelLabel),
+        ),
+        FilledButton(
+          onPressed: _canConfirm
+              ? () => Navigator.pop(context, _controller.text.trim())
+              : null,
+          style: widget.isDangerous
+              ? FilledButton.styleFrom(backgroundColor: AppColors.error)
+              : null,
+          child: Text(widget.confirmLabel),
+        ),
+      ],
+    );
+  }
 }
