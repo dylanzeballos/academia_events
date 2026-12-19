@@ -191,8 +191,8 @@ class ClassEnrollmentService {
     if (msg.contains('permiso') ||
         msg.contains('permission') ||
         msg.contains('row-level security')) {
-      return 'No tenés permiso para realizar esta acción.';
+      return 'No tienes permiso para realizar esta acción.';
     }
-    return 'No se pudo completar la operación. Intentá de nuevo.';
+    return 'No se pudo completar la operación. Intenta de nuevo.';
   }
 }

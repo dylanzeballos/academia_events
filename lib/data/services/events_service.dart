@@ -148,7 +148,7 @@ class EventsService {
 
     if (deleted.isEmpty) {
       throw Exception(
-        'No tenés permiso para eliminar este evento en esta academia.',
+        'No tienes permiso para eliminar este evento en esta academia.',
       );
     }
   }

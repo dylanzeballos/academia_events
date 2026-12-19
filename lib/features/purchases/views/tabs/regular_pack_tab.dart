@@ -70,7 +70,7 @@ class _RegularPackTabState extends State<RegularPackTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '1. Seleccioná tu Clase',
+            '1. Selecciona tu Clase',
             style: TextStyle(
               color: context.textOnBg,
               fontSize: 15,

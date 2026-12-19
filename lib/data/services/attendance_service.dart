@@ -97,10 +97,10 @@ class AttendanceService {
   String _friendlyError(String message) {
     final msg = message.toLowerCase();
     if (msg.contains('no tienes permiso') ||
-        msg.contains('no tenés permiso') ||
+        msg.contains('no tienes permiso') ||
         msg.contains('permission') ||
         msg.contains('row-level security')) {
-      return 'No tenés permiso para ver o registrar esta asistencia.';
+      return 'No tienes permiso para ver o registrar esta asistencia.';
     }
     if (msg.contains('inscripción no existe') ||
         msg.contains('sesión no existe') ||
@@ -113,6 +113,6 @@ class AttendanceService {
     if (msg.contains('estado de asistencia')) {
       return 'El estado de asistencia no es válido.';
     }
-    return 'No se pudieron cargar los datos. Intentá de nuevo.';
+    return 'No se pudieron cargar los datos. Intenta de nuevo.';
   }
 }

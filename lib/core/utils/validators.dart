@@ -7,7 +7,7 @@ class AppValidators {
 
   static String? email(String? value) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Ingresá tu correo';
+    if (v.isEmpty) return 'Ingresa tu correo';
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v)) {
       return 'Correo inválido';
     }
@@ -16,14 +16,14 @@ class AppValidators {
 
   static String? password(String? value) {
     final v = value ?? '';
-    if (v.isEmpty) return 'Ingresá tu contraseña';
+    if (v.isEmpty) return 'Ingresa tu contraseña';
     if (v.length < 8) return 'Debe tener al menos 8 caracteres';
     return null;
   }
 
   static String? confirmPassword(String? password, String? confirmation) {
     final c = confirmation ?? '';
-    if (c.isEmpty) return 'Confirmá tu contraseña';
+    if (c.isEmpty) return 'Confirma tu contraseña';
     if ((password ?? '') != c) return 'Las contraseñas no coinciden';
     return null;
   }
@@ -32,14 +32,14 @@ class AppValidators {
 
   static String? firstName(String? value) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Ingresá tu nombre';
+    if (v.isEmpty) return 'Ingresa tu nombre';
     if (v.length < 2) return 'Nombre demasiado corto';
     return null;
   }
 
   static String? lastName(String? value) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Ingresá tu apellido';
+    if (v.isEmpty) return 'Ingresa tu apellido';
     if (v.length < 2) return 'Apellido demasiado corto';
     return null;
   }
@@ -56,7 +56,7 @@ class AppValidators {
     final v = (value ?? '').trim();
     if (v.isEmpty) return null; // Teléfono es opcional
     if (!RegExp(r'^\+[1-9][0-9\s().-]*$').hasMatch(v)) {
-      return 'Incluí el código de país, por ejemplo +591 71234567';
+      return 'Incluye el código de país, por ejemplo +591 71234567';
     }
     final digits = v.replaceAll(RegExp(r'\D'), '');
     if (digits.length < 8 || digits.length > 15) {
@@ -81,7 +81,7 @@ class AppValidators {
 
   static String? eventTitle(String? value) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Ingresá un título';
+    if (v.isEmpty) return 'Ingresa un título';
     if (v.length < 3) return 'Título demasiado corto';
     if (v.length > 100) return 'Título demasiado largo';
     return null;
@@ -112,7 +112,7 @@ class AppValidators {
     double max = 100000,
   }) {
     final raw = (value ?? '').trim().replaceAll(',', '.');
-    if (raw.isEmpty) return 'Ingresá un monto';
+    if (raw.isEmpty) return 'Ingresa un monto';
     final parsed = double.tryParse(raw);
     if (parsed == null) return 'Monto inválido';
     if (parsed < min) return 'El monto debe ser mayor a 0';
@@ -123,7 +123,7 @@ class AppValidators {
   /// URL HTTPS pública, sin parámetros ni redirecciones.
   static String? httpsUrl(String? value) {
     final v = (value ?? '').trim();
-    if (v.isEmpty) return 'Ingresá una URL';
+    if (v.isEmpty) return 'Ingresa una URL';
     final uri = Uri.tryParse(v);
     if (uri == null || !uri.isAbsolute) return 'URL inválida';
     if (uri.scheme.toLowerCase() != 'https') return 'La URL debe usar HTTPS';

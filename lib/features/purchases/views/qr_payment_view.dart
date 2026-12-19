@@ -116,7 +116,7 @@ class QrPaymentView extends StatelessWidget {
               child: Column(
                 children: [
                   const Text(
-                    'Escaneá con tu aplicación de banco',
+                    'Escanea con tu aplicación de banco',
                     style: TextStyle(
                       color: Colors.black87,
                       fontSize: 13,
