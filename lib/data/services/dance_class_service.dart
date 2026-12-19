@@ -109,7 +109,23 @@ class DanceClassService {
   }
 
   Future<void> deleteClass(String id) async {
-    await supabase.from('dance_classes').delete().eq('id', id);
+    try {
+      final enrollments = await supabase
+          .from('class_enrollments')
+          .select('id')
+          .eq('dance_class_id', id)
+          .inFilter('status', ['pending', 'approved', 'active'])
+          .limit(1);
+      if (enrollments.isNotEmpty) {
+        throw const DanceClassException(
+          'No se puede eliminar la clase porque tiene estudiantes inscritos.',
+        );
+      }
+      await supabase.from('dance_classes').delete().eq('id', id);
+    } on PostgrestException catch (e) {
+      debugPrint('❌ [SERVICE deleteClass PostgrestException]: ${e.message}');
+      throw DanceClassException(_friendlyError(e.message));
+    }
   }
 
   // ─── Schedules CRUD ──────────────────────────────
@@ -535,14 +551,14 @@ class DanceClassService {
       return 'Se requiere el pago de publicación para publicar la clase.';
     }
     if (msg.contains('no tienes permiso') ||
-        msg.contains('no tenés permiso') ||
+        msg.contains('no tienes permiso') ||
         msg.contains('permission denied') ||
         msg.contains('row-level security')) {
-      return 'No tenés permiso para realizar esta acción.';
+      return 'No tienes permiso para realizar esta acción.';
     }
     if (msg.contains('duplicate key') || msg.contains('unique constraint')) {
       return 'Ya existe un registro con esos datos.';
     }
-    return 'Error al guardar. Intentá de nuevo.';
+    return 'Error al guardar. Intenta de nuevo.';
   }
 }

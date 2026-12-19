@@ -369,7 +369,7 @@ class _ClassListViewState extends ConsumerState<ClassListView> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Creá clases recurrentes para armar tu horario.',
+            'Crea clases recurrentes para armar tu horario.',
             style: TextStyle(color: context.textMuted, fontSize: 13),
           ),
           if (canManage) ...[

@@ -140,7 +140,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                   ),
                 ),
                 validator: (v) =>
-                    v == null || v.trim().isEmpty ? 'Ingresá el nombre' : null,
+                    v == null || v.trim().isEmpty ? 'Ingresa el nombre' : null,
               ),
               const SizedBox(height: 14),
 
@@ -511,7 +511,7 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                             messenger.showSnackBar(
                               const SnackBar(
                                 content: Text(
-                                  'Clase creada. Para publicarla necesitás la suscripción mensual activa y el pago de publicación.',
+                                  'Clase creada. Para publicarla necesitas la suscripción mensual activa y el pago de publicación.',
                                 ),
                               ),
                             );
