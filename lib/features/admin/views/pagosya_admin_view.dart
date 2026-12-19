@@ -14,6 +14,7 @@ import '../../../shared/widgets/app_feedback.dart';
 import '../../../shared/widgets/app_responsive_body.dart';
 import '../widgets/membership_plan_dialog.dart';
 import '../widgets/pagosya_admin_cards.dart';
+import '../widgets/pagosya_commissions_card.dart';
 import '../widgets/pagosya_plans_card.dart';
 import '../widgets/pagosya_webhook_cards.dart';
 import '../widgets/pagosya_webhook_secret_dialog.dart';
@@ -185,6 +186,57 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
     await _service.platformMerchantSummary();
   }, 'Estado del banco actualizado.');
 
+  /// Abre en PagosYa la comisión de la cuenta de la plataforma.
+  Future<void> _openPlatformCommission() async {
+    setState(() => _busy = true);
+    try {
+      final result = await _service.platformCommissionSession();
+      final url = result['url'] as String?;
+      if (url == null || url.isEmpty) {
+        throw Exception('PagosYa no devolvió un enlace de comisión');
+      }
+      if (!mounted) return;
+      final opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        AppFeedback.error(context, 'No se pudo abrir PagosYa.');
+      }
+    } catch (e) {
+      if (mounted) AppFeedback.error(context, friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// Abre en PagosYa la comisión de una academia (panel admin).
+  Future<void> _openAccountCommission(Map<String, dynamic> account) async {
+    final orgId = account['organization_id']?.toString();
+    if (orgId == null || orgId.isEmpty) return;
+
+    setState(() => _busy = true);
+    try {
+      final result = await _service.adminCommissionSession(orgId);
+      final url = result['url'] as String?;
+      if (url == null || url.isEmpty) {
+        throw Exception('PagosYa no devolvió un enlace de comisión');
+      }
+      if (!mounted) return;
+      final opened = await launchUrl(
+        Uri.parse(url),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!opened && mounted) {
+        AppFeedback.error(context, 'No se pudo abrir PagosYa.');
+      }
+    } catch (e) {
+      if (mounted) AppFeedback.error(context, friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _openPlanForm([Map<String, dynamic>? plan]) async {
     final payload = await showMembershipPlanDialog(context, plan: plan);
     if (payload == null || !mounted) return;
@@ -219,7 +271,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
         title: 'Desactivar plan',
         message:
             '"$name" dejará de ofrecerse en la app y no habilitará publicar '
-            'clases ni eventos. Podés reactivarlo cuando quieras.',
+            'clases ni eventos. Puedes reactivarlo cuando quieras.',
         confirmLabel: 'Desactivar',
         isDangerous: true,
         icon: Icons.pause_circle_outline,
@@ -316,7 +368,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
         title: 'Pausar webhook',
         message:
             'Mientras esté pausado, PagosYa no confirmará pagos automáticamente. '
-            '¿Querés pausarlo igual?',
+            '¿Quieres pausarlo igual?',
         confirmLabel: 'Pausar',
         isDangerous: true,
         icon: Icons.pause_circle_outline,
@@ -399,6 +451,11 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
             busy: _busy,
             onEdit: _editPublicationPrice,
           ),
+          const PagosyaCommissionsCard(),
+          PagosyaPlatformCommissionCard(
+            busy: _busy,
+            onOpen: _openPlatformCommission,
+          ),
           PagosyaPlanCard(overview: _overview, error: _overviewError),
           PagosyaWebhookCard(
             url: _webhookUrl,
@@ -408,7 +465,10 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
             onEdit: _editWebhook,
             onToggle: _toggleWebhook,
           ),
-          PagosyaAccountsCard(accounts: _accounts),
+          PagosyaAccountsCard(
+            accounts: _accounts,
+            onCommissions: _openAccountCommission,
+          ),
           PagosyaEventsCard(events: _events, busy: _busy, onRetry: _retryEvent),
         ];
 

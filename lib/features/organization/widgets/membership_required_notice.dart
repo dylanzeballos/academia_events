@@ -55,8 +55,8 @@ class MembershipRequiredNotice extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             error
-                ? 'Revisá tu conexión e intentá de nuevo.'
-                : 'Para crear eventos y clases necesitás una membresía vigente. '
+                ? 'Revisa tu conexión e intenta de nuevo.'
+                : 'Para crear eventos y clases necesitas una membresía vigente. '
                       'Además, tu academia aparece en el carrusel del '
                       'calendario principal.',
             style: TextStyle(

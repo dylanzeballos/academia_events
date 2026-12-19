@@ -86,7 +86,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
     if (!_formKey.currentState!.validate()) {
       AppFeedback.warning(
         context,
-        'Ingresá el nombre para cada una de las entradas.',
+        'Ingresa el nombre para cada una de las entradas.',
       );
       return;
     }
@@ -104,7 +104,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
         attendeeNames: attendeeNames,
       );
 
-      // 2. Checkout en PagosYa (la clave spk_ vive en el backend).
+      // 2. Checkout con la pasarela de pago.
       final seatIds = _selectedSeats.map((s) => s.id).toList();
       final checkout = await repo.createPagosyaCheckout(
         orderId: order.orderId,
@@ -453,7 +453,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Ingresá el nombre y apellido de quien usará cada entrada:',
+                    'Ingresa el nombre y apellido de quien usará cada entrada:',
                     style: TextStyle(color: Colors.grey, fontSize: 12),
                   ),
                   const SizedBox(height: 12),
@@ -480,7 +480,7 @@ class _PurchaseTicketsScreenState extends ConsumerState<PurchaseTicketsScreen> {
                         ),
                         validator: (val) {
                           if (val == null || val.trim().isEmpty) {
-                            return 'Escribí el nombre del asistente #${index + 1}';
+                            return 'Escribe el nombre del asistente #${index + 1}';
                           }
                           return null;
                         },

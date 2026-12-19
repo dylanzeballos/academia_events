@@ -89,7 +89,7 @@ class _EmptyState extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Todavía no hay planes. Creá el primero para que las academias '
+          'Todavía no hay planes. Crea el primero para que las academias '
           'puedan comprar su membresía.',
           style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
         ),
