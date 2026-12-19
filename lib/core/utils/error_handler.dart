@@ -3,17 +3,21 @@ String friendlyError(Object error) {
   final msg = error.toString().toLowerCase();
 
   // Errores de RLS / permisos
-  if (msg.contains('no tienes permiso') || msg.contains('no tenés permiso')) {
-    return 'No tenés permiso para realizar esta acción.';
+  if (msg.contains('no tienes permiso') || msg.contains('no tienes permiso')) {
+    return 'No tienes permiso para realizar esta acción.';
   }
-  if (msg.contains('no tienes acceso') || msg.contains('no tenés acceso')) {
-    return 'No tenés acceso a este recurso.';
+  if (msg.contains('no tienes acceso') || msg.contains('no tienes acceso')) {
+    return 'No tienes acceso a este recurso.';
   }
   if (msg.contains('permission denied') || msg.contains('row-level security')) {
-    return 'No tenés permiso para realizar esta acción.';
+    return 'No tienes permiso para realizar esta acción.';
   }
   if (msg.contains('violates row-level security')) {
-    return 'No tenés acceso a este recurso.';
+    return 'No tienes acceso a este recurso.';
+  }
+
+  if (msg.contains('no te quedan sesiones')) {
+    return 'No te quedan sesiones de tu Pase VIP.';
   }
 
   // Errores de constraint / duplicados
@@ -29,7 +33,7 @@ String friendlyError(Object error) {
 
   // Foreign key
   if (msg.contains('foreign key') || msg.contains('violates foreign key')) {
-    return 'Referencia no válida. Verificá los datos ingresados.';
+    return 'Referencia no válida. Verifica los datos ingresados.';
   }
 
   // Not found
@@ -56,15 +60,15 @@ String friendlyError(Object error) {
 
   // Network / timeout
   if (msg.contains('timeout') || msg.contains('timed out')) {
-    return 'La conexión tardó demasiado. Intentá de nuevo.';
+    return 'La conexión tardó demasiado. Intenta de nuevo.';
   }
   if (msg.contains('socket') || msg.contains('network')) {
-    return 'Error de conexión. Revisá tu conexión a internet.';
+    return 'Error de conexión. Revisa tu conexión a internet.';
   }
 
   // Work mem / internal
   if (msg.contains('work_mem') || msg.contains('out of memory')) {
-    return 'Error interno. Intentá de nuevo más tarde.';
+    return 'Error interno. Intenta de nuevo más tarde.';
   }
 
   // Generic fallback
@@ -80,5 +84,5 @@ String friendlyError(Object error) {
     }
   }
 
-  return 'Ocurrió un error inesperado. Intentá de nuevo.';
+  return 'Ocurrió un error inesperado. Intenta de nuevo.';
 }

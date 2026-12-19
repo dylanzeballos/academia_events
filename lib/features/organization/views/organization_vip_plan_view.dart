@@ -11,9 +11,8 @@ import '../../../providers/class_purchase_provider.dart';
 import '../../../providers/organization_provider.dart';
 import '../../../shared/widgets/app_feedback.dart';
 import '../../../shared/widgets/loading_indicator.dart';
-import '../widgets/vip_monthly_report_card.dart';
 
-/// Configuración del Pase VIP mensual de una academia.
+/// Configuración del Pase VIP de una academia.
 class OrganizationVipPlanView extends ConsumerStatefulWidget {
   const OrganizationVipPlanView({super.key, required this.organizationId});
 
@@ -29,6 +28,7 @@ class _OrganizationVipPlanViewState
   final _nameCtrl = TextEditingController(text: 'Pase VIP');
   final _descCtrl = TextEditingController();
   final _priceCtrl = TextEditingController(text: '0');
+  final _sessionsCtrl = TextEditingController(text: '20');
   bool _includeAll = true;
   bool _active = true;
   final Set<String> _categoryIds = {};
@@ -40,6 +40,7 @@ class _OrganizationVipPlanViewState
     _nameCtrl.dispose();
     _descCtrl.dispose();
     _priceCtrl.dispose();
+    _sessionsCtrl.dispose();
     super.dispose();
   }
 
@@ -49,7 +50,9 @@ class _OrganizationVipPlanViewState
     if (config == null) return;
     _nameCtrl.text = (config['name'] as String?) ?? 'Pase VIP';
     _descCtrl.text = (config['description'] as String?) ?? '';
-    _priceCtrl.text = ((config['price_monthly'] as num?) ?? 0).toString();
+    _priceCtrl.text =
+        ((config['price'] ?? config['price_monthly'] as num?) ?? 0).toString();
+    _sessionsCtrl.text = ((config['sessions_count'] as num?) ?? 20).toString();
     _includeAll = config['includes_all_classes'] as bool? ?? true;
     _active = config['is_active'] as bool? ?? true;
     final relations =
@@ -63,15 +66,35 @@ class _OrganizationVipPlanViewState
   Future<void> _save() async {
     final price = double.tryParse(_priceCtrl.text.replaceAll(',', '.'));
     if (price == null || price <= 0) {
-      AppFeedback.warning(context, 'Ingresá un precio mensual mayor a 0.');
+      AppFeedback.warning(context, 'Ingresa un precio único mayor a 0.');
       return;
     }
-    if (!_includeAll && _categoryIds.isEmpty) {
+    final sessionsCount = int.tryParse(_sessionsCtrl.text.trim());
+    if (sessionsCount == null || sessionsCount <= 0) {
       AppFeedback.warning(
         context,
-        'Seleccioná al menos un ritmo o incluí todas las clases.',
+        'Ingresa una cantidad de sesiones mayor a 0.',
       );
       return;
+    }
+    if (!_includeAll) {
+      final allowedIds = ref
+          .read(organizationDanceCategoryIdsProvider(widget.organizationId))
+          .value
+          ?.toSet();
+      final categoryIds = allowedIds == null
+          ? _categoryIds.toList()
+          : _categoryIds.where(allowedIds.contains).toList();
+      if (categoryIds.isEmpty) {
+        AppFeedback.warning(
+          context,
+          'Selecciona al menos un ritmo de la academia o incluye todas las clases.',
+        );
+        return;
+      }
+      _categoryIds
+        ..clear()
+        ..addAll(categoryIds);
     }
 
     setState(() => _saving = true);
@@ -82,7 +105,8 @@ class _OrganizationVipPlanViewState
             organizationId: widget.organizationId,
             name: _nameCtrl.text,
             description: _descCtrl.text,
-            priceMonthly: price,
+            price: price,
+            sessionsCount: sessionsCount,
             includesAllClasses: _includeAll,
             categoryIds: _categoryIds.toList(),
             isActive: _active,
@@ -102,6 +126,13 @@ class _OrganizationVipPlanViewState
     final isAdmin = ref.watch(isOrgAdminProvider);
     final configAsync = ref.watch(vipPlanConfigProvider(widget.organizationId));
     final categoriesAsync = ref.watch(danceCategoriesProvider);
+    final orgCategoryIds = ref
+        .watch(organizationDanceCategoryIdsProvider(widget.organizationId))
+        .value;
+    final allowedIds = orgCategoryIds?.toSet() ?? const <String>{};
+    final categories = (categoriesAsync.value ?? const <DanceCategoryModel>[])
+        .where((c) => allowedIds.contains(c.id))
+        .toList();
 
     return configAsync.when(
       loading: () => const LoadingIndicator(),
@@ -143,12 +174,10 @@ class _OrganizationVipPlanViewState
           return _VipSummary(
             organizationId: widget.organizationId,
             config: config,
-            categories: categoriesAsync.value ?? const [],
+            categories: categories,
           );
         }
 
-        final categories =
-            categoriesAsync.value ?? const <DanceCategoryModel>[];
         return ListView(
           padding: const EdgeInsets.all(20),
           children: [
@@ -182,7 +211,7 @@ class _OrganizationVipPlanViewState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Pase VIP mensual',
+                          'Pase VIP',
                           style: TextStyle(
                             color: context.textOnBg,
                             fontSize: 15,
@@ -191,8 +220,8 @@ class _OrganizationVipPlanViewState
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          'Da acceso a varias sesiones de distintos ritmos '
-                          'durante un mes. Elegí si incluye todas las clases '
+                          'Da acceso a un número de sesiones de distintos '
+                          'ritmos. Elige si incluye todas las clases '
                           'publicadas o solo algunos ritmos.',
                           style: TextStyle(
                             color: context.textMuted,
@@ -230,10 +259,17 @@ class _OrganizationVipPlanViewState
             ),
             const SizedBox(height: 12),
             TextField(
+              controller: _sessionsCtrl,
+              keyboardType: TextInputType.number,
+              style: TextStyle(color: context.textOnBg),
+              decoration: _decoration(context, 'Cantidad de sesiones'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
               controller: _priceCtrl,
               keyboardType: TextInputType.number,
               style: TextStyle(color: context.textOnBg),
-              decoration: _decoration(context, 'Precio mensual (Bs)'),
+              decoration: _decoration(context, 'Precio único (Bs)'),
             ),
             const SizedBox(height: 8),
             Text(
@@ -336,8 +372,6 @@ class _OrganizationVipPlanViewState
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(height: 24),
-            VipMonthlyReportCard(organizationId: widget.organizationId),
           ],
         );
       },
@@ -375,7 +409,8 @@ class _VipSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final price = (config['price_monthly'] as num?) ?? 0;
+    final price = (config['price'] ?? config['price_monthly']) as num? ?? 0;
+    final sessions = (config['sessions_count'] as num?)?.toInt() ?? 0;
     final includesAll = config['includes_all_classes'] as bool? ?? true;
     final active = config['is_active'] as bool? ?? false;
     final ids =
@@ -409,7 +444,7 @@ class _VipSummary extends StatelessWidget {
         ],
         const SizedBox(height: 16),
         Text(
-          '${(config['currency'] ?? 'BOB') == 'BOB' ? 'Bs' : config['currency']} ${price.toStringAsFixed(2)} / mes',
+          '${(config['currency'] ?? 'BOB') == 'BOB' ? 'Bs' : config['currency']} ${price.toStringAsFixed(2)} · $sessions sesiones',
           style: const TextStyle(
             color: AppColors.primary,
             fontSize: 20,
@@ -427,13 +462,16 @@ class _VipSummary extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
+          'Incluye $sessions sesiones.',
+          style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
+        ),
+        const SizedBox(height: 4),
+        Text(
           includesAll
               ? 'Incluye todas las clases publicadas de la academia.'
               : 'Incluye los ritmos: ${names.isEmpty ? 'sin ritmos configurados' : names}.',
           style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
         ),
-        const SizedBox(height: 24),
-        VipMonthlyReportCard(organizationId: organizationId),
       ],
     );
   }

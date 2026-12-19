@@ -103,12 +103,15 @@ class CheckInService {
 
   String _friendlyError(String message) {
     final msg = message.toLowerCase();
+    if (msg.contains('no te quedan sesiones')) {
+      return 'No te quedan sesiones de tu Pase VIP.';
+    }
     if (msg.contains('permiso') ||
         msg.contains('permission') ||
         msg.contains('row-level security') ||
         msg.contains('authorization')) {
-      return 'No tenés autorización para realizar esta acción.';
+      return 'No tienes autorización para realizar esta acción.';
     }
-    return 'No se pudo completar la operación. Intentá de nuevo.';
+    return 'No se pudo completar la operación. Intenta de nuevo.';
   }
 }

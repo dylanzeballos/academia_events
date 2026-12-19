@@ -11,8 +11,8 @@ import '../utils/vip_attendance_exporter.dart';
 
 /// Descarga del informe VIP mensual.
 ///
-/// Vive dentro de la pestaña VIP (donde tiene sentido), con etiqueta y
-/// descripción en lugar de un ícono suelto en el AppBar.
+/// Se muestra en la pestaña Info del panel de la academia, fuera de la
+/// configuración del Pase VIP.
 class VipMonthlyReportCard extends ConsumerWidget {
   const VipMonthlyReportCard({super.key, required this.organizationId});
 
@@ -39,7 +39,7 @@ class VipMonthlyReportCard extends ConsumerWidget {
       if (context.mounted) {
         AppFeedback.error(
           context,
-          'No se pudo generar el informe VIP. Intentá de nuevo.',
+          'No se pudo generar el informe VIP. Intenta de nuevo.',
         );
       }
     }
@@ -52,7 +52,7 @@ class VipMonthlyReportCard extends ConsumerWidget {
       icon: Icons.summarize_outlined,
       children: [
         Text(
-          'Descargá un Excel con las asistencias de los estudiantes VIP del mes '
+          'Descarga un Excel con las asistencias de los estudiantes VIP del mes '
           'que elijas.',
           style: TextStyle(
             color: context.textMuted,
