@@ -47,7 +47,7 @@ class EventBasicInfoForm extends ConsumerWidget {
             ),
           ),
           validator: (v) =>
-              v == null || v.trim().isEmpty ? 'Ingresá un título' : null,
+              v == null || v.trim().isEmpty ? 'Ingresa un título' : null,
         ),
         const SizedBox(height: 16),
         eventCategoriesAsync.when(
@@ -71,7 +71,7 @@ class EventBasicInfoForm extends ConsumerWidget {
                 )
                 .toList(),
             onChanged: onCategoryChanged,
-            validator: (v) => v == null ? 'Seleccioná una categoría' : null,
+            validator: (v) => v == null ? 'Selecciona una categoría' : null,
           ),
           loading: () =>
               const LinearProgressIndicator(color: AppColors.primary),
@@ -91,14 +91,14 @@ class EventBasicInfoForm extends ConsumerWidget {
             ),
           ),
           validator: (v) =>
-              v == null || v.trim().isEmpty ? 'Ingresá una descripción' : null,
+              v == null || v.trim().isEmpty ? 'Ingresa una descripción' : null,
         ),
         const SizedBox(height: 16),
         AppPhoneNumberField(
           initialValue: '',
           onChanged: onContactPhoneChanged,
           labelText: 'Teléfono de contacto (opcional)',
-          hintText: 'Ingresá el número',
+          hintText: 'Ingresa el número',
         ),
       ],
     );

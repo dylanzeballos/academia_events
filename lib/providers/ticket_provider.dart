@@ -17,7 +17,7 @@ final eventTicketTypesProvider = FutureProvider.autoDispose
       return repo.fetchTicketTypes(eventId);
     });
 
-/// Creá la orden de compra. El pago se completa en PagosYa y se confirma
+/// Crea la orden de compra. El pago se completa en PagosYa y se confirma
 /// únicamente por el webhook/reconciliador del backend.
 final purchaseTicketsProvider = FutureProvider.autoDispose
     .family<

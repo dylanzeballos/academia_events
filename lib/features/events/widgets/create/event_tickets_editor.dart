@@ -50,9 +50,9 @@ class EventTicketsEditor extends StatelessWidget {
               prefixText: 'Bs ',
             ),
             validator: (v) {
-              if (v == null || v.trim().isEmpty) return 'Ingresá el precio';
+              if (v == null || v.trim().isEmpty) return 'Ingresa el precio';
               if (double.tryParse(v.trim()) == null) {
-                return 'Ingresá un número válido';
+                return 'Ingresa un número válido';
               }
               if (double.parse(v.trim()) < 0) {
                 return 'El precio no puede ser negativo';
@@ -91,7 +91,7 @@ class EventTicketsEditor extends StatelessWidget {
               validator: (v) {
                 if (isUnlimitedStock) return null;
                 if (v == null || v.trim().isEmpty) {
-                  return 'Ingresá la cantidad de entradas';
+                  return 'Ingresa la cantidad de entradas';
                 }
                 final qty = int.tryParse(v.trim());
                 if (qty == null || qty <= 0) {

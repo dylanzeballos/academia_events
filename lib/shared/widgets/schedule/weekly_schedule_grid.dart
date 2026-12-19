@@ -141,7 +141,7 @@ class _WeeklyScheduleGridState extends ConsumerState<WeeklyScheduleGrid> {
                       entries: entries,
                       onOpenClass: (classId) =>
                           _openClassSheet(allEntries, classId),
-                      emptyMessage: 'Esta academia no tiene clases este día. Elegí otro día para ver su horario.',
+                      emptyMessage: 'Esta academia no tiene clases este día. Elige otro día para ver su horario.',
                     )
                   : ScheduleGridBody(
                       entries: entries,

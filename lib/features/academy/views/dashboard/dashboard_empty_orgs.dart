@@ -34,7 +34,7 @@ class DashboardEmptyOrgs extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Creá la tuya para administrar clases, eventos, instructores y entradas.',
+            'Crea la tuya para administrar clases, eventos, instructores y entradas.',
             textAlign: TextAlign.center,
             style: TextStyle(color: context.textMuted, fontSize: 13),
           ),

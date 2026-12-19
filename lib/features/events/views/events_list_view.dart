@@ -74,7 +74,7 @@ class EventsListView extends ConsumerWidget {
               icon: Icons.event_outlined,
               title: 'Sin eventos',
               message: canManage
-                  ? 'Organizá y publica tu primer evento.'
+                  ? 'Organiza y publica tu primer evento.'
                   : 'Todavía no hay eventos para mostrar.',
               actionLabel: canManage ? 'Crear evento' : null,
               onAction: canManage

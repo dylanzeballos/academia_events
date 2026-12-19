@@ -262,7 +262,7 @@ class _TodayBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Hoy tenés $activeCount sesiones • Check-in QR activo',
+                  'Hoy tienes $activeCount sesiones • Check-in QR activo',
                   style: TextStyle(color: context.textMuted, fontSize: 12),
                 ),
               ],

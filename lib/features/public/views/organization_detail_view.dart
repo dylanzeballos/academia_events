@@ -321,7 +321,7 @@ class _PublicOrganizationDetailViewState
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
-                                    'Elegí tu clase, comprá tu pase y aparecerá '
+                                    'Elige tu clase, compra tu pase y aparecerá '
                                     'en tu horario',
                                     style: TextStyle(
                                       color: Colors.white.withValues(

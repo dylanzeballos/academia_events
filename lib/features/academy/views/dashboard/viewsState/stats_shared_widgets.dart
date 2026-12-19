@@ -133,7 +133,7 @@ class StatsErrorState extends StatelessWidget {
             const SizedBox(height: 16),
             Text(
               denied
-                  ? 'No tenés permiso para ver estas estadísticas'
+                  ? 'No tienes permiso para ver estas estadísticas'
                   : 'No pudimos cargar las estadísticas',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -146,7 +146,7 @@ class StatsErrorState extends StatelessWidget {
             Text(
               denied
                   ? 'Solo los miembros de la academia pueden verlas.'
-                  : 'Revisá tu conexión e intentá de nuevo.',
+                  : 'Revisa tu conexión e intenta de nuevo.',
               textAlign: TextAlign.center,
               style: TextStyle(color: context.textMuted, fontSize: 13),
             ),
