@@ -93,7 +93,7 @@ class ClassPurchaseService {
       final row = await supabase
           .from('organization_vip_plans')
           .select('''
-            id, organization_id, name, description, price_monthly, currency,
+            id, organization_id, name, description, price, sessions_count, currency,
             includes_all_classes, is_active,
             organization_vip_plan_categories(dance_category_id)
           ''')
@@ -110,7 +110,8 @@ class ClassPurchaseService {
     required String organizationId,
     required String name,
     String? description,
-    required double priceMonthly,
+    required double price,
+    required int sessionsCount,
     required bool includesAllClasses,
     required List<String> categoryIds,
     bool isActive = true,
@@ -124,7 +125,8 @@ class ClassPurchaseService {
             'description': description?.trim().isEmpty == true
                 ? null
                 : description?.trim(),
-            'price_monthly': priceMonthly,
+            'price': price,
+            'sessions_count': sessionsCount,
             'includes_all_classes': includesAllClasses,
             'is_active': isActive,
           }, onConflict: 'organization_id')
@@ -158,12 +160,12 @@ class ClassPurchaseService {
       return 'Se requiere el pago de publicación para publicar.';
     }
     if (msg.contains('permiso') || msg.contains('permission')) {
-      return 'No tenés permiso para realizar esta acción.';
+      return 'No tienes permiso para realizar esta acción.';
     }
     if (msg.contains('no ofrece') || msg.contains('no tiene precio')) {
       return message;
     }
     debugPrint('ClassPurchaseService error: $message');
-    return 'No se pudo completar la operación. Intentá de nuevo.';
+    return 'No se pudo completar la operación. Intenta de nuevo.';
   }
 }

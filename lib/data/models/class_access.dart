@@ -10,16 +10,26 @@ import 'class_pass_model.dart';
 enum ClassAccessKind { vip, monthly, sessions, none }
 
 class ClassAccess {
-  const ClassAccess({required this.kind, this.sessions = 0});
+  const ClassAccess({
+    required this.kind,
+    this.sessions = 0,
+    this.totalSessions = 0,
+    this.usedSessions = 0,
+  });
 
   final ClassAccessKind kind;
   final int sessions;
+  final int totalSessions;
+  final int usedSessions;
 
   String get label => switch (kind) {
     ClassAccessKind.vip => 'VIP',
-    ClassAccessKind.monthly => 'Mensual',
+    ClassAccessKind.monthly =>
+      totalSessions > 0 ? 'Mensual $sessions/$totalSessions' : 'Mensual',
     ClassAccessKind.sessions =>
-      sessions <= 1 ? '1 sesión' : '$sessions sesiones',
+      totalSessions > 0
+          ? '$sessions/$totalSessions sesiones'
+          : (sessions <= 1 ? '1 sesión' : '$sessions sesiones'),
     ClassAccessKind.none => 'Sin pase',
   };
 
@@ -55,18 +65,29 @@ class ClassAccess {
       return const ClassAccess(kind: ClassAccessKind.vip);
     }
 
-    if (classPasses.any((p) => p.isMonthly)) {
-      return const ClassAccess(kind: ClassAccessKind.monthly);
+    final monthlyPasses = classPasses.where((p) => p.isMonthly).toList();
+    if (monthlyPasses.isNotEmpty) {
+      final best = monthlyPasses.reduce(
+        (a, b) => a.remainingSessions >= b.remainingSessions ? a : b,
+      );
+      return ClassAccess(
+        kind: ClassAccessKind.monthly,
+        sessions: best.remainingSessions,
+        totalSessions: best.totalSessions,
+        usedSessions: best.sessionsUsed,
+      );
     }
 
-    final withSessions = classPasses.where((p) => p.sessionCount > 0).toList();
+    final withSessions = classPasses.where((p) => p.totalSessions > 0).toList();
     if (withSessions.isNotEmpty) {
       final best = withSessions.reduce(
-        (a, b) => a.sessionCount >= b.sessionCount ? a : b,
+        (a, b) => a.remainingSessions >= b.remainingSessions ? a : b,
       );
       return ClassAccess(
         kind: ClassAccessKind.sessions,
-        sessions: best.sessionCount,
+        sessions: best.remainingSessions,
+        totalSessions: best.totalSessions,
+        usedSessions: best.sessionsUsed,
       );
     }
 
