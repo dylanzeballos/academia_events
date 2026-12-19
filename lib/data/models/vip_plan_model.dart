@@ -10,7 +10,7 @@ class VipPlanModel {
     this.sessionsCount = 0,
     required this.currency,
     required this.includesAllClasses,
-    this.categoryIds = const [],
+    this.classIds = const [],
     this.classCount = 0,
     this.classes = const [],
   });
@@ -23,7 +23,7 @@ class VipPlanModel {
   final int sessionsCount;
   final String currency;
   final bool includesAllClasses;
-  final List<String> categoryIds;
+  final List<String> classIds;
   final int classCount;
   final List<VipPlanClass> classes;
 
@@ -39,7 +39,7 @@ class VipPlanModel {
       sessionsCount: (json['sessions_count'] as num?)?.toInt() ?? 0,
       currency: (json['currency'] as String?)?.trim() ?? 'BOB',
       includesAllClasses: json['includes_all_classes'] as bool? ?? true,
-      categoryIds: ((json['category_ids'] as List?) ?? const [])
+      classIds: ((json['class_ids'] as List?) ?? const [])
           .map((e) => e.toString())
           .toList(),
       classCount: (json['class_count'] as num?)?.toInt() ?? 0,

@@ -218,7 +218,7 @@ class _VipPlanCardState extends ConsumerState<_VipPlanCard> {
               Text(
                 plan.includesAllClasses
                     ? '${plan.sessionsCount} sesiones · acceso a todas las clases publicadas de la academia.'
-                    : '${plan.sessionsCount} sesiones · acceso a ${plan.classCount} clases de los ritmos seleccionados.',
+                    : '${plan.sessionsCount} sesiones · acceso a ${plan.classCount} clases seleccionadas.',
                 style: TextStyle(
                   color: AppColors.onPrimary.withValues(alpha: 0.85),
                   fontSize: 12,

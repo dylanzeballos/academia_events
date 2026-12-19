@@ -23,6 +23,13 @@ final orgClassesProvider = FutureProvider<List<ClassModel>>((ref) async {
   return repo.fetchOrganizationClasses(orgId);
 });
 
+/// Clases de una academia puntual (para configuración de planes, etc.).
+final organizationClassesProvider = FutureProvider.autoDispose
+    .family<List<ClassModel>, String>((ref, organizationId) async {
+      final repo = ref.watch(danceClassRepositoryProvider);
+      return repo.fetchOrganizationClasses(organizationId);
+    });
+
 // ─── Selected class ────────────────────────────────
 
 class SelectedClassIdNotifier extends Notifier<String?> {

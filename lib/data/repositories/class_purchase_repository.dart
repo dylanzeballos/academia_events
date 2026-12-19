@@ -24,7 +24,7 @@ abstract interface class IClassPurchaseRepository {
     required double price,
     required int sessionsCount,
     required bool includesAllClasses,
-    required List<String> categoryIds,
+    required List<String> classIds,
     bool isActive,
   });
 }
@@ -86,7 +86,7 @@ class ClassPurchaseRepository implements IClassPurchaseRepository {
     required double price,
     required int sessionsCount,
     required bool includesAllClasses,
-    required List<String> categoryIds,
+    required List<String> classIds,
     bool isActive = true,
   }) => _service.saveVipPlan(
     organizationId: organizationId,
@@ -95,7 +95,7 @@ class ClassPurchaseRepository implements IClassPurchaseRepository {
     price: price,
     sessionsCount: sessionsCount,
     includesAllClasses: includesAllClasses,
-    categoryIds: categoryIds,
+    classIds: classIds,
     isActive: isActive,
   );
 }
