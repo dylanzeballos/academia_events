@@ -1,3 +1,5 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../../core/config/supabase_config.dart';
 
 enum AdminSection {
@@ -91,6 +93,17 @@ class AdminService {
       'admin_set_organization_active',
       params: {'p_organization_id': id, 'p_active': active},
     );
+  }
+
+  Future<void> deleteOrganization(String id) async {
+    try {
+      await supabase.rpc(
+        'soft_delete_organization',
+        params: {'p_organization_id': id},
+      );
+    } on PostgrestException catch (e) {
+      throw Exception(e.message);
+    }
   }
 
   Future<void> verifyMembership(String id, bool approve) async {

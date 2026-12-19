@@ -99,7 +99,7 @@ class OrganizationService {
     final userId = supabase.auth.currentUser?.id;
     if (userId == null) {
       throw const OrganizationException(
-        'Tenés que iniciar sesión para crear una academia.',
+        'Tienes que iniciar sesión para crear una academia.',
       );
     }
 
@@ -300,11 +300,15 @@ class OrganizationService {
     }
   }
 
-  Future deleteOrganization(String orgId) async {
-    await supabase
-        .from('organizations')
-        .update({'is_active': false})
-        .eq('id', orgId);
+  Future<void> deleteOrganization(String orgId) async {
+    try {
+      await supabase.rpc(
+        'soft_delete_organization',
+        params: {'p_organization_id': orgId},
+      );
+    } on PostgrestException catch (e) {
+      throw OrganizationException(e.message);
+    }
   }
 
   // ─── Estilos de baile de la academia ─────────────
@@ -537,24 +541,24 @@ class OrganizationService {
       return 'La invitación venció.';
     }
     if (msg.contains('no tienes permiso') ||
-        msg.contains('no tenés permiso') ||
+        msg.contains('no tienes permiso') ||
         msg.contains('permission denied') ||
         msg.contains('row-level security')) {
-      return 'No tenés permiso para realizar esta acción.';
+      return 'No tienes permiso para realizar esta acción.';
     }
     if (msg.contains('duplicate key') || msg.contains('unique constraint')) {
       return 'Ya existe un registro con esos datos.';
     }
     if (msg.contains('foreign key') || msg.contains('violates foreign key')) {
-      return 'Referencia no válida. Verificá los datos.';
+      return 'Referencia no válida. Verifica los datos.';
     }
     if (msg.contains('work_mem') || msg.contains('out of memory')) {
-      return 'Error interno. Intentá de nuevo más tarde.';
+      return 'Error interno. Intenta de nuevo más tarde.';
     }
     if (msg.contains('could not find the function') ||
         msg.contains('pgrst202')) {
-      return 'La operación de invitaciones no está disponible. Actualizá la app e intentá de nuevo.';
+      return 'La operación de invitaciones no está disponible. Actualiza la app e intenta de nuevo.';
     }
-    return 'Error al guardar. Intentá de nuevo.';
+    return 'Error al guardar. Intenta de nuevo.';
   }
 }

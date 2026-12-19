@@ -29,15 +29,7 @@ class PagosyaBankStatusCard extends StatelessWidget {
           ? null
           : AppStatusChip(label: status, color: color),
       children: [
-        Text(
-          connected
-              ? 'Los cobros QR están habilitados para esta academia.'
-              : 'Guardar credenciales o enviar la carta todavía no habilita '
-                    'cobros. PagosYa completa la clave AES y aprueba la conexión.',
-          style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
-        ),
         if (credentials != null || aes != null) ...[
-          const SizedBox(height: 8),
           Text(
             'Credenciales: ${credentials == true ? 'sí' : 'no'} · '
             'AES: ${aes == true ? 'sí' : 'no'}',

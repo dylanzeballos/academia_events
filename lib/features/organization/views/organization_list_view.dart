@@ -252,7 +252,7 @@ class _EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Creá tu primera academia para\nempezar a gestionar eventos y clases.',
+              'Crea tu primera academia para\nempezar a gestionar eventos y clases.',
               textAlign: TextAlign.center,
               style: TextStyle(color: context.textMuted, fontSize: 14),
             ),

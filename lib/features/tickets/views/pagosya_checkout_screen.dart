@@ -118,7 +118,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
         AppFeedback.info(
           context,
           widget.checkout.sandbox
-              ? 'El modo de prueba no confirma pagos. Usá «Simular pago (prueba)» '
+              ? 'El modo de prueba no confirma pagos. Usa «Simular pago (prueba)» '
                     'para completar la prueba.'
               : 'Todavía no registramos el pago. Si ya pagaste, espera unos segundos.',
         );
@@ -177,7 +177,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
     }
   }
 
-  /// Confirmá el checkout de prueba sin pago real. Solo existe en sandbox.
+  /// Confirma el checkout de prueba sin pago real. Solo existe en sandbox.
   Future<void> _simulatePayment() async {
     if (_checking || _finishing || _expired) return;
 
@@ -259,6 +259,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
     final title = switch (checkout.kind) {
       'class_pass' => 'Pagar pase de clase',
       'membership' => 'Pagar membresía',
+      'platform_commission' => 'Pagar comisión',
       _ => 'Pagar orden ${checkout.orderNumber}',
     };
     final urgent = !_expired && _remaining <= const Duration(minutes: 1);
@@ -309,7 +310,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Escaneá el QR desde la app de tu banco o abrí la pasarela. '
+                    'Escanea el QR desde la app de tu banco o abre la pasarela. '
                     'El pago se acredita automáticamente al confirmarse.',
                     style: TextStyle(color: context.textMuted, height: 1.4),
                   ),
@@ -362,7 +363,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
                     Expanded(
                       child: Text(
                         'Modo de prueba: este QR es ficticio y no procesa pagos. '
-                        'Usá «Simular pago» para probar entradas y butacas.',
+                        'Usa «Simular pago» para probar entradas y butacas.',
                         style: TextStyle(
                           color: context.textOnBg,
                           fontSize: 12,
@@ -448,9 +449,9 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
             const SizedBox(height: 16),
             Text(
               _expired
-                  ? 'El cobro expiró. Cerrá esta pantalla y generá uno nuevo.'
+                  ? 'El cobro expiró. Cierra esta pantalla y genera uno nuevo.'
                   : checkout.isTicket
-                  ? 'Si cerrás la app, la confirmación no depende de esta '
+                  ? 'Si cierras la app, la confirmación no depende de esta '
                         'pantalla: verás tus entradas en "Mis entradas".'
                   : 'La operación se activa automáticamente cuando el backend '
                         'confirma el pago.',

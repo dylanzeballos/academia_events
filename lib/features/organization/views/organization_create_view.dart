@@ -222,7 +222,7 @@ class _OrganizationCreateViewState
               const SizedBox(height: 8),
               Center(
                 child: Text(
-                  'Tocá para agregar logo',
+                  'Toca para agregar logo',
                   style: TextStyle(color: context.textMuted, fontSize: 12),
                 ),
               ),
@@ -379,7 +379,7 @@ class _OrganizationCreateViewState
                 initialValue: '',
                 onChanged: (value) => _phoneNumber = value,
                 labelText: 'Teléfono (opcional)',
-                hintText: 'Ingresá el número',
+                hintText: 'Ingresa el número',
               ),
               const SizedBox(height: 16),
 

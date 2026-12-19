@@ -1,0 +1,186 @@
+part of 'organization_payments_view.dart';
+
+class _PlatformCommissionSectionState
+    extends ConsumerState<_PlatformCommissionSection> {
+  String? _paying;
+
+  Future<void> _pay(PlatformCommissionInvoice invoice) async {
+    setState(() => _paying = invoice.id);
+    try {
+      final checkout = await const PagosyaService().createCommissionCheckout(
+        invoice.id,
+      );
+      if (!mounted) return;
+
+      final paid = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => PagosyaCheckoutScreen(checkout: checkout),
+        ),
+      );
+      if (!mounted) return;
+
+      ref.invalidate(orgPlatformCommissionsProvider(widget.organizationId));
+      if (paid == true) {
+        AppFeedback.success(context, 'Pago registrado.');
+      }
+    } catch (e) {
+      if (mounted) AppFeedback.error(context, friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _paying = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(
+      orgPlatformCommissionsProvider(widget.organizationId),
+    );
+
+    return AppSectionCard(
+      title: 'Comisión de Beat Dance',
+      icon: Icons.percent_rounded,
+      trailing: IconButton(
+        tooltip: 'Actualizar comisiones',
+        visualDensity: VisualDensity.compact,
+        icon: const Icon(Icons.refresh_rounded, size: 18),
+        onPressed: () => ref.invalidate(
+          orgPlatformCommissionsProvider(widget.organizationId),
+        ),
+      ),
+      children: [
+        async.when(
+          loading: () => const LinearProgressIndicator(minHeight: 2),
+          error: (e, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                friendlyError(e),
+                style: TextStyle(color: context.textMuted, fontSize: 12.5),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44)),
+                onPressed: () => ref.invalidate(
+                  orgPlatformCommissionsProvider(widget.organizationId),
+                ),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Reintentar'),
+              ),
+            ],
+          ),
+          data: (summary) => _content(context, summary),
+        ),
+      ],
+    );
+  }
+
+  Widget _content(BuildContext context, PlatformCommissionSummary summary) {
+    if (summary.isEmpty) {
+      return Text(
+        'Sin comisiones pendientes.',
+        style: TextStyle(color: context.textMuted, fontSize: 12.5, height: 1.4),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${summary.dueCount} '
+          '${summary.dueCount == 1 ? 'comisión pendiente' : 'comisiones pendientes'}'
+          ' por ${_money(summary.totalDue, summary.currency)}.',
+          style: TextStyle(
+            color: context.textOnBg,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 10),
+        for (final invoice in summary.invoices.take(5)) ...[
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: context.scaffoldBg,
+              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+              border: Border.all(color: context.divider),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _periodLabel(invoice),
+                        style: TextStyle(
+                          color: context.textOnBg,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    AppStatusChip(
+                      label: invoice.statusLabel,
+                      color: invoice.isOverdue
+                          ? AppColors.error
+                          : AppColors.warning,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_money(invoice.amount, invoice.currency)} · base '
+                  '${_money(invoice.baseAmount, invoice.currency)}',
+                  style: TextStyle(color: context.textMuted, fontSize: 11.5),
+                ),
+                if (invoice.dueAt != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Vence ${DateFormat('dd/MM/yyyy HH:mm').format(invoice.dueAt!)}',
+                    style: TextStyle(
+                      color: invoice.isOverdue
+                          ? AppColors.error
+                          : context.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 8),
+                if (_paying == invoice.id)
+                  const LinearProgressIndicator(minHeight: 2)
+                else
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    onPressed: _paying == null ? () => _pay(invoice) : null,
+                    icon: const Icon(Icons.qr_code_2, size: 18),
+                    label: const Text('Pagar con QR'),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (summary.invoices.length > 5)
+          Text(
+            'Se muestran 5 de ${summary.invoices.length} facturas.',
+            style: TextStyle(color: context.textMuted, fontSize: 11.5),
+          ),
+      ],
+    );
+  }
+
+  String _periodLabel(PlatformCommissionInvoice invoice) {
+    final start = invoice.periodStart;
+    final end = invoice.periodEnd;
+    if (start == null || end == null) return 'Período semanal';
+    final format = DateFormat('dd/MM');
+    final lastDay = end.subtract(const Duration(days: 1));
+    return 'Semana ${format.format(start)} – ${format.format(lastDay)}';
+  }
+
+  String _money(double value, String currency) => formatMoney(value, currency);
+}

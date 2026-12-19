@@ -91,7 +91,7 @@ class _EventCategoryDialogState extends State<_EventCategoryDialog> {
                   hintText: 'Taller, competencia, muestra…',
                 ),
                 validator: (value) =>
-                    (value ?? '').trim().isEmpty ? 'Ingresá un nombre' : null,
+                    (value ?? '').trim().isEmpty ? 'Ingresa un nombre' : null,
               ),
               const SizedBox(height: 8),
               SwitchListTile.adaptive(
