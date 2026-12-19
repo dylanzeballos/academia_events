@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/supabase_config.dart';
@@ -8,7 +9,7 @@ import 'storage_service.dart';
 
 class AuthService {
   const AuthService({StorageService? storage})
-      : _storage = storage ?? const StorageService();
+    : _storage = storage ?? const StorageService();
 
   final StorageService _storage;
 
@@ -25,6 +26,7 @@ class AuthService {
     return supabase.auth.signUp(
       email: email.trim(),
       password: password,
+      emailRedirectTo: _emailRedirectUrl,
       data: {
         if (fullName != null && fullName.trim().isNotEmpty)
           'full_name': fullName.trim(),
@@ -43,7 +45,8 @@ class AuthService {
   }
 
   String get _oauthRedirectUrl {
-    final isNativeMobile = !kIsWeb &&
+    final isNativeMobile =
+        !kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS);
 
@@ -55,6 +58,11 @@ class AuthService {
     // En web, dejamos que la redirección vuelva a la misma origin del sitio.
     return '${Uri.base.origin}/auth/callback';
   }
+
+  /// Destino de los correos de Supabase (confirmación de cuenta, recuperación
+  /// y cambio de correo). Sin esto Supabase usa el *Site URL* del proyecto,
+  /// que suele quedar en `http://localhost:3000`.
+  String get _emailRedirectUrl => _oauthRedirectUrl;
 
   Future<void> signInWithGoogle() {
     return supabase.auth.signInWithOAuth(
@@ -74,7 +82,7 @@ class AuthService {
   }) {
     return supabase.auth.resetPasswordForEmail(
       email.trim(),
-      redirectTo: redirectTo,
+      redirectTo: redirectTo ?? _emailRedirectUrl,
     );
   }
 
@@ -84,7 +92,7 @@ class AuthService {
   Future<UserResponse> updateEmail(String email, {String? emailRedirectTo}) =>
       supabase.auth.updateUser(
         UserAttributes(email: email.trim()),
-        emailRedirectTo: emailRedirectTo,
+        emailRedirectTo: emailRedirectTo ?? _emailRedirectUrl,
       );
 
   Future<Map<String, dynamic>?> fetchProfile(String userId) async {
@@ -126,8 +134,7 @@ class AuthService {
     String userId,
     Uint8List bytes, {
     required String extension,
-  }) =>
-      _storage.uploadAvatar(userId, bytes, extension: extension);
+  }) => _storage.uploadAvatar(userId, bytes, extension: extension);
 
   /// Resuelve el valor guardado en profile_image_url a una URL mostrable.
   /// El bucket de avatares es público: los paths se convierten a URL pública
