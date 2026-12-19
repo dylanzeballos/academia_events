@@ -48,12 +48,6 @@ class _OrganizationVipPlanViewState
     if (_loaded) return;
     _loaded = true;
     if (config == null) return;
-    _nameCtrl.text = (config['name'] as String?) ?? '';
-    _descCtrl.text = (config['description'] as String?) ?? '';
-    final rawPrice = (config['price'] ?? config['price_monthly']) as num?;
-    _priceCtrl.text = rawPrice?.toString() ?? '';
-    final rawSessions = config['sessions_count'] as num?;
-    _sessionsCtrl.text = rawSessions?.toString() ?? '';
     _includeAll = config['includes_all_classes'] as bool? ?? true;
     _active = config['is_active'] as bool? ?? true;
     final relations =
