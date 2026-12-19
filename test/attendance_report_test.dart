@@ -26,82 +26,84 @@ num _number(Sheet sheet, int col, int row) {
 }
 
 ClassAttendanceData _sampleData() => ClassAttendanceData.fromJson({
-      'capacity': 20,
-      'enrolled': 2,
-      'class_title': 'Salsa',
-      'price': 150,
-      'currency': 'BOB',
-      'sessions': [
+  'capacity': 20,
+  'enrolled': 2,
+  'class_title': 'Salsa',
+  'price': 150,
+  'currency': 'BOB',
+  'sessions': [
+    {
+      'session_id': 's1',
+      'session_date': '2026-10-01',
+      'start_at': '2026-10-01T19:00:00Z',
+      'end_at': '2026-10-01T20:00:00Z',
+      'status': 'completed',
+      'present': 1,
+      'late': 0,
+      'absent': 0,
+      'pending': 1,
+    },
+    {
+      'session_id': 's2',
+      'session_date': '2026-10-03',
+      'start_at': '2026-10-03T19:00:00Z',
+      'end_at': '2026-10-03T20:00:00Z',
+      'status': 'completed',
+      'present': 1,
+      'late': 0,
+      'absent': 0,
+      'pending': 1,
+    },
+  ],
+  'students': [
+    {
+      'enrollment_id': 'e1',
+      'user_id': 'u1',
+      'first_name': 'Ariel',
+      'last_name': 'Jaldin',
+      'enrollment_status': 'active',
+      'sessions_attended': 2,
+      'sessions_total': 2,
+      'last_attendance_status': 'present',
+      'last_check_in_time': '2026-10-03T19:06:00Z',
+      'income': 150,
+      'attendance': [
         {
           'session_id': 's1',
           'session_date': '2026-10-01',
-          'start_at': '2026-10-01T19:00:00Z',
-          'end_at': '2026-10-01T20:00:00Z',
-          'status': 'completed',
-          'present': 1,
-          'late': 0,
-          'absent': 0,
-          'pending': 1,
+          'status': 'present',
+          'recorded_at': '2026-10-01T19:05:00Z',
         },
         {
           'session_id': 's2',
           'session_date': '2026-10-03',
-          'start_at': '2026-10-03T19:00:00Z',
-          'end_at': '2026-10-03T20:00:00Z',
-          'status': 'completed',
-          'present': 1,
-          'late': 0,
-          'absent': 0,
-          'pending': 1,
+          'status': 'present',
+          'recorded_at': '2026-10-03T19:06:00Z',
         },
       ],
-      'students': [
+    },
+    {
+      'enrollment_id': 'e2',
+      'user_id': 'u2',
+      'first_name': 'Iver',
+      'last_name': 'Coaquira',
+      'enrollment_status': 'pending',
+      'sessions_attended': 1,
+      'sessions_total': 2,
+      'last_attendance_status': 'late',
+      'last_check_in_time': '2026-10-01T19:20:00Z',
+      'income': 150,
+      'attendance': [
         {
-          'enrollment_id': 'e1',
-          'user_id': 'u1',
-          'first_name': 'Ariel',
-          'last_name': 'Jaldin',
-          'enrollment_status': 'active',
-          'sessions_attended': 2,
-          'sessions_total': 2,
-          'last_attendance_status': 'present',
-          'last_check_in_time': '2026-10-03T19:06:00Z',
-          'attendance': [
-            {
-              'session_id': 's1',
-              'session_date': '2026-10-01',
-              'status': 'present',
-              'recorded_at': '2026-10-01T19:05:00Z',
-            },
-            {
-              'session_id': 's2',
-              'session_date': '2026-10-03',
-              'status': 'present',
-              'recorded_at': '2026-10-03T19:06:00Z',
-            },
-          ],
-        },
-        {
-          'enrollment_id': 'e2',
-          'user_id': 'u2',
-          'first_name': 'Iver',
-          'last_name': 'Coaquira',
-          'enrollment_status': 'pending',
-          'sessions_attended': 1,
-          'sessions_total': 2,
-          'last_attendance_status': 'late',
-          'last_check_in_time': '2026-10-01T19:20:00Z',
-          'attendance': [
-            {
-              'session_id': 's1',
-              'session_date': '2026-10-01',
-              'status': 'late',
-              'recorded_at': '2026-10-01T19:20:00Z',
-            },
-          ],
+          'session_id': 's1',
+          'session_date': '2026-10-01',
+          'status': 'late',
+          'recorded_at': '2026-10-01T19:20:00Z',
         },
       ],
-    });
+    },
+  ],
+});
 
 void main() {
   group('ClassAttendanceExporter informe mensual', () {
@@ -125,7 +127,7 @@ void main() {
       expect(_text(sheet, 5, 1), '2 CHECK-IN');
       expect(_text(sheet, 6, 1), 'INGRESO ECONOMICO');
 
-      // Primera fila de datos: Ariel, activo, 2/2, ingreso 150.
+      // Primera fila de datos: Ariel, activo, 2/2, ingreso segun lo pagado.
       expect(_text(sheet, 0, 2), 'Ariel Jaldin');
       expect(_text(sheet, 1, 2), 'ACTIVO');
       expect(_number(sheet, 2, 2), 2);
@@ -140,7 +142,7 @@ void main() {
       expect(_number(sheet, 3, 3), 1);
       expect(_text(sheet, 4, 3), contains('/'));
       expect(_text(sheet, 5, 3), '');
-      expect(_number(sheet, 6, 3), 75);
+      expect(_number(sheet, 6, 3), 150);
     });
   });
 
@@ -156,10 +158,9 @@ void main() {
 
       expect(_text(sheet, 0, 1), 'NOMBRES');
       expect(_text(sheet, 5, 1), 'INGRESO ECONOMICO');
-      // Ariel asistio: ingreso = 150/2 = 75.
-      expect(_number(sheet, 5, 2), 75);
-      // Iver asistio (tarde): 75.
-      expect(_number(sheet, 5, 3), 75);
+      // El ingreso es lo pagado por el pase, no depende de la asistencia.
+      expect(_number(sheet, 5, 2), 150);
+      expect(_number(sheet, 5, 3), 150);
     });
   });
 
@@ -179,7 +180,10 @@ void main() {
           'check_in_time': '2026-10-01T21:30:00Z',
         }),
       ];
-      final excel = EventAttendanceExporter.buildExcel(attendees, 'El mejor social');
+      final excel = EventAttendanceExporter.buildExcel(
+        attendees,
+        'El mejor social',
+      );
       final sheet = excel['Informe'];
 
       expect(_text(sheet, 0, 1), 'NOMBRE');
@@ -195,35 +199,68 @@ void main() {
       final data = VipAttendanceData.fromJson({
         'month_start': '2026-10-01',
         'classes': [
-          {'id': 'c1', 'title': 'Bachata', 'price': 200, 'currency': 'BOB', 'sessions': 10},
-          {'id': 'c2', 'title': 'Salsa', 'price': 150, 'currency': 'BOB', 'sessions': 10},
+          {
+            'id': 'c1',
+            'title': 'Bachata',
+            'price': 200,
+            'currency': 'BOB',
+            'sessions': 10,
+          },
+          {
+            'id': 'c2',
+            'title': 'Salsa',
+            'price': 150,
+            'currency': 'BOB',
+            'sessions': 10,
+          },
         ],
         'students': [
-          {'user_id': 'u1', 'first_name': 'Ariel', 'last_name': 'Jaldin'},
-          {'user_id': 'u2', 'first_name': 'Iver', 'last_name': 'Coaquira'},
+          {
+            'user_id': 'u1',
+            'first_name': 'Ariel',
+            'last_name': 'Jaldin',
+            'income': 200,
+          },
+          {
+            'user_id': 'u2',
+            'first_name': 'Iver',
+            'last_name': 'Coaquira',
+            'income': 200,
+          },
         ],
         'marks': [
-          {'user_id': 'u1', 'class_id': 'c1', 'recorded_at': '2026-10-02T19:05:00Z'},
-          {'user_id': 'u1', 'class_id': 'c2', 'recorded_at': '2026-10-03T19:05:00Z'},
+          {
+            'user_id': 'u1',
+            'class_id': 'c1',
+            'recorded_at': '2026-10-02T19:05:00Z',
+          },
+          {
+            'user_id': 'u1',
+            'class_id': 'c2',
+            'recorded_at': '2026-10-03T19:05:00Z',
+          },
         ],
       });
       final excel = VipAttendanceExporter.buildExcel(data);
       final sheet = excel['Informe VIP'];
 
-      expect(_text(sheet, 0, 0), contains('INFORME DE SESION VIP MES OCTUBRE 2026'));
+      expect(
+        _text(sheet, 0, 0),
+        contains('INFORME DE SESION VIP MES OCTUBRE 2026'),
+      );
       expect(_text(sheet, 0, 1), 'NOMBRES');
       expect(_text(sheet, 4, 1), 'BACHATA');
       expect(_text(sheet, 5, 1), 'SALSA');
       expect(_text(sheet, 6, 1), 'INGRESO ECONOMICO');
 
-      // Ariel: 2 clases asistidas, ingreso 200/10 + 150/10 = 35.
+      // Ariel: 2 clases asistidas, ingreso = precio del Pase VIP pagado.
       expect(_text(sheet, 0, 2), 'Ariel Jaldin');
       expect(_number(sheet, 3, 2), 2);
-      expect(_number(sheet, 6, 2), 35);
+      expect(_number(sheet, 6, 2), 200);
 
-      // Iver: sin check-in.
+      // Iver: sin check-in, pero igual pago su Pase VIP.
       expect(_number(sheet, 3, 3), 0);
-      expect(_number(sheet, 6, 3), 0);
+      expect(_number(sheet, 6, 3), 200);
     });
   });
 }

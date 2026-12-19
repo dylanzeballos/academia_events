@@ -56,7 +56,6 @@ class ClassAttendanceExporter {
     ];
     ExcelReportHelpers.writeHeader(sheet, 1, headers);
 
-    final perSession = _perSessionValue(data.price, sessions.length);
     var row = 2;
     for (final student in data.students) {
       var col = 0;
@@ -82,12 +81,7 @@ class ClassAttendanceExporter {
                 ),
         );
       }
-      ExcelReportHelpers.setNumber(
-        sheet,
-        row,
-        col,
-        _round(perSession * student.attendedCount),
-      );
+      ExcelReportHelpers.setNumber(sheet, row, col, _round(student.income));
       row++;
     }
 
@@ -108,7 +102,7 @@ class ClassAttendanceExporter {
     await _share(
       excel,
       'Informe_Sesion_${ExcelReportHelpers.sanitize(classTitle)}'
-      '_${ExcelReportHelpers.sanitize(ExcelReportHelpers.formatDate(session.sessionDate))}.xlsx',
+          '_${ExcelReportHelpers.sanitize(ExcelReportHelpers.formatDate(session.sessionDate))}.xlsx',
       'Informe de sesión de $classTitle',
     );
   }
@@ -145,7 +139,6 @@ class ClassAttendanceExporter {
     ]);
 
     final totalSessions = data.sessions.length;
-    final perSession = _perSessionValue(data.price, totalSessions);
     var row = 2;
     for (final student in data.students) {
       final record = student.recordForSession(session.sessionId);
@@ -169,12 +162,7 @@ class ClassAttendanceExporter {
                 record.recordedAt ?? record.sessionDate,
               ),
       );
-      ExcelReportHelpers.setNumber(
-        sheet,
-        row,
-        col,
-        record?.isAttended == true ? _round(perSession) : 0,
-      );
+      ExcelReportHelpers.setNumber(sheet, row, col, _round(student.income));
       row++;
     }
 
@@ -208,13 +196,7 @@ class ClassAttendanceExporter {
     sheet.setColumnWidth(4 + sessionCount, 18);
   }
 
-  static double _perSessionValue(double? price, int sessions) {
-    if (price == null || price <= 0 || sessions <= 0) return 0;
-    return price / sessions;
-  }
-
-  static double _round(num value) =>
-      double.parse(value.toStringAsFixed(2));
+  static double _round(num value) => double.parse(value.toStringAsFixed(2));
 
   static Future<void> _share(Excel excel, String fileName, String text) async {
     final bytes = excel.encode();
@@ -230,14 +212,14 @@ class ClassAttendanceExporter {
   }
 
   static String _enrollmentLabel(String status) => switch (status) {
-        'active' => 'ACTIVO',
-        'approved' => 'APROBADO',
-        'pending' => 'PENDIENTE',
-        'cancelled' => 'CANCELADO',
-        'rejected' => 'RECHAZADO',
-        'completed' => 'COMPLETADO',
-        _ => DisplayLabels.status(status).toUpperCase(),
-      };
+    'active' => 'ACTIVO',
+    'approved' => 'APROBADO',
+    'pending' => 'PENDIENTE',
+    'cancelled' => 'CANCELADO',
+    'rejected' => 'RECHAZADO',
+    'completed' => 'COMPLETADO',
+    _ => DisplayLabels.status(status).toUpperCase(),
+  };
 }
 
 class AttendanceExportException implements Exception {

@@ -43,10 +43,7 @@ class VipAttendanceExporter {
     );
     await file.writeAsBytes(bytes);
     await SharePlus.instance.share(
-      ShareParams(
-        files: [XFile(file.path)],
-        text: 'Informe VIP mensual',
-      ),
+      ShareParams(files: [XFile(file.path)], text: 'Informe VIP mensual'),
     );
   }
 
@@ -63,8 +60,7 @@ class VipAttendanceExporter {
     }
 
     final columns = 4 + classes.length + 1;
-    final title =
-        'INFORME DE SESIÓN VIP MES ${_monthLabel(data.monthStart)}';
+    final title = 'INFORME DE SESIÓN VIP MES ${_monthLabel(data.monthStart)}';
     ExcelReportHelpers.writeTitle(sheet, title, columns);
 
     final headers = <String>[
@@ -98,12 +94,7 @@ class VipAttendanceExporter {
           mark == null ? '' : ExcelReportHelpers.formatDateTime(mark),
         );
       }
-      ExcelReportHelpers.setNumber(
-        sheet,
-        row,
-        col,
-        data.incomeFor(student.userId),
-      );
+      ExcelReportHelpers.setNumber(sheet, row, col, student.income);
       row++;
     }
 

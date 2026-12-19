@@ -47,24 +47,6 @@ class VipAttendanceData {
   int attendedClasses(String userId) {
     return marks.where((m) => m.userId == userId).length;
   }
-
-  /// Ingreso correspondiente al estudiante: precio de cada clase asistida
-  /// repartido entre sus sesiones totales.
-  double incomeFor(String userId) {
-    var total = 0.0;
-    for (final mark in marks.where((m) => m.userId == userId)) {
-      final klass = _classById(mark.classId);
-      total += klass?.perSessionValue ?? 0;
-    }
-    return double.parse(total.toStringAsFixed(2));
-  }
-
-  VipClass? _classById(String id) {
-    for (final c in classes) {
-      if (c.id == id) return c;
-    }
-    return null;
-  }
 }
 
 class VipClass {
@@ -82,9 +64,6 @@ class VipClass {
   final String currency;
   final int sessions;
 
-  double get perSessionValue =>
-      (price <= 0 || sessions <= 0) ? 0 : price / sessions;
-
   factory VipClass.fromJson(Map<String, dynamic> json) {
     return VipClass(
       id: json['id'] as String? ?? '',
@@ -101,11 +80,15 @@ class VipStudent {
     required this.userId,
     required this.firstName,
     required this.lastName,
+    this.income = 0,
   });
 
   final String userId;
   final String firstName;
   final String lastName;
+
+  /// Precio pagado por el Pase VIP vigente en el mes.
+  final double income;
 
   String get fullName => '$firstName $lastName'.trim();
 
@@ -114,6 +97,7 @@ class VipStudent {
       userId: json['user_id'] as String? ?? '',
       firstName: json['first_name'] as String? ?? '',
       lastName: json['last_name'] as String? ?? '',
+      income: (json['income'] as num?)?.toDouble() ?? 0,
     );
   }
 }

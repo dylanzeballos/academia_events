@@ -98,6 +98,7 @@ class ClassStudent {
     required this.sessionsTotal,
     required this.lastAttendanceStatus,
     required this.lastCheckInTime,
+    this.income = 0,
     this.attendance = const [],
   });
 
@@ -110,6 +111,9 @@ class ClassStudent {
   final int sessionsTotal;
   final String? lastAttendanceStatus;
   final DateTime? lastCheckInTime;
+
+  /// Total pagado por pases de la clase (no depende de la asistencia).
+  final double income;
   final List<StudentSessionAttendance> attendance;
 
   String get fullName => '$firstName $lastName'.trim();
@@ -130,6 +134,7 @@ class ClassStudent {
       lastCheckInTime: json['last_check_in_time'] != null
           ? DateTime.tryParse(json['last_check_in_time'] as String)?.toLocal()
           : null,
+      income: (json['income'] as num?)?.toDouble() ?? 0,
       attendance: [
         for (final a in (json['attendance'] as List? ?? const []))
           StudentSessionAttendance.fromJson(
