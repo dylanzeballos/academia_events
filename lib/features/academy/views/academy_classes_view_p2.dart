@@ -75,6 +75,9 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
     final legendEntries = entriesAsync.value ?? const <OrgScheduleEntry>[];
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+    // La leyenda (publicadas / borradores) solo se ve en vertical; ahí va el
+    // botón. En horizontal pasa a la barra superior.
+    final legendVisible = legendEntries.isNotEmpty && !isLandscape;
 
     return PopScope<void>(
       canPop: false,
@@ -96,6 +99,16 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
             ),
           ),
           actions: [
+            if (canManage && !legendVisible)
+              IconButton.filled(
+                tooltip: 'Nueva clase',
+                icon: const Icon(Icons.add_rounded, size: 22),
+                style: IconButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                ),
+                onPressed: _openCreateClass,
+              ),
             if (isAdmin)
               IconButton(
                 tooltip: 'Configurar Pase VIP',
@@ -121,11 +134,20 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
               },
             ),
           ],
-          bottom: legendEntries.isEmpty || isLandscape
+          bottom: !legendVisible
               ? null
               : PreferredSize(
-                  preferredSize: const Size.fromHeight(38),
-                  child: _ScheduleLegend(entries: legendEntries),
+                  preferredSize: const Size.fromHeight(40),
+                  child: Row(
+                    children: [
+                      Expanded(child: _ScheduleLegend(entries: legendEntries)),
+                      if (canManage)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16),
+                          child: _NewClassPill(onPressed: _openCreateClass),
+                        ),
+                    ],
+                  ),
                 ),
         ),
         body: SafeArea(
@@ -207,16 +229,6 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
             },
           ),
         ),
-        floatingActionButton: canManage
-            ? FloatingActionButton.extended(
-                tooltip: 'Crear una clase nueva',
-                onPressed: _openCreateClass,
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.onPrimary,
-                icon: const Icon(Icons.add_rounded, size: 20),
-                label: const Text('Nueva clase'),
-              )
-            : null,
       ),
     );
   }
@@ -282,6 +294,48 @@ class _AcademyClassesViewState extends ConsumerState<AcademyClassesView> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewClassPill extends StatelessWidget {
+  const _NewClassPill({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: 'Crear una clase nueva',
+      child: Material(
+        color: AppColors.primary.withValues(alpha: 0.16),
+        shape: StadiumBorder(
+          side: BorderSide(color: AppColors.primary.withValues(alpha: 0.7)),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onPressed,
+          child: const Padding(
+            padding: EdgeInsets.fromLTRB(8, 5, 12, 5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add_rounded, size: 16, color: AppColors.primary),
+                SizedBox(width: 4),
+                Text(
+                  'Nueva clase',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
