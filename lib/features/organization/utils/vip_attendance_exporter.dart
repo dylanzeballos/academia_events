@@ -11,7 +11,7 @@ import '../../../data/models/vip_attendance_model.dart';
 /// Genera el informe VIP mensual de la academia con el formato del Excel
 /// demostrativo:
 ///   NOMBRES · ESTADO DE INSCRIPCION · TOTAL DE SESIONES · SESIONES ASISTIDAS ·
-///   una columna por clase · INGRESO ECONOMICO.
+///   SESIONES RESTANTES · una columna por clase · INGRESO ECONOMICO.
 class VipAttendanceExporter {
   VipAttendanceExporter._();
 
@@ -59,7 +59,7 @@ class VipAttendanceExporter {
       excel.delete(defaultSheet);
     }
 
-    final columns = 4 + classes.length + 1;
+    final columns = 5 + classes.length + 1;
     final title = 'INFORME DE SESIÓN VIP MES ${_monthLabel(data.monthStart)}';
     ExcelReportHelpers.writeTitle(sheet, title, columns);
 
@@ -68,6 +68,7 @@ class VipAttendanceExporter {
       'ESTADO DE INSCRIPCION',
       'TOTAL DE SESIONES',
       'SESIONES ASISTIDAS',
+      'SESIONES RESTANTES',
       for (final c in classes) c.title.toUpperCase(),
       'INGRESO ECONOMICO',
     ];
@@ -78,20 +79,20 @@ class VipAttendanceExporter {
       var col = 0;
       ExcelReportHelpers.setText(sheet, row, col++, student.fullName);
       ExcelReportHelpers.setText(sheet, row, col++, 'VIP');
-      ExcelReportHelpers.setNumber(sheet, row, col++, classes.length);
+      ExcelReportHelpers.setNumber(sheet, row, col++, student.sessionsTotal);
+      ExcelReportHelpers.setNumber(sheet, row, col++, student.sessionsAttended);
       ExcelReportHelpers.setNumber(
         sheet,
         row,
         col++,
-        data.attendedClasses(student.userId),
+        student.sessionsRemaining,
       );
       for (final klass in classes) {
-        final mark = data.markFor(student.userId, klass.id);
-        ExcelReportHelpers.setText(
+        ExcelReportHelpers.setNumber(
           sheet,
           row,
           col++,
-          mark == null ? '' : ExcelReportHelpers.formatDateTime(mark),
+          data.attendedInClass(student.userId, klass.id),
         );
       }
       ExcelReportHelpers.setNumber(sheet, row, col, student.income);
@@ -102,10 +103,11 @@ class VipAttendanceExporter {
     sheet.setColumnWidth(1, 18);
     sheet.setColumnWidth(2, 16);
     sheet.setColumnWidth(3, 18);
+    sheet.setColumnWidth(4, 18);
     for (var i = 0; i < classes.length; i++) {
-      sheet.setColumnWidth(4 + i, 20);
+      sheet.setColumnWidth(5 + i, 18);
     }
-    sheet.setColumnWidth(4 + classes.length, 18);
+    sheet.setColumnWidth(5 + classes.length, 18);
 
     return excel;
   }

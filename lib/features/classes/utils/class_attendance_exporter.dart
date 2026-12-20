@@ -117,7 +117,7 @@ class ClassAttendanceExporter {
     final sheet = excel[sheetName];
     _removeDefaultSheet(excel, sheetName);
 
-    const columns = 6;
+    const columns = 5;
     final hours = ExcelReportHelpers.formatRange(
       session.startAt,
       session.endAt,
@@ -132,13 +132,11 @@ class ClassAttendanceExporter {
     ExcelReportHelpers.writeHeader(sheet, 1, const [
       'NOMBRES',
       'ESTADO DE INSCRIPCION',
-      'TOTAL DE SESIONES',
-      'SESIONES ASISTIDAS',
+      'ASISTENCIA',
       'CHECK-IN',
       'INGRESO ECONOMICO',
     ]);
 
-    final totalSessions = data.sessions.length;
     var row = 2;
     for (final student in data.students) {
       final record = student.recordForSession(session.sessionId);
@@ -150,17 +148,21 @@ class ClassAttendanceExporter {
         col++,
         _enrollmentLabel(student.enrollmentStatus),
       );
-      ExcelReportHelpers.setNumber(sheet, row, col++, totalSessions);
-      ExcelReportHelpers.setNumber(sheet, row, col++, student.attendedCount);
       ExcelReportHelpers.setText(
         sheet,
         row,
         col++,
-        record == null
-            ? ''
-            : ExcelReportHelpers.formatDateTime(
+        _attendanceLabel(record?.status),
+      );
+      ExcelReportHelpers.setText(
+        sheet,
+        row,
+        col++,
+        record != null && record.isAttended
+            ? ExcelReportHelpers.formatDateTime(
                 record.recordedAt ?? record.sessionDate,
-              ),
+              )
+            : '',
       );
       ExcelReportHelpers.setNumber(sheet, row, col, _round(student.income));
       row++;
@@ -168,10 +170,9 @@ class ClassAttendanceExporter {
 
     sheet.setColumnWidth(0, 22);
     sheet.setColumnWidth(1, 20);
-    sheet.setColumnWidth(2, 16);
+    sheet.setColumnWidth(2, 14);
     sheet.setColumnWidth(3, 18);
     sheet.setColumnWidth(4, 18);
-    sheet.setColumnWidth(5, 18);
 
     return excel;
   }
@@ -219,6 +220,13 @@ class ClassAttendanceExporter {
     'rejected' => 'RECHAZADO',
     'completed' => 'COMPLETADO',
     _ => DisplayLabels.status(status).toUpperCase(),
+  };
+
+  static String _attendanceLabel(String? status) => switch (status) {
+    'present' => 'PRESENTE',
+    'late' => 'TARDE',
+    'absent' => 'AUSENTE',
+    _ => 'PENDIENTE',
   };
 }
 

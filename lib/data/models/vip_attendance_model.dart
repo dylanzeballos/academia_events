@@ -1,7 +1,7 @@
 /// Datos del informe VIP mensual (espejo del RPC `fetch_org_vip_attendance`).
 ///
-/// Un estudiante es VIP si tiene un pase de clase activo vigente en el mes. El
-/// informe cruza a los estudiantes VIP con las clases incluidas del mes.
+/// Un estudiante es VIP si tiene un Pase VIP vigente en el mes. El informe
+/// cuenta las sesiones asistidas en cualquier clase incluida en su pase.
 class VipAttendanceData {
   const VipAttendanceData({
     required this.monthStart,
@@ -35,17 +35,11 @@ class VipAttendanceData {
     );
   }
 
-  /// Fecha/hora del check-in del estudiante en una clase, si existe.
-  DateTime? markFor(String userId, String classId) {
-    for (final m in marks) {
-      if (m.userId == userId && m.classId == classId) return m.recordedAt;
-    }
-    return null;
-  }
-
-  /// Número de clases incluidas en las que el estudiante hizo check-in.
-  int attendedClasses(String userId) {
-    return marks.where((m) => m.userId == userId).length;
+  /// Cantidad de check-ins del estudiante en una clase incluida en su pase.
+  int attendedInClass(String userId, String classId) {
+    return marks
+        .where((m) => m.userId == userId && m.classId == classId)
+        .length;
   }
 }
 
@@ -81,7 +75,14 @@ class VipStudent {
     required this.firstName,
     required this.lastName,
     this.income = 0,
-  });
+    this.sessionsTotal = 0,
+    this.sessionsAttended = 0,
+    int? sessionsRemaining,
+  }) : sessionsRemaining =
+           sessionsRemaining ??
+           (sessionsTotal - sessionsAttended > 0
+               ? sessionsTotal - sessionsAttended
+               : 0);
 
   final String userId;
   final String firstName;
@@ -90,14 +91,30 @@ class VipStudent {
   /// Precio pagado por el Pase VIP vigente en el mes.
   final double income;
 
+  /// Sesiones compradas con el Pase VIP.
+  final int sessionsTotal;
+
+  /// Sesiones asistidas (presente o tarde) en clases incluidas en el pase.
+  final int sessionsAttended;
+
+  /// Sesiones que todavía le quedan del pase.
+  final int sessionsRemaining;
+
   String get fullName => '$firstName $lastName'.trim();
 
   factory VipStudent.fromJson(Map<String, dynamic> json) {
+    final total = (json['sessions_total'] as num?)?.toInt() ?? 0;
+    final attended = (json['sessions_attended'] as num?)?.toInt() ?? 0;
+    final remaining = (json['sessions_remaining'] as num?)?.toInt();
     return VipStudent(
       userId: json['user_id'] as String? ?? '',
       firstName: json['first_name'] as String? ?? '',
       lastName: json['last_name'] as String? ?? '',
       income: (json['income'] as num?)?.toDouble() ?? 0,
+      sessionsTotal: total,
+      sessionsAttended: attended,
+      sessionsRemaining:
+          remaining ?? (total - attended > 0 ? total - attended : 0),
     );
   }
 }
@@ -107,11 +124,13 @@ class VipMark {
     required this.userId,
     required this.classId,
     required this.recordedAt,
+    this.sessionDate,
   });
 
   final String userId;
   final String classId;
   final DateTime? recordedAt;
+  final DateTime? sessionDate;
 
   factory VipMark.fromJson(Map<String, dynamic> json) {
     return VipMark(
@@ -119,6 +138,9 @@ class VipMark {
       classId: json['class_id'] as String? ?? '',
       recordedAt: json['recorded_at'] != null
           ? DateTime.tryParse(json['recorded_at'] as String)?.toLocal()
+          : null,
+      sessionDate: json['session_date'] != null
+          ? DateTime.tryParse(json['session_date'] as String)
           : null,
     );
   }

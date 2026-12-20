@@ -157,10 +157,18 @@ void main() {
       final sheet = excel['Informe sesion'];
 
       expect(_text(sheet, 0, 1), 'NOMBRES');
-      expect(_text(sheet, 5, 1), 'INGRESO ECONOMICO');
-      // El ingreso es lo pagado por el pase, no depende de la asistencia.
-      expect(_number(sheet, 5, 2), 150);
-      expect(_number(sheet, 5, 3), 150);
+      expect(_text(sheet, 1, 1), 'ESTADO DE INSCRIPCION');
+      expect(_text(sheet, 2, 1), 'ASISTENCIA');
+      expect(_text(sheet, 3, 1), 'CHECK-IN');
+      expect(_text(sheet, 4, 1), 'INGRESO ECONOMICO');
+      // Ariel asistio: presente.
+      expect(_text(sheet, 2, 2), 'PRESENTE');
+      expect(_text(sheet, 3, 2), contains('/'));
+      expect(_number(sheet, 4, 2), 150);
+      // Iver asistio: tarde.
+      expect(_text(sheet, 2, 3), 'TARDE');
+      expect(_text(sheet, 3, 3), contains('/'));
+      expect(_number(sheet, 4, 3), 150);
     });
   });
 
@@ -220,25 +228,33 @@ void main() {
             'first_name': 'Ariel',
             'last_name': 'Jaldin',
             'income': 200,
+            'sessions_total': 20,
+            'sessions_attended': 7,
+            'sessions_remaining': 13,
           },
           {
             'user_id': 'u2',
             'first_name': 'Iver',
             'last_name': 'Coaquira',
             'income': 200,
+            'sessions_total': 20,
+            'sessions_attended': 5,
+            'sessions_remaining': 15,
           },
         ],
         'marks': [
-          {
-            'user_id': 'u1',
-            'class_id': 'c1',
-            'recorded_at': '2026-10-02T19:05:00Z',
-          },
-          {
-            'user_id': 'u1',
-            'class_id': 'c2',
-            'recorded_at': '2026-10-03T19:05:00Z',
-          },
+          for (var i = 0; i < 7; i++)
+            {
+              'user_id': 'u1',
+              'class_id': i < 3 ? 'c1' : 'c2',
+              'recorded_at': '2026-10-02T19:05:00Z',
+            },
+          for (var i = 0; i < 5; i++)
+            {
+              'user_id': 'u2',
+              'class_id': i < 2 ? 'c1' : 'c2',
+              'recorded_at': '2026-10-02T19:05:00Z',
+            },
         ],
       });
       final excel = VipAttendanceExporter.buildExcel(data);
@@ -249,18 +265,29 @@ void main() {
         contains('INFORME DE SESION VIP MES OCTUBRE 2026'),
       );
       expect(_text(sheet, 0, 1), 'NOMBRES');
-      expect(_text(sheet, 4, 1), 'BACHATA');
-      expect(_text(sheet, 5, 1), 'SALSA');
-      expect(_text(sheet, 6, 1), 'INGRESO ECONOMICO');
+      expect(_text(sheet, 2, 1), 'TOTAL DE SESIONES');
+      expect(_text(sheet, 3, 1), 'SESIONES ASISTIDAS');
+      expect(_text(sheet, 4, 1), 'SESIONES RESTANTES');
+      expect(_text(sheet, 5, 1), 'BACHATA');
+      expect(_text(sheet, 6, 1), 'SALSA');
+      expect(_text(sheet, 7, 1), 'INGRESO ECONOMICO');
 
-      // Ariel: 2 clases asistidas, ingreso = precio del Pase VIP pagado.
+      // Ariel: 7 de 20 sesiones asistidas, quedan 13.
       expect(_text(sheet, 0, 2), 'Ariel Jaldin');
-      expect(_number(sheet, 3, 2), 2);
-      expect(_number(sheet, 6, 2), 200);
+      expect(_number(sheet, 2, 2), 20);
+      expect(_number(sheet, 3, 2), 7);
+      expect(_number(sheet, 4, 2), 13);
+      expect(_number(sheet, 5, 2), 3);
+      expect(_number(sheet, 6, 2), 4);
+      expect(_number(sheet, 7, 2), 200);
 
-      // Iver: sin check-in, pero igual pago su Pase VIP.
-      expect(_number(sheet, 3, 3), 0);
-      expect(_number(sheet, 6, 3), 200);
+      // Iver: 5 de 20 sesiones asistidas, quedan 15.
+      expect(_number(sheet, 2, 3), 20);
+      expect(_number(sheet, 3, 3), 5);
+      expect(_number(sheet, 4, 3), 15);
+      expect(_number(sheet, 5, 3), 2);
+      expect(_number(sheet, 6, 3), 3);
+      expect(_number(sheet, 7, 3), 200);
     });
   });
 }
