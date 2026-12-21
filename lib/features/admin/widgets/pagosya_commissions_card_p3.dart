@@ -75,9 +75,21 @@ class _InvoiceRow extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Base ${_money(invoice.baseAmount, invoice.currency)} · '
-            '${_percent(invoice.commissionPercent)} %',
+            'Ventas confirmadas: ${_money(invoice.baseAmount, invoice.currency)} '
+            '(ventas de clases ${_money(invoice.baseClasses, invoice.currency)} + '
+            'entradas de eventos ${_money(invoice.baseEventSales, invoice.currency)})',
             style: TextStyle(color: context.textMuted, fontSize: 11),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Cálculo: ${_money(invoice.baseAmount, invoice.currency)} × '
+            '${_percent(invoice.commissionPercent)} % = '
+            '${_money(invoice.amount, invoice.currency)}',
+            style: TextStyle(
+              color: context.textOnBg,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
           ),
           const SizedBox(height: 8),
           if (busy)

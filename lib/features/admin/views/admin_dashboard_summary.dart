@@ -72,7 +72,7 @@ class _DashboardSummary extends StatelessWidget {
                       : '$dueCommissions academias deben comisión',
                   message:
                       'Revisa las facturas de la comisión de Beat Dance y genera '
-                      'el QR de pago en el panel de PagosYa.',
+                      'el QR de pago en el panel de cobros.',
                 ),
                 const SizedBox(height: 8),
                 Align(

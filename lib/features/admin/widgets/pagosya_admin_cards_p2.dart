@@ -82,23 +82,84 @@ class PagosyaPlatformCommissionCard extends StatelessWidget {
     super.key,
     required this.busy,
     required this.onOpen,
+    this.ratePercent,
+    this.brandingMode,
+    this.overdueAmount,
+    this.blockReason,
+    this.checkoutAllowed,
   });
 
   final bool busy;
   final VoidCallback onOpen;
+  final double? ratePercent;
+  final String? brandingMode;
+  final double? overdueAmount;
+  final String? blockReason;
+  final bool? checkoutAllowed;
+
+  String get _rateLabel {
+    final rate = ratePercent;
+    if (rate == null) return 'según el modo configurado en la pasarela';
+    final value = rate == rate.roundToDouble()
+        ? rate.toStringAsFixed(0)
+        : rate.toString();
+    final mode = brandingMode == 'white_label' ? 'White Label' : 'Embedded';
+    return '$value % · $mode';
+  }
 
   @override
   Widget build(BuildContext context) {
+    final overdue = overdueAmount ?? 0;
+    final blocked = checkoutAllowed == false || overdue > 0;
+    final reasonLabel = pagosyaBlockReasonLabel(blockReason);
+
     return AppSectionCard(
-      title: 'Comisión PagosYa · plataforma',
+      title: 'Comisión de la pasarela · plataforma',
       icon: Icons.receipt_long_outlined,
       children: [
         Text(
-          'PagosYa cobra su comisión por los cobros de membresías y '
-          'publicación de eventos sobre la cuenta de la plataforma. Abrilo '
-          'para ver el ciclo, la deuda y pagar.',
+          'La pasarela de pagos cobra su comisión sobre los cobros de la '
+          'plataforma (membresías, publicación de eventos y comisiones cobradas '
+          'por QR). Tasa vigente: $_rateLabel. Abrilo para ver el ciclo, la '
+          'deuda y pagar.',
           style: TextStyle(color: context.textMuted, fontSize: 13, height: 1.4),
         ),
+        if (blocked) ...[
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.error.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.error.withValues(alpha: 0.4)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.error,
+                  size: 18,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    overdue > 0
+                        ? 'Comisión de la pasarela vencida por '
+                              '${formatMoney(overdue, 'BOB')}. '
+                              'La pasarela bloquea nuevos QR: $reasonLabel.'
+                        : 'La pasarela está bloqueando nuevos QR: $reasonLabel.',
+                    style: TextStyle(
+                      color: context.textOnBg,
+                      fontSize: 12,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),

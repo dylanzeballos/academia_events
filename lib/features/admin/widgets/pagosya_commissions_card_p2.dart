@@ -70,7 +70,7 @@ class _PagosyaCommissionsCardState
       context,
       title: 'Marcar comisión como pagada',
       message:
-          'Usalo solo si verificaste el pago por fuera de PagosYa. '
+          'Usalo solo si verificaste el pago por fuera de la pasarela de pagos. '
           'Academia: ${invoice.organizationName}.',
       label: 'Referencia o comprobante (opcional)',
       confirmLabel: 'Continuar',
@@ -160,9 +160,10 @@ class _PagosyaCommissionsCardState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Se cobra sobre las ventas confirmadas de cada academia: pases de '
-          'clase, mensuales, VIP y entradas de eventos. El ciclo cierra el '
-          'domingo a las 00:00 y vence el lunes a las 08:00 (Bolivia).',
+          'Se cobra sobre las ventas confirmadas de cada academia: ventas de '
+          'clases (pases de sesiones, pase mensual y Pase VIP) y entradas de '
+          'eventos. El ciclo cierra el domingo a las 00:00 y vence el lunes a '
+          'las 08:00 (Bolivia).',
           style: TextStyle(
             color: context.textMuted,
             fontSize: 12.5,
@@ -281,7 +282,7 @@ class _PagosyaCommissionsCardState
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  'QR en modo White Label (sin sello de PagosYa).',
+                  'QR en modo White Label (sin sello de la pasarela).',
                   style: TextStyle(color: context.textMuted, fontSize: 11.5),
                 ),
               ),

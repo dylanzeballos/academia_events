@@ -1,7 +1,7 @@
 // lib/data/models/platform_commission_model.dart
 
 /// Factura de la comisión que una academia le debe a Beat Dance por el
-/// período semanal (membresías + publicación de eventos).
+/// período semanal (ventas confirmadas: pases/mensuales/VIP y entradas).
 class PlatformCommissionInvoice {
   const PlatformCommissionInvoice({
     required this.id,
@@ -11,6 +11,8 @@ class PlatformCommissionInvoice {
     required this.periodEnd,
     required this.currency,
     required this.baseAmount,
+    required this.baseClasses,
+    required this.baseEventSales,
     required this.commissionPercent,
     required this.amount,
     required this.status,
@@ -25,8 +27,19 @@ class PlatformCommissionInvoice {
   final DateTime? periodEnd;
   final String currency;
   final double baseAmount;
+
+  /// Ventas de clases: pases de sesiones, pase mensual y Pase VIP.
+  final double baseClasses;
+
+  /// Entradas de eventos confirmadas en el período.
+  final double baseEventSales;
+
   final double commissionPercent;
   final double amount;
+
+  /// `true` si la base coincide con pases + entradas.
+  bool get hasConsistentBreakdown =>
+      (baseClasses + baseEventSales - baseAmount).abs() < 0.005;
 
   /// `pending` | `overdue` | `paid` | `void`
   final String status;
@@ -58,6 +71,8 @@ class PlatformCommissionInvoice {
       periodEnd: DateTime.tryParse(json['period_end']?.toString() ?? ''),
       currency: json['currency']?.toString() ?? 'BOB',
       baseAmount: money(json['base_amount']),
+      baseClasses: money(json['base_classes']),
+      baseEventSales: money(json['base_event_sales']),
       commissionPercent: money(json['commission_percent']),
       amount: money(json['amount']),
       status: json['status']?.toString() ?? 'pending',

@@ -50,7 +50,7 @@ class PagosyaPlatformCard extends StatelessWidget {
       children: [
         Text(
           _registered
-              ? 'La plataforma ya está registrada como comercio en PagosYa. '
+              ? 'La plataforma ya está registrada como comercio en la pasarela de pagos. '
                     'Las membresías y publicaciones se cobran a esta cuenta.'
               : 'Registra la plataforma como comercio para cobrar membresías y '
                     'publicaciones con QR. Es un paso único y requiere la clave spk_.',
@@ -98,9 +98,8 @@ class PagosyaPlatformCard extends StatelessWidget {
           Text(
             _bankConnected
                 ? 'El banco está conectado: las membresías ya se pueden cobrar.'
-                : 'Conecta el banco para recibir el dinero de las membresías. '
-                      'Sin banco, PagosYa rechaza el cobro con '
-                      'BANK_INTEGRATION_REQUIRED.',
+                : 'Conectá el banco para recibir el dinero de las membresías. '
+                      'Sin banco, la pasarela de pagos rechaza el cobro.',
             style: TextStyle(
               color: context.textMuted,
               fontSize: 12,
@@ -249,7 +248,7 @@ class PagosyaAccountsCard extends StatelessWidget {
                   _bankChip(account['bank_status']?.toString()),
                   if (onCommissions != null)
                     IconButton(
-                      tooltip: 'Ver comisión de PagosYa',
+                      tooltip: 'Ver comisión de la pasarela',
                       icon: const Icon(Icons.percent_rounded, size: 18),
                       onPressed: () => onCommissions!(account),
                     ),

@@ -86,6 +86,26 @@ class _PlatformCommissionSectionState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
+          'Se cobra ${_percent(summary.commissionPercent)} % sobre las ventas '
+          'confirmadas del período: ventas de clases y entradas de eventos.',
+          style: TextStyle(
+            color: context.textMuted,
+            fontSize: 11.5,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Las ventas de clases incluyen pases de sesiones, pase mensual y '
+          'Pase VIP.',
+          style: TextStyle(
+            color: context.textMuted,
+            fontSize: 10.5,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
           '${summary.dueCount} '
           '${summary.dueCount == 1 ? 'comisión pendiente' : 'comisiones pendientes'}'
           ' por ${_money(summary.totalDue, summary.currency)}.',
@@ -130,9 +150,24 @@ class _PlatformCommissionSectionState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${_money(invoice.amount, invoice.currency)} · base '
-                  '${_money(invoice.baseAmount, invoice.currency)}',
+                  'Ventas confirmadas: '
+                  '${_money(invoice.baseAmount, invoice.currency)} '
+                  '(ventas de clases '
+                  '${_money(invoice.baseClasses, invoice.currency)} + '
+                  'entradas de eventos '
+                  '${_money(invoice.baseEventSales, invoice.currency)})',
                   style: TextStyle(color: context.textMuted, fontSize: 11.5),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Cálculo: ${_money(invoice.baseAmount, invoice.currency)} × '
+                  '${_percent(invoice.commissionPercent)} % = '
+                  '${_money(invoice.amount, invoice.currency)}',
+                  style: TextStyle(
+                    color: context.textOnBg,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 if (invoice.dueAt != null) ...[
                   const SizedBox(height: 2),
@@ -181,6 +216,9 @@ class _PlatformCommissionSectionState
     final lastDay = end.subtract(const Duration(days: 1));
     return 'Semana ${format.format(start)} – ${format.format(lastDay)}';
   }
+
+  String _percent(double value) =>
+      value == value.roundToDouble() ? value.toStringAsFixed(0) : '$value';
 
   String _money(double value, String currency) => formatMoney(value, currency);
 }

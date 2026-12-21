@@ -138,6 +138,11 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
     }
   }
 
+  double? _asDouble(Object? value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '');
+  }
+
   List<Map<String, dynamic>> _asList(Object? value) => (value as List? ?? [])
       .map((e) => Map<String, dynamic>.from(e as Map))
       .toList();
@@ -157,7 +162,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
 
   Future<void> _registerPlatform() => _run(() async {
     await _service.registerPlatformMerchant();
-  }, 'Plataforma registrada en PagosYa.');
+  }, 'Plataforma registrada en la pasarela de pagos.');
 
   Future<void> _connectPlatformBank() async {
     setState(() => _busy = true);
@@ -165,7 +170,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
       final result = await _service.platformBankSession();
       final url = result['url'] as String?;
       if (url == null || url.isEmpty) {
-        throw Exception('PagosYa no devolvió un enlace bancario');
+        throw Exception('La pasarela de pagos no devolvió un enlace bancario');
       }
       if (!mounted) return;
       final opened = await launchUrl(
@@ -173,7 +178,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) {
-        AppFeedback.error(context, 'No se pudo abrir PagosYa.');
+        AppFeedback.error(context, 'No se pudo abrir la pasarela de pagos.');
       }
     } catch (e) {
       if (mounted) AppFeedback.error(context, friendlyError(e));
@@ -193,7 +198,9 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
       final result = await _service.platformCommissionSession();
       final url = result['url'] as String?;
       if (url == null || url.isEmpty) {
-        throw Exception('PagosYa no devolvió un enlace de comisión');
+        throw Exception(
+          'La pasarela de pagos no devolvió un enlace de comisión',
+        );
       }
       if (!mounted) return;
       final opened = await launchUrl(
@@ -201,7 +208,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) {
-        AppFeedback.error(context, 'No se pudo abrir PagosYa.');
+        AppFeedback.error(context, 'No se pudo abrir la pasarela de pagos.');
       }
     } catch (e) {
       if (mounted) AppFeedback.error(context, friendlyError(e));
@@ -220,7 +227,9 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
       final result = await _service.adminCommissionSession(orgId);
       final url = result['url'] as String?;
       if (url == null || url.isEmpty) {
-        throw Exception('PagosYa no devolvió un enlace de comisión');
+        throw Exception(
+          'La pasarela de pagos no devolvió un enlace de comisión',
+        );
       }
       if (!mounted) return;
       final opened = await launchUrl(
@@ -228,7 +237,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) {
-        AppFeedback.error(context, 'No se pudo abrir PagosYa.');
+        AppFeedback.error(context, 'No se pudo abrir la pasarela de pagos.');
       }
     } catch (e) {
       if (mounted) AppFeedback.error(context, friendlyError(e));
@@ -367,7 +376,7 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
         context,
         title: 'Pausar webhook',
         message:
-            'Mientras esté pausado, PagosYa no confirmará pagos automáticamente. '
+            'Mientras esté pausado, la pasarela de pagos no confirmará pagos automáticamente. '
             '¿Quieres pausarlo igual?',
         confirmLabel: 'Pausar',
         isDangerous: true,
@@ -420,6 +429,24 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
     }
 
     final affiliate = _config?['affiliate_id']?.toString();
+    final platformRaw = _platformSummary?['summary'];
+    final platformMerchant = platformRaw is Map
+        ? Map<String, dynamic>.from(platformRaw)
+        : null;
+    final platformInnerRaw = platformMerchant?['summary'];
+    final platformInner = platformInnerRaw is Map
+        ? Map<String, dynamic>.from(platformInnerRaw)
+        : null;
+    final platformRate = _asDouble(
+      platformMerchant?['rate_percent'] ?? platformInner?['rate_percent'],
+    );
+    final platformOverdue = _asDouble(
+      platformInner?['overdue_amount'] ?? platformInner?['outstanding_amount'],
+    );
+    final platformBlockReason = platformInner?['block_reason']?.toString();
+    final platformCheckoutAllowed = platformInner?['checkout_allowed'] is bool
+        ? platformInner!['checkout_allowed'] as bool
+        : null;
 
     final content = LayoutBuilder(
       builder: (context, constraints) {
@@ -455,6 +482,11 @@ class _PagosyaAdminViewState extends State<PagosyaAdminView> {
           PagosyaPlatformCommissionCard(
             busy: _busy,
             onOpen: _openPlatformCommission,
+            ratePercent: platformRate,
+            brandingMode: platformMerchant?['branding_mode']?.toString(),
+            overdueAmount: platformOverdue,
+            blockReason: platformBlockReason,
+            checkoutAllowed: platformCheckoutAllowed,
           ),
           PagosyaPlanCard(overview: _overview, error: _overviewError),
           PagosyaWebhookCard(
@@ -509,7 +541,7 @@ class _PagosyaSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Cargando panel de PagosYa',
+      label: 'Cargando panel de la pasarela de pagos',
       child: ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: 3,
