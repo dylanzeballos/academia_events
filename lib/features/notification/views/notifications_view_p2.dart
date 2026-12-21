@@ -106,6 +106,7 @@ class _NotificationCard extends StatelessWidget {
     if (type.startsWith('organization_invitation')) {
       return Icons.mark_email_unread_rounded;
     }
+    if (type.startsWith('platform_commission')) return Icons.percent_rounded;
     if (type.startsWith('subscription_')) return Icons.card_membership_rounded;
     if (type.startsWith('event_')) return Icons.confirmation_number_rounded;
     if (type.startsWith('class_')) return Icons.school_rounded;
@@ -114,6 +115,7 @@ class _NotificationCard extends StatelessWidget {
 
   Color _accentColor(String type) {
     if (type.startsWith('organization_invitation')) return AppColors.secondary;
+    if (type.startsWith('platform_commission')) return AppColors.warning;
     if (type.startsWith('subscription_')) return AppColors.warning;
     if (type.startsWith('event_')) return AppColors.primary;
     if (type.startsWith('class_')) return AppColors.secondary;
@@ -122,6 +124,7 @@ class _NotificationCard extends StatelessWidget {
 
   String _categoryLabel(String type) {
     if (type.startsWith('organization_invitation')) return 'Invitación';
+    if (type.startsWith('platform_commission')) return 'Comisión';
     if (type.startsWith('subscription_')) return 'Membresía';
     if (type.startsWith('event_')) return 'Evento';
     if (type.startsWith('class_')) return 'Clase';

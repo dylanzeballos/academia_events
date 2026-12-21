@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../data/models/notification_model.dart';
 import '../../../data/repositories/notification_repository.dart';
+import 'auth_provider.dart';
 
 final notificationRepositoryProvider = Provider<NotificationRepository>((ref) {
   return NotificationRepository(Supabase.instance.client);
@@ -27,6 +28,9 @@ final _readOverridesProvider =
 final notificationsStreamProvider = StreamProvider<List<NotificationModel>>((
   ref,
 ) {
+  // Al iniciar sesión o refrescar la sesión hay que volver a suscribirse con
+  // el usuario actual; si no, el stream queda vacío con el usuario anterior.
+  ref.watch(authStateProvider);
   final repository = ref.watch(notificationRepositoryProvider);
   final user = Supabase.instance.client.auth.currentUser;
 
@@ -47,7 +51,11 @@ final effectiveNotificationsProvider =
       return asyncList.whenData((notifications) {
         final today = DateTime.now();
         return notifications
-            .where((n) => _isSameDay(n.createdAt.toLocal(), today))
+            .where(
+              (n) =>
+                  _isSameDay(n.createdAt.toLocal(), today) ||
+                  _isCommissionNotification(n),
+            )
             .map((n) {
               if (n.isRead || readIds.contains(n.id)) {
                 return NotificationModel(
@@ -69,6 +77,11 @@ final effectiveNotificationsProvider =
 
 bool _isSameDay(DateTime a, DateTime b) {
   return a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+bool _isCommissionNotification(NotificationModel notification) {
+  return notification.type == 'platform_commission_due' ||
+      notification.type == 'platform_commission_summary';
 }
 
 /// Contador exacto para InstagramNavBar: baja a 0 y oculta el Badge al instante

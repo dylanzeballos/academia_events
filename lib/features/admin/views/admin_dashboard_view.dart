@@ -35,7 +35,10 @@ part 'admin_dashboard_summary.dart';
 part 'admin_dashboard_widgets.dart';
 
 class AdminDashboardView extends ConsumerStatefulWidget {
-  const AdminDashboardView({super.key});
+  const AdminDashboardView({super.key, this.initialSection});
+
+  /// `pagosya` abre el panel de PagosYa (desde la notificación semanal).
+  final String? initialSection;
 
   @override
   ConsumerState<AdminDashboardView> createState() => _AdminDashboardViewState();
@@ -46,13 +49,16 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
 
   final _service = const AdminService();
   final _scrollController = ScrollController();
-  AdminSection _section = AdminSection.dashboard;
+  late AdminSection _section;
   late Future<AdminSectionPage> _pageFuture;
   int _page = 0;
 
   @override
   void initState() {
     super.initState();
+    _section = widget.initialSection == 'pagosya'
+        ? AdminSection.pagosya
+        : AdminSection.dashboard;
     _pageFuture = _fetchPage(_section, 0);
   }
 

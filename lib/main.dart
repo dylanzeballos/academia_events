@@ -19,6 +19,7 @@ import 'core/constants/app_constants.dart';
 import 'core/router/app_router.dart';
 import 'core/storage/preferences.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/notification_target.dart';
 import 'providers/layout_mode_provider.dart';
 import 'providers/notification_service_provider.dart';
 import 'providers/theme_provider.dart';
@@ -150,19 +151,24 @@ class _AcademiaAppState extends ConsumerState<AcademiaApp> {
       );
   }
 
-  /// Abre la pantalla que corresponde al push: invitaciones o el centro de
-  /// avisos. El backend envía `route=my_invitations` en el `data` del push.
+  /// Abre la pantalla que corresponde al push: invitaciones, comisiones o el
+  /// centro de avisos. El backend envía la ruta en el `data` del push.
   void _openFromMessage(RemoteMessage message) {
     if (Supabase.instance.client.auth.currentUser == null) return;
 
     final data = message.data;
-    final type = data['type']?.toString();
-    final route = data['route']?.toString();
-
-    if (type == 'organization_invitation' ||
-        route == 'my_invitations' ||
-        data['invitation_id'] != null) {
-      ref.read(appRouterProvider).go(AppRoutes.myInvitations);
+    final target = notificationTargetRouteFromData(
+      type: data['type']?.toString(),
+      data: Map<String, dynamic>.from(data),
+    );
+    if (target != null) {
+      final router = ref.read(appRouterProvider);
+      if (target.startsWith(AppRoutes.platformAdmin) ||
+          target == AppRoutes.myInvitations) {
+        router.go(target);
+      } else {
+        router.push(target);
+      }
       return;
     }
 

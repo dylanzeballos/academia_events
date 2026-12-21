@@ -30,7 +30,6 @@ import '../../../shared/widgets/geographic_location_picker.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/location_picker_map.dart';
 import '../widgets/organization_share_section.dart';
-import '../widgets/vip_monthly_report_card.dart';
 import 'organization_members_view.dart';
 import 'organization_membership_view.dart';
 import 'organization_payments_view.dart';
@@ -44,9 +43,14 @@ part 'organization_info_persistence.dart';
 part 'organization_info_widgets.dart';
 
 class OrganizationDetailView extends ConsumerStatefulWidget {
-  const OrganizationDetailView({super.key, this.organizationId});
+  const OrganizationDetailView({
+    super.key,
+    this.organizationId,
+    this.initialTab = 0,
+  });
 
   final String? organizationId;
+  final int initialTab;
 
   @override
   ConsumerState<OrganizationDetailView> createState() =>
@@ -60,7 +64,11 @@ class _OrganizationDetailViewState extends ConsumerState<OrganizationDetailView>
   @override
   void initState() {
     super.initState();
-    _tabCtrl = TabController(length: 4, vsync: this);
+    _tabCtrl = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: widget.initialTab.clamp(0, 3),
+    );
     final id = widget.organizationId;
     if (id != null && id.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

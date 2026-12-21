@@ -91,7 +91,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.platformAdmin,
-        builder: (_, _) => const AdminDashboardView(),
+        builder: (_, state) => AdminDashboardView(
+          initialSection: state.uri.queryParameters['section'],
+        ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
@@ -129,8 +131,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.organizationsDetailPattern,
-        builder: (context, state) =>
-            OrganizationDetailView(organizationId: state.pathParameters['id']),
+        builder: (context, state) => OrganizationDetailView(
+          organizationId: state.pathParameters['id'],
+          initialTab: state.uri.queryParameters['tab'] == 'cobros' ? 3 : 0,
+        ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

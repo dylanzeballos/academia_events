@@ -1,10 +1,8 @@
 part of 'notifications_view.dart';
 
-bool _isInvitationNotification(NotificationModel notification) {
-  final data = notification.data;
-  return notification.type == 'organization_invitation' ||
-      data?['route'] == 'my_invitations' ||
-      data?['invitation_id'] != null;
+void _openNotificationTarget(BuildContext context, NotificationModel item) {
+  final route = notificationTargetRoute(item);
+  if (route != null) context.push(route);
 }
 
 class NotificationsView extends ConsumerStatefulWidget {
@@ -165,9 +163,7 @@ class _NotificationsViewState extends ConsumerState<NotificationsView> {
                                   await actions.markAsRead(item.id);
                                 }
                                 if (!context.mounted) return;
-                                if (_isInvitationNotification(item)) {
-                                  context.push(AppRoutes.myInvitations);
-                                }
+                                _openNotificationTarget(context, item);
                               },
                               onToggleRead: () {
                                 if (item.isRead) {
