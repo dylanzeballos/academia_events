@@ -323,10 +323,6 @@ class _InfoTabState extends ConsumerState<_InfoTab> {
               onEdit: () => setState(() => _editing = true),
               onDelete: _deleteOrganization,
             ),
-          if (widget.isAdmin) ...[
-            const SizedBox(height: 24),
-            VipMonthlyReportCard(organizationId: org.id),
-          ],
         ],
       ),
     );

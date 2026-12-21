@@ -1,3 +1,4 @@
+// lib/features/organization/widgets/vip_monthly_report_sheet.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,68 +7,169 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../providers/attendance_provider.dart';
 import '../../../shared/widgets/app_feedback.dart';
-import '../../../shared/widgets/app_section_card.dart';
 import '../utils/vip_attendance_exporter.dart';
 
-/// Descarga del informe VIP mensual.
-///
-/// Se muestra en la pestaña Info del panel de la academia, fuera de la
-/// configuración del Pase VIP.
-class VipMonthlyReportCard extends ConsumerWidget {
-  const VipMonthlyReportCard({super.key, required this.organizationId});
+/// Abre el modal de reportes desde la configuración del Pase VIP.
+Future<void> showVipMonthlyReportSheet(
+  BuildContext context, {
+  required String organizationId,
+}) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _VipMonthlyReportSheet(organizationId: organizationId),
+  );
+}
+
+class _VipMonthlyReportSheet extends ConsumerStatefulWidget {
+  const _VipMonthlyReportSheet({required this.organizationId});
 
   final String organizationId;
 
-  Future<void> _export(BuildContext context, WidgetRef ref) async {
+  @override
+  ConsumerState<_VipMonthlyReportSheet> createState() =>
+      _VipMonthlyReportSheetState();
+}
+
+class _VipMonthlyReportSheetState
+    extends ConsumerState<_VipMonthlyReportSheet> {
+  bool _exporting = false;
+
+  Future<void> _export() async {
     final now = DateTime.now();
     final month = await showMonthYearPicker(
       context,
       initialDate: DateTime(now.year, now.month, 1),
     );
-    if (month == null || !context.mounted) return;
+    if (month == null || !mounted) return;
 
+    setState(() => _exporting = true);
     try {
       final data = await ref
           .read(attendanceRepositoryProvider)
-          .fetchOrgVipAttendance(organizationId, month);
+          .fetchOrgVipAttendance(widget.organizationId, month);
       await VipAttendanceExporter.export(data);
+      if (mounted) AppFeedback.success(context, 'Informe VIP exportado.');
     } catch (_) {
-      if (context.mounted) {
+      if (mounted) {
         AppFeedback.error(
           context,
           'No se pudo generar el informe VIP. Intenta de nuevo.',
         );
       }
+    } finally {
+      if (mounted) setState(() => _exporting = false);
     }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return AppSectionCard(
-      title: 'Informe VIP mensual',
-      icon: Icons.summarize_outlined,
-      children: [
-        Text(
-          'Descarga un Excel con las asistencias de los estudiantes VIP. '
-          'Elegí el mes y el año.',
-          style: TextStyle(
-            color: context.textMuted,
-            fontSize: 12.5,
-            height: 1.4,
-          ),
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+        decoration: BoxDecoration(
+          color: context.cardBg,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          icon: const Icon(Icons.download_rounded, size: 18),
-          label: const Text('Descargar informe'),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            side: BorderSide(color: AppColors.primary.withValues(alpha: 0.5)),
-            minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
-          ),
-          onPressed: () => _export(context, ref),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Reportes',
+                    style: TextStyle(
+                      color: context.textOnBg,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Cerrar',
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: Icon(Icons.close, color: context.textOnBg),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                border: Border.all(color: context.divider),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.summarize_outlined,
+                        color: AppColors.primary,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Informe VIP mensual',
+                          style: TextStyle(
+                            color: context.textOnBg,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Exporta a Excel las asistencias de los estudiantes VIP '
+                    'del mes que elijas.',
+                    style: TextStyle(
+                      color: context.textMuted,
+                      fontSize: 12.5,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.onPrimary,
+                      minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSizes.radiusMedium,
+                        ),
+                      ),
+                    ),
+                    onPressed: _exporting ? null : _export,
+                    icon: _exporting
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.onPrimary,
+                            ),
+                          )
+                        : const Icon(Icons.download_rounded, size: 18),
+                    label: Text(
+                      _exporting ? 'Generando Excel...' : 'Exportar a Excel',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -192,7 +294,7 @@ class _MonthYearPickerDialogState extends State<_MonthYearPickerDialog> {
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onPrimary,
           ),
-          child: const Text('Descargar'),
+          child: const Text('Generar Excel'),
         ),
       ],
     );

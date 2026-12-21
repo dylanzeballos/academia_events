@@ -21,6 +21,23 @@ class _VipPlanPage extends StatelessWidget {
             fontSize: 18,
           ),
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: TextButton.icon(
+              onPressed: () => showVipMonthlyReportSheet(
+                context,
+                organizationId: organizationId,
+              ),
+              icon: const Icon(Icons.summarize_outlined, size: 18),
+              label: const Text(
+                'Reportes',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: OrganizationVipPlanView(organizationId: organizationId),

@@ -17,7 +17,7 @@ import '../../../shared/widgets/schedule/genre_filter_bar.dart';
 import '../../../shared/widgets/schedule/schedule_grid_body.dart';
 import '../../classes/views/class_create_view.dart';
 import '../../organization/views/organization_vip_plan_view.dart';
-
+import '../../organization/widgets/vip_monthly_report_sheet.dart';
 
 part 'academy_classes_view_p1.dart';
 part 'academy_classes_view_p2.dart';
