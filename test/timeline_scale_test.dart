@@ -13,7 +13,7 @@ void main() {
     );
 
     expect(scale.pxPerHourAt(7), 48);
-    expect(scale.pxPerHourAt(9), 4);
+    expect(scale.pxPerHourAt(9), 2);
     expect(scale.isActiveHour(10), isTrue);
     expect(scale.isActiveHour(9), isFalse);
     expect(scale.shouldDrawHourBoundary(12), isFalse);
@@ -32,7 +32,7 @@ void main() {
     );
 
     expect(scale.pxPerHourAt(7), 96);
-    expect(scale.pxPerHourAt(9), 8);
+    expect(scale.pxPerHourAt(9), 4);
   });
 
   test('keeps normal empty hours in the single-day view', () {

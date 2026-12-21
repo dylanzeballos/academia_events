@@ -154,7 +154,7 @@ void main() {
         session: data.sessions.first,
         classTitle: 'Salsa',
       );
-      final sheet = excel['Informe sesion'];
+      final sheet = excel['Informe sesión'];
 
       expect(_text(sheet, 0, 1), 'NOMBRES');
       expect(_text(sheet, 1, 1), 'ESTADO DE INSCRIPCION');
@@ -262,7 +262,7 @@ void main() {
 
       expect(
         _text(sheet, 0, 0),
-        contains('INFORME DE SESION VIP MES OCTUBRE 2026'),
+        contains('INFORME DE SESIÓN VIP MES OCTUBRE 2026'),
       );
       expect(_text(sheet, 0, 1), 'NOMBRES');
       expect(_text(sheet, 2, 1), 'TOTAL DE SESIONES');
