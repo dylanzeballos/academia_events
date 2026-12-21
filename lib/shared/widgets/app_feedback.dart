@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/pagosya_errors.dart';
 
 /// Mensajes de feedback consistentes (SnackBar flotante con ícono y color).
 abstract final class AppFeedback {
@@ -56,6 +57,11 @@ abstract final class AppFeedback {
 String friendlyError(Object error) {
   final text = error.toString().replaceFirst('Exception: ', '');
   final lower = text.toLowerCase();
+
+  // Si llega un código técnico de PagosYa, traducirlo a un mensaje legible.
+  final pagosyaMessage = pagosyaErrorTranslationFromText(text);
+  if (pagosyaMessage != null) return pagosyaMessage;
+
   if (lower.contains('membresía') ||
       lower.contains('membresia') ||
       lower.contains('pago de publicación')) {
@@ -65,6 +71,17 @@ String friendlyError(Object error) {
       lower.contains('cobros qr') ||
       lower.contains('banco del comercio') ||
       lower.contains('pasarela de pagos no está configurada')) {
+    return text;
+  }
+  // Mensajes de negocio ya traducidos por el servicio de PagosYa.
+  if (lower.contains('pasarela de pagos') ||
+      lower.contains('comisión vencida') ||
+      lower.contains('suscripción saas de la plataforma') ||
+      lower.contains('ya existe en la pasarela') ||
+      lower.contains('demasiadas solicitudes') ||
+      lower.contains('límite de comercios afiliados') ||
+      lower.contains('cupo disponible en este período') ||
+      lower.contains('servicio de pago')) {
     return text;
   }
   if (lower.contains('no te pertenece')) {

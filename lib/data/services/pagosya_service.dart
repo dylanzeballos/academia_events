@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/supabase_config.dart';
+import '../../core/utils/pagosya_errors.dart';
 import '../models/class_publication_status.dart';
 import '../models/event_purchase_result_model.dart';
 import '../models/pagosya_checkout_model.dart';
@@ -272,10 +274,12 @@ class PagosyaService {
         final map = Map<String, dynamic>.from(data);
         final error = map['error'];
         if (error is String) {
-          // mensajes de negocio (p. ej. "Ya tienes un pase activo") viajan tal cual
-          throw TicketException(
-            error.contains(' ') ? error : _translate(error),
-          );
+          // Los mensajes de negocio ya vienen en español; los códigos se
+          // traducen para no mostrar nunca el código técnico en la UI.
+          final translated =
+              pagosyaErrorTranslationFromText(error) ??
+              (error.contains(' ') ? error : _translate(error));
+          throw TicketException(translated);
         }
         return map;
       }
@@ -285,7 +289,11 @@ class PagosyaService {
     } on TicketException {
       rethrow;
     } catch (e) {
-      throw TicketException('No se pudo conectar con el servicio de pago: $e');
+      debugPrint('[PAGOSYA] Error de conexión: $e');
+      throw const TicketException(
+        'No se pudo conectar con el servicio de pago. Revisá tu conexión e '
+        'intentá de nuevo.',
+      );
     }
   }
 
@@ -299,83 +307,11 @@ class PagosyaService {
   }
 
   String _translate(String code) {
-    switch (code) {
-      case 'ORGANIZATION_NOT_ONBOARDED':
-        return 'La academia todavía no activó los cobros QR. '
-            'Pídele a un administrador que configure la cuenta de cobros.';
-      case 'BANK_INTEGRATION_REQUIRED':
-        return 'La academia ya inició los cobros QR, pero el banco '
-            'todavía no está conectado.';
-      case 'ORDER_ALREADY_PAID':
-        return 'Esta orden ya fue pagada.';
-      case 'ORDER_NOT_PENDING':
-        return 'La orden no está pendiente de pago.';
-      case 'ORDER_NOT_FOUND':
-        return 'No se encontró la orden.';
-      case 'CHECKOUT_NOT_CREATED':
-        return 'Todavía no se generó el cobro para esta operación.';
-      case 'CLASS_PASS_NOT_AVAILABLE':
-        return 'El pase de clase no está disponible.';
-      case 'QUOTE_FAILED':
-        return 'No se pudo calcular el pase. Revisa que la clase tenga sesiones programadas.';
-      case 'SESSION_IDS_REQUIRED':
-        return 'Selecciona al menos una sesión para comprar.';
-      case 'CLASS_MONTHLY_NOT_AVAILABLE':
-        return 'Esta clase no ofrece pase mensual.';
-      case 'VIP_NOT_AVAILABLE':
-        return 'La academia no ofrece Pase VIP.';
-      case 'MEMBERSHIP_REQUIRED':
-        return 'La academia necesita una suscripción mensual activa para publicar.';
-      case 'FORBIDDEN':
-        return 'No tienes acceso a esta operación.';
-      case 'SUBSCRIPTION_NOT_FOUND':
-        return 'No se encontró la membresía.';
-      case 'SUBSCRIPTION_NOT_PAYABLE':
-        return 'La membresía no está pendiente de pago.';
-      case 'PLATFORM_MERCHANT_NOT_CONFIGURED':
-        return 'La cuenta de cobros de la plataforma no está configurada.';
-      case 'SESSION_WITHOUT_TOKEN':
-        return 'El servicio de pago no devolvió un enlace válido. Intenta de nuevo.';
-      case 'INTENT_NOT_FOUND':
-        return 'No se encontró el cobro.';
-      case 'AMOUNT_REQUIRED':
-        return 'Ingresa un monto válido para la publicación.';
-      case 'PUBLICATION_TARGET_NOT_FOUND':
-        return 'No se encontró el evento o la clase.';
-      case 'PUBLICATION_ALREADY_PAID':
-        return 'La publicación ya fue pagada.';
-      case 'COMMISSION_NOT_FOUND':
-        return 'No se encontró la comisión a pagar.';
-      case 'COMMISSION_ALREADY_PAID':
-        return 'La comisión ya está pagada o anulada.';
-      case 'CLASS_PUBLICATION_INCLUDED':
-        return 'La publicación de clases está incluida en la suscripción activa.';
-      case 'PUBLICATION_PRICE_NOT_CONFIGURED':
-        return 'La plataforma todavía no configuró el precio de publicación. Pídele el QR al administrador.';
-      case 'WEBHOOK_URL_REQUIRED':
-        return 'Ingresa la URL pública del webhook.';
-      case 'INVALID_WEBHOOK_URL':
-        return 'La URL debe ser HTTPS, pública y sin parámetros.';
-      case 'EVENT_ID_REQUIRED':
-        return 'Falta el identificador del evento.';
-      case 'UNAUTHENTICATED':
-        return 'Tu sesión expiró. Vuelve a iniciar sesión.';
-      case 'PAGOSYA_NOT_CONFIGURED':
-        return 'La pasarela de pagos no está configurada.';
-      case 'PAGOSYA_SANDBOX_NOT_CONFIGURED':
-        return 'El modo de prueba está activo pero falta la clave de prueba.';
-      case 'PAGOSYA_SANDBOX_KEY_INVALID':
-        return 'La clave de prueba debe empezar con sk_test_.';
-      case 'SANDBOX_DISABLED':
-        return 'La confirmación simulada solo está disponible en modo de prueba.';
-      case 'NOT_A_SANDBOX_CHECKOUT':
-        return 'Este cobro no fue generado en modo de prueba.';
-      case 'SANDBOX_CONFIRM_FAILED':
-        return 'No se pudo simular el pago (error del servidor).';
-      case 'SANDBOX_CONFIRM_REJECTED':
-        return 'La confirmación simulada fue rechazada. Revisa los datos del pedido.';
-      default:
-        return 'No se pudo procesar el pago ($code).';
-    }
+    final translated = pagosyaErrorTranslation(code);
+    if (translated != null) return translated;
+
+    // No mostrar códigos técnicos al usuario; dejarlos en el log.
+    debugPrint('[PAGOSYA] Código de error no traducido: $code');
+    return 'No se pudo procesar el pago. Intentá de nuevo o avisá al administrador.';
   }
 }
