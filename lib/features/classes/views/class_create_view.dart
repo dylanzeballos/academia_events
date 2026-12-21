@@ -215,8 +215,9 @@ class _ClassCreateViewState extends ConsumerState<ClassCreateView> {
                     onTap: () {
                       setState(() {
                         if (isSelected) {
-                          if (_selectedDays.length > 1)
+                          if (_selectedDays.length > 1) {
                             _selectedDays.remove(d.$1);
+                          }
                         } else {
                           _selectedDays.add(d.$1);
                         }
