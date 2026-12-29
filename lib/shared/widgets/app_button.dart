@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 
 /// Botón primario reutilizable con estado de carga integrado.
@@ -24,14 +23,16 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? AppColors.primary;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isLight = colorScheme.brightness == Brightness.light;
+    final effectiveColor = color ?? colorScheme.primary;
     final child = isLoading
-        ? const SizedBox(
+        ? SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
               strokeWidth: 2.5,
-              color: Colors.white,
+              color: isLight ? effectiveColor : colorScheme.onPrimary,
             ),
           )
         : icon != null
@@ -49,8 +50,15 @@ class AppButton extends StatelessWidget {
       return OutlinedButton(
         onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          foregroundColor: effectiveColor,
-          side: BorderSide(color: effectiveColor),
+          backgroundColor: isLight ? colorScheme.surface : null,
+          foregroundColor:
+              color ??
+              (isLight ? colorScheme.onSurfaceVariant : effectiveColor),
+          side: BorderSide(
+            color:
+                color ??
+                (isLight ? colorScheme.outlineVariant : effectiveColor),
+          ),
           minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
@@ -64,7 +72,7 @@ class AppButton extends StatelessWidget {
       onPressed: isLoading ? null : onPressed,
       style: FilledButton.styleFrom(
         backgroundColor: effectiveColor,
-        foregroundColor: Colors.white,
+        foregroundColor: colorScheme.onPrimary,
         minimumSize: const Size.fromHeight(AppSizes.buttonHeight),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMedium),

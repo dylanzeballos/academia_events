@@ -37,7 +37,7 @@ class InstagramNavBar extends ConsumerWidget {
               Widget iconWidget = Icon(
                 isSelected ? activeIcons[i] : inactiveIcons[i],
                 size: 24,
-                color: isSelected ? AppColors.primary : context.textMuted,
+                color: isSelected ? context.primaryColor : context.textMuted,
               );
 
               if (isNotificationTab && unreadCount > 0) {
@@ -72,7 +72,19 @@ class InstagramNavBar extends ConsumerWidget {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      iconWidget,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected && !context.isDarkMode
+                              ? context.selectedSurface
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: iconWidget,
+                      ),
                       const SizedBox(height: 3),
                       Text(
                         labels[i],
@@ -82,7 +94,7 @@ class InstagramNavBar extends ConsumerWidget {
                               ? FontWeight.w600
                               : FontWeight.w400,
                           color: isSelected
-                              ? AppColors.primary
+                              ? context.primaryColor
                               : context.textMuted,
                         ),
                       ),

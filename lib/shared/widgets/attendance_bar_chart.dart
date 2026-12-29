@@ -1,6 +1,8 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
+import '../../core/utils/theme_extensions.dart';
+
 class AttendanceBarValue {
   const AttendanceBarValue({required this.value, required this.color});
 
@@ -40,9 +42,13 @@ class AttendanceBarChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shown = groups.length > 12 ? groups.sublist(groups.length - 12) : groups;
-    final maxSummary =
-        shown.fold<double>(0, (acc, g) => g.total > acc ? g.total : acc);
+    final shown = groups.length > 12
+        ? groups.sublist(groups.length - 12)
+        : groups;
+    final maxSummary = shown.fold<double>(
+      0,
+      (acc, g) => g.total > acc ? g.total : acc,
+    );
     final maxY = maxSummary <= 0 ? 4.0 : (maxSummary * 1.2).ceilToDouble();
     final interval = _niceInterval(maxY);
 
@@ -62,9 +68,7 @@ class AttendanceBarChart extends StatelessWidget {
                   drawVerticalLine: false,
                   horizontalInterval: interval,
                   getDrawingHorizontalLine: (_) => FlLine(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .outlineVariant
+                    color: Theme.of(context).colorScheme.outlineVariant
                         .withValues(alpha: 0.5),
                     strokeWidth: 1,
                   ),
@@ -78,7 +82,10 @@ class AttendanceBarChart extends StatelessWidget {
                       interval: interval,
                       getTitlesWidget: (value, meta) => Text(
                         value.toInt().toString(),
-                        style: const TextStyle(color: Colors.grey, fontSize: 10),
+                        style: TextStyle(
+                          color: context.secondaryText,
+                          fontSize: 10,
+                        ),
                       ),
                     ),
                   ),
@@ -88,14 +95,19 @@ class AttendanceBarChart extends StatelessWidget {
                       reservedSize: 28,
                       getTitlesWidget: (value, meta) {
                         final i = value.toInt();
-                        if (i < 0 || i >= shown.length) return const SizedBox.shrink();
+                        if (i < 0 || i >= shown.length) {
+                          return const SizedBox.shrink();
+                        }
                         return Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             shown[i].label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.grey, fontSize: 9),
+                            style: TextStyle(
+                              color: context.secondaryText,
+                              fontSize: 9,
+                            ),
                           ),
                         );
                       },
@@ -152,7 +164,10 @@ class AttendanceBarChart extends StatelessWidget {
                       const SizedBox(width: 6),
                       Text(
                         l.label,
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        style: TextStyle(
+                          color: context.secondaryText,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),

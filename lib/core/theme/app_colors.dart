@@ -10,10 +10,18 @@ class AppColors {
   static const darkBorder = Color(0xFF2E2E4E);
   static const darkText = Color(0xFFF8FAFC);
   static const darkMuted = Color(0xFFB6B8C5);
+  static const darkSecondaryText = Color(0xFF9E9E9E);
 
   // Light
-  static const lightText = Color(0xFF1A1A2E);
-  static const lightMuted = Color(0xFF6B7280);
+  static const lightText = Color(0xFF1F2937);
+  static const lightMuted = Color(0xFF4B5563);
+  static const lightPrimary = Color(0xFF6252D5);
+  static const lightSecondary = Color(0xFF536579);
+  static const lightSuccess = Color(0xFF147A43);
+  static const lightError = Color(0xFFB42332);
+  static const lightControlBorder = Color(0xFF7C8798);
+  static const lightPrimaryContainer = Color(0xFFEEEBFF);
+  static const lightOnPrimaryContainer = Color(0xFF30256E);
 
   // Marca principal
   static const primary = Color(0xFF6C5CE7);
@@ -25,9 +33,9 @@ class AppColors {
   static const warning = Color(0xFFFFA726);
 
   // Superficies, fondos y bordes
-  static const background = Color(0xFFF8F9FA);
+  static const background = Color(0xFFE9EDF3);
   static const surface = Color(0xFFFFFFFF);
-  static const border = Color(0xFFE0E0E0);
+  static const border = Color(0xFFC2CBD8);
 
   // Elementos fijos sobre fondos de color
   static const onPrimary = Colors.white;

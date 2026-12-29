@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants/app_constants.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/utils/theme_extensions.dart';
 import '../../data/models/geographic_model.dart';
 import '../../providers/geographic_provider.dart';
@@ -70,7 +69,10 @@ class _GeographicLocationPickerState
           loading: () => const _DropdownSkeleton(label: 'Departamento'),
           error: (e, _) => Text(
             friendlyError(e),
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.error,
+              fontSize: 12,
+            ),
           ),
           data: (items) => _GeoDropdown<DepartmentModel>(
             label: 'Departamento',
@@ -93,7 +95,10 @@ class _GeographicLocationPickerState
             loading: () => const _DropdownSkeleton(label: 'Provincia'),
             error: (e, _) => Text(
               friendlyError(e),
-              style: const TextStyle(color: AppColors.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
             data: (items) => _GeoDropdown<ProvinceModel>(
               label: 'Provincia',
@@ -116,7 +121,10 @@ class _GeographicLocationPickerState
             loading: () => const _DropdownSkeleton(label: 'Municipio'),
             error: (e, _) => Text(
               friendlyError(e),
-              style: const TextStyle(color: AppColors.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
             data: (items) => _GeoDropdown<MunicipalityModel>(
               label: 'Municipio',
@@ -139,7 +147,10 @@ class _GeographicLocationPickerState
             loading: () => const _DropdownSkeleton(label: 'Ciudad'),
             error: (e, _) => Text(
               friendlyError(e),
-              style: const TextStyle(color: AppColors.error, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.error,
+                fontSize: 12,
+              ),
             ),
             data: (items) => _GeoDropdown<CityModel>(
               label: 'Ciudad',
@@ -187,21 +198,21 @@ class _GeoDropdown<T> extends StatelessWidget {
       style: TextStyle(color: context.textOnBg, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
-        prefixIcon: Icon(icon, color: Colors.grey, size: 20),
+        labelStyle: TextStyle(color: context.secondaryText, fontSize: 13),
+        prefixIcon: Icon(icon, color: context.secondaryText, size: 20),
         filled: true,
         fillColor: context.cardBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-          borderSide: BorderSide(color: context.divider),
+          borderSide: BorderSide(color: context.controlBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-          borderSide: BorderSide(color: context.divider),
+          borderSide: BorderSide(color: context.controlBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderSide: BorderSide(color: context.primaryColor, width: 1.5),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
@@ -228,24 +239,24 @@ class _DropdownSkeleton extends StatelessWidget {
     return InputDecorator(
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.grey, fontSize: 13),
+        labelStyle: TextStyle(color: context.secondaryText, fontSize: 13),
         filled: true,
         fillColor: context.cardBg,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
-          borderSide: BorderSide(color: context.divider),
+          borderSide: BorderSide(color: context.controlBorder),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
       ),
-      child: const SizedBox(
+      child: SizedBox(
         width: 20,
         height: 20,
         child: CircularProgressIndicator(
           strokeWidth: 2,
-          color: AppColors.primary,
+          color: context.primaryColor,
         ),
       ),
     );

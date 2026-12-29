@@ -59,7 +59,7 @@ class AttendanceDonutChart extends StatelessWidget {
                   if (filtered.isEmpty)
                     PieChartSectionData(
                       value: 1,
-                      color: Colors.grey.withValues(alpha: 0.15),
+                      color: context.secondaryText.withValues(alpha: 0.15),
                       radius: 30,
                       showTitle: false,
                     ),
@@ -80,13 +80,13 @@ class AttendanceDonutChart extends StatelessWidget {
           ),
           Text(
             centerBottom,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: TextStyle(color: context.secondaryText, fontSize: 12),
           ),
           if (sum <= 0 || filtered.isEmpty) ...[
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Sin datos todavía',
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+              style: TextStyle(color: context.secondaryText, fontSize: 12),
             ),
           ],
           const SizedBox(height: 12),
@@ -95,8 +95,7 @@ class AttendanceDonutChart extends StatelessWidget {
             runSpacing: 8,
             alignment: WrapAlignment.center,
             children: [
-              for (final s in slices)
-                _LegendItem(slice: s, total: sum),
+              for (final s in slices) _LegendItem(slice: s, total: sum),
             ],
           ),
         ],
@@ -114,8 +113,9 @@ class _LegendItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTotal = total > 0;
-    final percent =
-        isTotal ? (slice.value / total * 100).toStringAsFixed(0) : '0';
+    final percent = isTotal
+        ? (slice.value / total * 100).toStringAsFixed(0)
+        : '0';
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -131,7 +131,7 @@ class _LegendItem extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           '${slice.label} ${isTotal ? '($percent%)' : ''}',
-          style: const TextStyle(color: Colors.grey, fontSize: 12),
+          style: TextStyle(color: context.secondaryText, fontSize: 12),
         ),
       ],
     );

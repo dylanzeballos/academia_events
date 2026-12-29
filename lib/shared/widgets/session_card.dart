@@ -30,19 +30,21 @@ class SessionCard extends StatelessWidget {
     IconData statusIcon;
     switch (session.status) {
       case 'scheduled':
-        statusColor = AppColors.primary;
+        statusColor = context.primaryColor;
         statusIcon = Icons.calendar_today;
         break;
       case 'completed':
-        statusColor = AppColors.success;
+        statusColor = context.isDarkMode
+            ? AppColors.success
+            : AppColors.lightSuccess;
         statusIcon = Icons.check;
         break;
       case 'cancelled':
-        statusColor = AppColors.error;
+        statusColor = context.colorScheme.error;
         statusIcon = Icons.close;
         break;
       default:
-        statusColor = Colors.grey;
+        statusColor = context.secondaryText;
         statusIcon = Icons.help_outline;
     }
 
@@ -79,7 +81,10 @@ class SessionCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '$startStr - $endStr',
-                      style: const TextStyle(color: Colors.grey, fontSize: 13),
+                      style: TextStyle(
+                        color: context.secondaryText,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
