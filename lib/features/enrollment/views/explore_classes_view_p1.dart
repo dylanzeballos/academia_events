@@ -12,6 +12,22 @@ class ExploreClassesView extends ConsumerStatefulWidget {
 }
 
 class _ExploreClassesViewState extends ConsumerState<ExploreClassesView> {
+  Future<void> _toggleOrientation(bool isLandscape) async {
+    if (isLandscape) {
+      await ScreenOrientation.lockPortrait();
+    } else {
+      await ScreenOrientation.lockLandscape();
+    }
+  }
+
+  @override
+  void dispose() {
+    // La orientación es estado global: restaurarla evita que otra pantalla
+    // herede el horizontal.
+    ScreenOrientation.lockPortrait();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final orgsAsync = ref.watch(organizationsWithPublishedClassesProvider);
@@ -24,6 +40,8 @@ class _ExploreClassesViewState extends ConsumerState<ExploreClassesView> {
         ? null
         : ref.watch(vipPlanProvider(selectedOrgId));
     final hasVipPlan = vipAsync?.value != null;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
@@ -57,6 +75,16 @@ class _ExploreClassesViewState extends ConsumerState<ExploreClassesView> {
               icon: const Icon(Icons.stars_rounded, color: AppColors.warning),
               onPressed: () => _showVipPlan(selectedOrgId),
             ),
+          IconButton(
+            tooltip: isLandscape ? 'Volver a vertical' : 'Ver en horizontal',
+            icon: Icon(
+              isLandscape
+                  ? Icons.screen_lock_portrait_rounded
+                  : Icons.screen_rotation_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => _toggleOrientation(isLandscape),
+          ),
           IconButton(
             tooltip: 'Actualizar',
             icon: Icon(Icons.refresh_rounded, color: context.textMuted),

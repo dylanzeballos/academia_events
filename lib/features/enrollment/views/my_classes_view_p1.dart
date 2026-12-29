@@ -26,6 +26,22 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
     setState(() => _selectedDay = _selectedDay.add(Duration(days: 7 * offset)));
   }
 
+  Future<void> _toggleOrientation(bool isLandscape) async {
+    if (isLandscape) {
+      await ScreenOrientation.lockPortrait();
+    } else {
+      await ScreenOrientation.lockLandscape();
+    }
+  }
+
+  @override
+  void dispose() {
+    // La orientación es estado global: restaurarla evita que otra pantalla
+    // herede el horizontal.
+    ScreenOrientation.lockPortrait();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final overviewAsync = ref.watch(myClassesOverviewProvider);
@@ -36,6 +52,8 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
                 const <VipMembershipModel>[])
             .where((v) => v.isActive)
             .toList();
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
       backgroundColor: context.scaffoldBg,
@@ -73,6 +91,16 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
             onPressed: () => _openExplore(context),
           ),
           IconButton(
+            tooltip: isLandscape ? 'Volver a vertical' : 'Ver en horizontal',
+            icon: Icon(
+              isLandscape
+                  ? Icons.screen_lock_portrait_rounded
+                  : Icons.screen_rotation_rounded,
+              color: AppColors.primary,
+            ),
+            onPressed: () => _toggleOrientation(isLandscape),
+          ),
+          IconButton(
             tooltip: 'Actualizar',
             icon: Icon(Icons.refresh_rounded, color: context.textMuted),
             onPressed: () {
@@ -99,7 +127,8 @@ class _MyClassesViewState extends ConsumerState<MyClassesView> {
             top: false,
             child: Column(
               children: [
-                if (activeVips.isNotEmpty)
+                // En horizontal el horario necesita todo el alto posible.
+                if (activeVips.isNotEmpty && !isLandscape)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
                     child: _VipCounters(memberships: activeVips),

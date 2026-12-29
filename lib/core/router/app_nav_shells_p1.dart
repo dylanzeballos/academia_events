@@ -9,6 +9,8 @@ class StudentShell extends ConsumerStatefulWidget {
 }
 
 class _StudentShellState extends ConsumerState<StudentShell> {
+  static const int _classesTabIndex = 2;
+
   static const _activeIcons = [
     Icons.calendar_month_rounded,
     Icons.confirmation_number_rounded,
@@ -32,20 +34,44 @@ class _StudentShellState extends ConsumerState<StudentShell> {
   }
 
   @override
+  void dispose() {
+    ScreenOrientation.lockPortrait();
+    super.dispose();
+  }
+
+  Future<void> _onSelectBranch(int index) async {
+    if (index != _classesTabIndex) {
+      await ScreenOrientation.lockPortrait();
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    if (!mounted) return;
+    widget.navigationShell.goBranch(index);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    // En horizontal el horario necesita todo el alto posible: ocultamos la
+    // barra inferior. Solo se puede llegar a horizontal desde "Clases".
+    final hideNav =
+        isLandscape && widget.navigationShell.currentIndex == _classesTabIndex;
+
     return _BackButtonExitGuard(
       isAtRoot: widget.navigationShell.currentIndex == 0,
       onBackToRoot: () => widget.navigationShell.goBranch(0),
       child: Scaffold(
         backgroundColor: context.scaffoldBg,
         body: widget.navigationShell,
-        bottomNavigationBar: InstagramNavBar(
-          selectedIndex: widget.navigationShell.currentIndex,
-          onDestinationSelected: widget.navigationShell.goBranch,
-          activeIcons: _activeIcons,
-          inactiveIcons: _inactiveIcons,
-          labels: _labels,
-        ),
+        bottomNavigationBar: hideNav
+            ? null
+            : InstagramNavBar(
+                selectedIndex: widget.navigationShell.currentIndex,
+                onDestinationSelected: _onSelectBranch,
+                activeIcons: _activeIcons,
+                inactiveIcons: _inactiveIcons,
+                labels: _labels,
+              ),
       ),
     );
   }
