@@ -25,24 +25,24 @@ export async function createClassPassCheckout(deps: CheckoutDeps): Promise<Respo
       ? "sandbox"
       : await affiliateFor(admin, quote.organization_id);
 
-    return json(
-      req,
-      await startIntent(admin, {
-        userId: user.id,
-        organizationId: quote.organization_id,
-        kind,
-        referenceId,
-        amount: Number(quote.total_amount),
-        currency: quote.currency,
-        affiliateId,
-        metadata: {
-          mode: "sessions",
-          session_ids: quote.session_ids,
-          session_count: quote.session_count,
-          price: quote.price,
-        },
-      }),
-    );
+    const intent = await startIntent(admin, {
+      userId: user.id,
+      organizationId: quote.organization_id,
+      kind,
+      referenceId,
+      amount: Number(quote.total_amount),
+      currency: quote.currency,
+      affiliateId,
+      metadata: {
+        mode: "sessions",
+        session_ids: quote.session_ids,
+        session_count: quote.session_count,
+        price: quote.price,
+      },
+    });
+
+    // Necesario para regenerar el QR con las mismas sesiones si vence.
+    return json(req, { ...intent, session_ids: quote.session_ids });
   }
 }
 

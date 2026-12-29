@@ -37,35 +37,53 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
   Timer? _pollTimer;
   Timer? _countdownTimer;
 
-  late final Uint8List? _qrBytes;
-  late final DateTime _expiresAt;
+  late PagosyaCheckout _checkout;
+  Uint8List? _qrBytes;
+  late DateTime _expiresAt;
   Duration _remaining = Duration.zero;
 
   bool _checking = false;
   bool _polling = false;
   bool _finishing = false;
   bool _expired = false;
+  bool _regenerating = false;
   int _attempts = 0;
+
+  /// Los tickets tienen su propio flujo de orden; el resto de cobros se puede
+  /// regenerar desde esta pantalla cuando el QR vence.
+  bool get _canRegenerate => _checkout.kind != 'ticket';
 
   @override
   void initState() {
     super.initState();
+    _applyCheckout(widget.checkout);
+    _startTimers();
+  }
 
+  void _applyCheckout(PagosyaCheckout next) {
     // Decodificar el QR una sola vez evita que se "recargue" en cada rebuild.
-    _qrBytes = _decodeQr(widget.checkout.qrDataUrl);
-    _expiresAt = widget.checkout.expiresAt ?? DateTime.now().add(_fallbackTtl);
+    _checkout = next;
+    _qrBytes = _decodeQr(next.qrDataUrl);
+    _expiresAt = next.expiresAt ?? DateTime.now().add(_fallbackTtl);
     _remaining = _expiresAt.difference(DateTime.now());
+    if (_remaining < Duration.zero) _remaining = Duration.zero;
+  }
 
+  void _startTimers() {
+    _pollTimer?.cancel();
+    _countdownTimer?.cancel();
+    _attempts = 0;
     if (_remaining <= Duration.zero) {
       _expired = true;
       _remaining = Duration.zero;
-    } else {
-      _pollTimer = Timer.periodic(_pollInterval, (_) => _poll(silent: true));
-      _countdownTimer = Timer.periodic(
-        const Duration(seconds: 1),
-        (_) => _tickCountdown(),
-      );
+      return;
     }
+    _expired = false;
+    _pollTimer = Timer.periodic(_pollInterval, (_) => _poll(silent: true));
+    _countdownTimer = Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => _tickCountdown(),
+    );
   }
 
   @override
@@ -108,8 +126,8 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
 
     try {
       final status = await const PagosyaService().refreshCheckout(
-        orderId: widget.checkout.isTicket ? widget.checkout.orderId : null,
-        intentId: widget.checkout.intentId,
+        orderId: _checkout.isTicket ? _checkout.orderId : null,
+        intentId: _checkout.intentId,
       );
 
       if (status.paid) {
@@ -117,7 +135,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
       } else if (!silent && mounted) {
         AppFeedback.info(
           context,
-          widget.checkout.sandbox
+          _checkout.sandbox
               ? 'El modo de prueba no confirma pagos. Usa «Simular pago (prueba)» '
                     'para completar la prueba.'
               : 'Todavía no registramos el pago. Si ya pagaste, espera unos segundos.',
@@ -142,14 +160,14 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
     _countdownTimer?.cancel();
 
     try {
-      if (!widget.checkout.isTicket) {
+      if (!_checkout.isTicket) {
         if (mounted) Navigator.of(context).pop(true);
         return;
       }
 
       final result = await ref
           .read(ticketRepositoryProvider)
-          .fetchOrderTickets(widget.checkout.orderId);
+          .fetchOrderTickets(_checkout.orderId);
 
       if (!mounted) return;
 
@@ -165,7 +183,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
   }
 
   Future<void> _openGateway() async {
-    final url = widget.checkout.checkoutUrl;
+    final url = _checkout.checkoutUrl;
     if (url == null || url.isEmpty) return;
 
     final ok = await launchUrl(
@@ -220,14 +238,63 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
 
     try {
       await const PagosyaService().sandboxConfirm(
-        orderId: widget.checkout.isTicket ? widget.checkout.orderId : null,
-        intentId: widget.checkout.isTicket ? null : widget.checkout.intentId,
+        orderId: _checkout.isTicket ? _checkout.orderId : null,
+        intentId: _checkout.isTicket ? null : _checkout.intentId,
       );
       await _finish();
     } catch (e) {
       if (mounted) AppFeedback.error(context, friendlyError(e));
     } finally {
       if (mounted) setState(() => _checking = false);
+    }
+  }
+
+  /// Pide un cobro nuevo al backend y reemplaza el QR vencido.
+  Future<void> _regenerate() async {
+    if (_regenerating || _finishing || !_canRegenerate) return;
+    final referenceId = _checkout.referenceId ?? _checkout.orderId;
+    if (referenceId.isEmpty) return;
+
+    setState(() => _regenerating = true);
+    try {
+      final service = const PagosyaService();
+      final next = switch (_checkout.kind) {
+        'membership' ||
+        'vip_membership' ||
+        'class_monthly' ||
+        'class_pass' => await service.createCheckout(
+          kind: _checkout.kind,
+          referenceId: referenceId,
+          sessionIds: _checkout.sessionIds,
+        ),
+        'event_publication' ||
+        'class_publication' => await service.createPublicationCheckout(
+          kind: _checkout.kind,
+          referenceId: referenceId,
+        ),
+        'platform_commission' => await service.createCommissionCheckout(
+          referenceId,
+        ),
+        _ => throw Exception(
+          'No se pudo generar un nuevo QR. Volvé e intentá de nuevo.',
+        ),
+      };
+      if (!mounted) return;
+      setState(() {
+        _applyCheckout(next);
+        _regenerating = false;
+      });
+      _startTimers();
+      if (_expired) {
+        AppFeedback.error(
+          context,
+          'El cobro nuevo también nació vencido. Intentá nuevamente.',
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _regenerating = false);
+      AppFeedback.error(context, friendlyError(e));
     }
   }
 
@@ -254,7 +321,7 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final checkout = widget.checkout;
+    final checkout = _checkout;
     final qrBytes = _qrBytes;
     final title = switch (checkout.kind) {
       'class_pass' => 'Pagar pase de clase',
@@ -376,32 +443,98 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
               ),
             ],
             const SizedBox(height: 20),
-            if (qrBytes != null)
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+            if (_expired && _canRegenerate) ...[
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 28,
+                ),
+                decoration: BoxDecoration(
+                  color: context.cardBg,
+                  borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+                  border: Border.all(color: context.divider),
+                ),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.qr_code_2_rounded,
+                      size: 48,
+                      color: context.textMuted,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'El QR venció',
+                      style: TextStyle(
+                        color: context.textOnBg,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Generá un cobro nuevo para obtener otro QR.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: context.textMuted,
+                        fontSize: 12.5,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _regenerating || _finishing ? null : _regenerate,
+                icon: _regenerating
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.onPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.qr_code_2),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: AppColors.onPrimary,
+                  minimumSize: const Size.fromHeight(50),
+                ),
+                label: Text(
+                  _regenerating ? 'Generando nuevo QR...' : 'Generar nuevo QR',
+                ),
+              ),
+            ] else ...[
+              if (qrBytes != null)
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(
+                        AppSizes.radiusMedium,
+                      ),
+                    ),
+                    child: Image.memory(
+                      qrBytes,
+                      width: 240,
+                      height: 240,
+                      gaplessPlayback: true,
+                    ),
                   ),
-                  child: Image.memory(
-                    qrBytes,
+                )
+              else if (checkout.hasQr)
+                Center(
+                  child: Image.network(
+                    checkout.qrDataUrl!,
                     width: 240,
                     height: 240,
                     gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
-              )
-            else if (checkout.hasQr)
-              Center(
-                child: Image.network(
-                  checkout.qrDataUrl!,
-                  width: 240,
-                  height: 240,
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                ),
-              ),
+            ],
             const SizedBox(height: 20),
             if (checkout.hasUrl)
               FilledButton.icon(
@@ -449,7 +582,9 @@ class _PagosyaCheckoutScreenState extends ConsumerState<PagosyaCheckoutScreen> {
             const SizedBox(height: 16),
             Text(
               _expired
-                  ? 'El cobro expiró. Cierra esta pantalla y genera uno nuevo.'
+                  ? (_canRegenerate
+                        ? 'El cobro expiró. Generá un nuevo QR para seguir pagando.'
+                        : 'El cobro expiró. Cierra esta pantalla y genera uno nuevo.')
                   : checkout.isTicket
                   ? 'Si cierras la app, la confirmación no depende de esta '
                         'pantalla: verás tus entradas en "Mis entradas".'

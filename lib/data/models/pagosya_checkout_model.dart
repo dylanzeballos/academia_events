@@ -13,6 +13,7 @@ class PagosyaCheckout {
     this.qrDataUrl,
     this.sandbox = false,
     this.expiresAt,
+    this.sessionIds = const [],
   });
 
   /// `ticket` | `class_pass` | `membership`
@@ -34,6 +35,9 @@ class PagosyaCheckout {
   /// Vencimiento del cobro según el backend (hora local).
   final DateTime? expiresAt;
 
+  /// Sesiones cotizadas de un pase (`class_pass`), para regenerar el QR.
+  final List<String> sessionIds;
+
   bool get hasQr => (qrDataUrl ?? '').isNotEmpty;
   bool get hasUrl => (checkoutUrl ?? '').isNotEmpty;
   bool get isTicket => kind == 'ticket';
@@ -53,9 +57,14 @@ class PagosyaCheckout {
       checkoutUrl: json['checkout_url'] as String?,
       qrDataUrl: json['qr_data_url'] as String?,
       sandbox: json['sandbox'] == true,
-      expiresAt: DateTime.tryParse(
-        json['expires_at']?.toString() ?? '',
-      )?.toLocal(),
+      expiresAt: DateTime.tryParse(json['expires_at']?.toString() ?? '')
+          ?.toLocal(),
+      sessionIds:
+          (json['session_ids'] as List?)
+              ?.map((e) => e.toString())
+              .where((e) => e.isNotEmpty)
+              .toList() ??
+          const [],
     );
   }
 }

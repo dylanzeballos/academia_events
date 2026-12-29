@@ -30,7 +30,11 @@ class _OrganizationMembershipViewState
   ]);
 
   Future<void> _reload() async {
-    setState(() => _data = _load());
+    // Con bloque: la flecha devolvería el Future de la asignación y Flutter
+    // rechaza `setState` cuyo callback retorna un Future.
+    setState(() {
+      _data = _load();
+    });
     await _data;
   }
 

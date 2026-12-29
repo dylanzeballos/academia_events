@@ -165,12 +165,9 @@ export async function startIntent(
   const checkoutPayload = {
     amount: params.amount,
     currency: params.currency,
-    // Las publicaciones y las comisiones reutilizan el id del objeto; PagosYa
-    // necesita un order_id distinto por intento para no devolver el viejo.
-    order_id: (params.kind === "event_publication" ||
-        params.kind === "platform_commission")
-      ? `${params.referenceId}-${Date.now()}`
-      : params.referenceId,
+    // PagosYa devuelve el checkout viejo si se repite `order_id`: cada intento
+    // necesita uno distinto para que, al vencer el QR, se genere otro nuevo.
+    order_id: `${params.referenceId}-${Date.now()}`,
     expiration_minutes: 15,
     success_url: appUrl("/pago/confirmado"),
     cancel_url: appUrl("/pago/cancelado"),

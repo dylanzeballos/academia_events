@@ -106,10 +106,15 @@ class _AdminDashboardViewState extends ConsumerState<AdminDashboardView> {
 
   Future<void> _refresh() async {
     if (_section == AdminSection.pagosya) {
-      setState(() => _pageFuture = Future.value(AdminSectionPage.empty));
+      // Con bloque: `setState` no admite un callback que devuelva un Future.
+      setState(() {
+        _pageFuture = Future.value(AdminSectionPage.empty);
+      });
       return;
     }
-    setState(() => _pageFuture = _fetchPage(_section, _page));
+    setState(() {
+      _pageFuture = _fetchPage(_section, _page);
+    });
     try {
       await _pageFuture;
     } catch (error) {
