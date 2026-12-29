@@ -17,9 +17,8 @@ class ScheduleHoursColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lineColor = highlightSchedule
-        ? AppColors.primary.withValues(alpha: 0.45)
-        : context.divider;
+    // Misma línea marcada que usa la grilla de clases.
+    final lineColor = AppColors.primary.withValues(alpha: 0.45);
     return Container(
       width: width,
       alignment: Alignment.center,

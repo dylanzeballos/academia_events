@@ -60,14 +60,23 @@ class _GapRow extends StatelessWidget {
       );
     }
 
+    final separatorColor = AppColors.primary.withValues(alpha: 0.55);
     return Container(
       height: 24,
-      color: context.cardBg.withValues(alpha: 0.4),
+      decoration: BoxDecoration(
+        color: Color.alphaBlend(
+          AppColors.primary.withValues(alpha: context.isDarkMode ? 0.18 : 0.08),
+          context.cardBg,
+        ),
+        border: Border.symmetric(
+          horizontal: BorderSide(color: separatorColor, width: 1.2),
+        ),
+      ),
       child: Center(
         child: Icon(
-          Icons.more_horiz,
+          Icons.more_horiz_rounded,
           size: 14,
-          color: context.textMuted.withValues(alpha: 0.5),
+          color: AppColors.primary.withValues(alpha: 0.7),
         ),
       ),
     );

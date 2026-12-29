@@ -31,15 +31,13 @@ class ScheduleClassCard extends StatelessWidget {
     final danceClass = entry.danceClass;
     final schedule = entry.schedule;
     final isDraft = !danceClass.isPublished;
-    final cardSurface = showOrganization
-        ? Color.alphaBlend(
-            themeColor.withValues(alpha: context.isDarkMode ? 0.22 : 0.14),
-            context.cardBg,
-          )
-        : context.cardBg;
-    final borderAlpha = showOrganization
-        ? (isDraft ? 0.7 : 1.0)
-        : (isDraft ? 0.4 : 0.85);
+    // Mismo tratamiento que las cards de eventos del horario: relleno con el
+    // color de la clase y borde marcado para que cada bloque se lea separado.
+    final cardSurface = Color.alphaBlend(
+      themeColor.withValues(alpha: isDraft ? 0.10 : 0.24),
+      context.cardBg,
+    );
+    final borderAlpha = isDraft ? 0.55 : 1.0;
     final start = hhmm(schedule.startTime);
     final end = hhmm(schedule.endTime);
     final instructor =
@@ -79,7 +77,7 @@ class ScheduleClassCard extends StatelessWidget {
                 border: Border.all(
                   color: themeColor.withValues(alpha: borderAlpha),
                   // Borde grueso del color de la clase.
-                  width: showOrganization ? 3 : 2.5,
+                  width: 2.5,
                 ),
               ),
               child: Column(

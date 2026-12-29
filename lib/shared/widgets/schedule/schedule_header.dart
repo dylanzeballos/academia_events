@@ -28,7 +28,12 @@ class ScheduleHeader extends StatelessWidget {
       height: headerHeight,
       decoration: BoxDecoration(
         color: context.surfaceHeader,
-        border: Border(bottom: BorderSide(color: context.divider, width: 1.2)),
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.primary.withValues(alpha: 0.45),
+            width: 1.5,
+          ),
+        ),
       ),
       child: Row(
         children: daysOfWeek.map((d) {

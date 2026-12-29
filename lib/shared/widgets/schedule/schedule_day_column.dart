@@ -77,9 +77,9 @@ class ScheduleDayColumn extends StatelessWidget {
             (a, b) => a.schedule.startTime.compareTo(b.schedule.startTime),
           );
 
-    final lineColor = showOrganization
-        ? AppColors.primary.withValues(alpha: 0.45)
-        : context.divider;
+    // Líneas de la grilla marcadas en todas las vistas (públicas y de la
+    // academia) para que se distinga cada celda.
+    final lineColor = AppColors.primary.withValues(alpha: 0.45);
 
     final border = Border(
       right: BorderSide(color: lineColor, width: 1.5),
