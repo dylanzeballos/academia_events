@@ -164,7 +164,11 @@ class ClassAttendanceExporter {
               )
             : '',
       );
-      ExcelReportHelpers.setNumber(sheet, row, col, _round(student.income));
+      // El pago al maestro es por sesión: solo cuenta quien asistió.
+      final sessionIncome = record != null && record.isAttended
+          ? record.sessionIncome
+          : 0.0;
+      ExcelReportHelpers.setNumber(sheet, row, col, _round(sessionIncome));
       row++;
     }
 

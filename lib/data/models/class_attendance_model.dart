@@ -160,12 +160,16 @@ class StudentSessionAttendance {
     required this.sessionDate,
     required this.status,
     required this.recordedAt,
+    this.sessionIncome = 0,
   });
 
   final String sessionId;
   final DateTime sessionDate;
   final String status;
   final DateTime? recordedAt;
+
+  /// Ingreso que genera esta sesión según el pase que la cubre.
+  final double sessionIncome;
 
   bool get isAttended => status == 'present' || status == 'late';
 
@@ -179,6 +183,7 @@ class StudentSessionAttendance {
       recordedAt: json['recorded_at'] != null
           ? DateTime.tryParse(json['recorded_at'] as String)?.toLocal()
           : null,
+      sessionIncome: (json['income'] as num?)?.toDouble() ?? 0,
     );
   }
 }

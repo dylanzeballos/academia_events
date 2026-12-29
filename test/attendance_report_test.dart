@@ -73,12 +73,14 @@ ClassAttendanceData _sampleData() => ClassAttendanceData.fromJson({
           'session_date': '2026-10-01',
           'status': 'present',
           'recorded_at': '2026-10-01T19:05:00Z',
+          'income': 50,
         },
         {
           'session_id': 's2',
           'session_date': '2026-10-03',
           'status': 'present',
           'recorded_at': '2026-10-03T19:06:00Z',
+          'income': 60,
         },
       ],
     },
@@ -99,6 +101,7 @@ ClassAttendanceData _sampleData() => ClassAttendanceData.fromJson({
           'session_date': '2026-10-01',
           'status': 'late',
           'recorded_at': '2026-10-01T19:20:00Z',
+          'income': 50,
         },
       ],
     },
@@ -161,14 +164,28 @@ void main() {
       expect(_text(sheet, 2, 1), 'ASISTENCIA');
       expect(_text(sheet, 3, 1), 'CHECK-IN');
       expect(_text(sheet, 4, 1), 'INGRESO ECONOMICO');
-      // Ariel asistio: presente.
+      // Ariel asistio: presente, ingreso de esa sesion.
       expect(_text(sheet, 2, 2), 'PRESENTE');
       expect(_text(sheet, 3, 2), contains('/'));
-      expect(_number(sheet, 4, 2), 150);
-      // Iver asistio: tarde.
+      expect(_number(sheet, 4, 2), 50);
+      // Iver asistio: tarde, ingreso de esa sesion.
       expect(_text(sheet, 2, 3), 'TARDE');
       expect(_text(sheet, 3, 3), contains('/'));
-      expect(_number(sheet, 4, 3), 150);
+      expect(_number(sheet, 4, 3), 50);
+    });
+
+    test('no cuenta ingreso cuando el estudiante no asistio', () {
+      final data = _sampleData();
+      final excel = ClassAttendanceExporter.buildSessionExcel(
+        data: data,
+        session: data.sessions.last,
+        classTitle: 'Salsa',
+      );
+      final sheet = excel['Informe sesión'];
+
+      expect(_number(sheet, 4, 2), 60);
+      expect(_text(sheet, 2, 3), 'PENDIENTE');
+      expect(_number(sheet, 4, 3), 0);
     });
   });
 
