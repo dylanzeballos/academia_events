@@ -114,6 +114,7 @@ class _SchedulesTab extends ConsumerWidget {
       endDate: periodEnd,
     );
     ref.invalidate(classSessionsPageProvider);
+    ref.invalidate(orgStatsProvider);
   }
 
   Future<void> _editSchedule(
@@ -149,6 +150,7 @@ class _SchedulesTab extends ConsumerWidget {
     await repo.updateSchedule(s.id, {'is_active': !s.isActive});
     ref.invalidate(classSchedulesProvider);
     ref.invalidate(classSessionsPageProvider);
+    ref.invalidate(orgStatsProvider);
   }
 
   Future<void> _deleteSchedule(
@@ -188,5 +190,6 @@ class _SchedulesTab extends ConsumerWidget {
     await repo.deleteSchedule(s.id);
     ref.invalidate(classSchedulesProvider);
     ref.invalidate(classSessionsPageProvider);
+    ref.invalidate(orgStatsProvider);
   }
 }

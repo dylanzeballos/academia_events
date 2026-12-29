@@ -231,10 +231,13 @@ class _TodayBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final activeCount = statsAsync.maybeWhen(
-      data: (s) => s['upcomingSessions'] ?? s['activeClasses'] ?? 0,
+    final todaySessions = statsAsync.maybeWhen(
+      data: (s) => s['todaySessions'] ?? 0,
       orElse: () => 0,
     );
+    final sessionsLabel = todaySessions == 1
+        ? 'Hoy tienes 1 clase programada'
+        : 'Hoy tienes $todaySessions clases programadas';
     final membershipIsActive = membershipAsync.value;
     final membershipLabel = membershipAsync.when(
       data: (isActive) =>
@@ -287,7 +290,7 @@ class _TodayBanner extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Hoy tienes $activeCount sesiones • Check-in QR activo',
+                  '$sessionsLabel • Check-in QR activo',
                   style: TextStyle(color: context.textMuted, fontSize: 12),
                 ),
               ],

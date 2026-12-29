@@ -122,7 +122,7 @@ final orgStatsProvider = FutureProvider<Map<String, int>>((ref) async {
     return {
       'totalClasses': 0,
       'activeClasses': 0,
-      'upcomingSessions': 0,
+      'todaySessions': 0,
       'totalMembers': 0,
     };
   }

@@ -480,19 +480,26 @@ class DanceClassService {
       final now = DateTime.now();
       final today = now.toIso8601String().split('T')[0];
 
-      final classIds = classesResult.map((c) => c['id'] as String).toList();
-      int upcomingSessions = 0;
+      final publishedClassIds = classesResult
+          .where((danceClass) => danceClass['status'] == 'published')
+          .map((danceClass) => danceClass['id'] as String)
+          .toList();
+      int todaySessions = 0;
 
-      if (classIds.isNotEmpty) {
-        final sessionsResult = await supabase
-            .from('dance_class_sessions')
-            .select('id, status')
-            .inFilter('dance_class_id', classIds)
-            .gte('session_date', today);
+      if (publishedClassIds.isNotEmpty) {
+        final schedulesResult = await supabase
+            .from('dance_class_schedules')
+            .select('start_date, end_date')
+            .inFilter('dance_class_id', publishedClassIds)
+            .eq('day_of_week', now.weekday % 7)
+            .eq('is_active', true);
 
-        upcomingSessions = sessionsResult
-            .where((s) => s['status'] == 'scheduled')
-            .length;
+        todaySessions = schedulesResult.where((schedule) {
+          final startDate = schedule['start_date'] as String?;
+          final endDate = schedule['end_date'] as String?;
+          return (startDate == null || startDate.compareTo(today) <= 0) &&
+              (endDate == null || endDate.compareTo(today) >= 0);
+        }).length;
       }
 
       final membersResult = await supabase
@@ -504,7 +511,7 @@ class DanceClassService {
       return {
         'totalClasses': classesResult.length,
         'activeClasses': activeClasses,
-        'upcomingSessions': upcomingSessions,
+        'todaySessions': todaySessions,
         'totalMembers': membersResult.length,
       };
     } catch (e, st) {
@@ -512,7 +519,7 @@ class DanceClassService {
       return {
         'totalClasses': 0,
         'activeClasses': 0,
-        'upcomingSessions': 0,
+        'todaySessions': 0,
         'totalMembers': 0,
       };
     }
