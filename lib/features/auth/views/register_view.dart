@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/constants/app_constants.dart';
 import '../../../core/utils/validators.dart';
@@ -37,7 +38,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
     if (!_formKey.currentState!.validate()) return;
     final fullName =
         '${_firstNameCtrl.text.trim()} ${_lastNameCtrl.text.trim()}';
-    await ref.read(authControllerProvider.notifier).signUp(
+    await ref
+        .read(authControllerProvider.notifier)
+        .signUp(
           email: _emailCtrl.text,
           password: _passwordCtrl.text,
           fullName: fullName,
@@ -66,8 +69,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                   if (authState.error != null)
                     AppBanner(
                       message: authState.error!,
-                      onDismiss: () =>
-                          ref.read(authControllerProvider.notifier).clearError(),
+                      onDismiss: () => ref
+                          .read(authControllerProvider.notifier)
+                          .clearError(),
                     ),
                   Row(
                     children: [
@@ -75,8 +79,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                         child: TextFormField(
                           controller: _firstNameCtrl,
                           validator: AppValidators.firstName,
-                          decoration:
-                              const InputDecoration(labelText: 'Nombre'),
+                          decoration: const InputDecoration(
+                            labelText: 'Nombre',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -84,8 +89,9 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                         child: TextFormField(
                           controller: _lastNameCtrl,
                           validator: AppValidators.lastName,
-                          decoration:
-                              const InputDecoration(labelText: 'Apellido'),
+                          decoration: const InputDecoration(
+                            labelText: 'Apellido',
+                          ),
                         ),
                       ),
                     ],
@@ -109,11 +115,14 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                       labelText: 'Contraseña',
                       prefixIcon: const Icon(Icons.lock_outline),
                       suffixIcon: IconButton(
-                        icon: Icon(_obscurePassword
-                            ? Icons.visibility_off
-                            : Icons.visibility),
-                        onPressed: () =>
-                            setState(() => _obscurePassword = !_obscurePassword),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_off
+                              : Icons.visibility,
+                        ),
+                        onPressed: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
                       ),
                     ),
                   ),
@@ -121,8 +130,8 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                   TextFormField(
                     controller: _confirmCtrl,
                     obscureText: _obscurePassword,
-                    validator: (v) => AppValidators.confirmPassword(
-                        _passwordCtrl.text, v),
+                    validator: (v) =>
+                        AppValidators.confirmPassword(_passwordCtrl.text, v),
                     decoration: const InputDecoration(
                       labelText: 'Confirmar contraseña',
                       prefixIcon: Icon(Icons.lock_outline),
@@ -133,6 +142,10 @@ class _RegisterViewState extends ConsumerState<RegisterView> {
                     label: 'Registrarme',
                     isLoading: authState.isLoading,
                     onPressed: _submit,
+                  ),
+                  TextButton(
+                    onPressed: () => context.push(AppRoutes.terms),
+                    child: const Text('Leer Términos y Condiciones'),
                   ),
                 ],
               ),

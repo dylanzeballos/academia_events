@@ -11,6 +11,7 @@ class AppRoutes {
   static const String updatePassword = '/update-password';
   static const String authCallback = '/auth/callback'; // no habia antes
   static const String platformAdmin = '/admin';
+  static const String terms = '/terms';
 
   // ── Shell Estudiante (Pestañas fijas) ──
 

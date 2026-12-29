@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
 import '../../../data/repositories/organization_repository.dart';
 import '../../../providers/dance_class_provider.dart';
+import '../../../providers/membership_provider.dart';
 import '../../../providers/organization_provider.dart';
 import '../../../shared/widgets/loading_indicator.dart';
 import '../../../shared/widgets/app_error_state.dart';
@@ -80,6 +81,9 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
     }
 
     final statsAsync = ref.watch(orgStatsProvider);
+    final membershipAsync = ref.watch(
+      organizationMembershipProvider(selectedOrgId),
+    );
     final myRole = ref.watch(myOrgRoleProvider);
     final canManageTeam = myRole?.canManageMembers ?? false;
     final canManageContent =
@@ -119,6 +123,7 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
             color: AppColors.primary,
             onRefresh: () async {
               ref.invalidate(orgStatsProvider);
+              ref.invalidate(organizationMembershipProvider(selectedOrgId));
               ref.invalidate(orgClassesProvider);
               ref.invalidate(orgWeeklyScheduleEntriesProvider);
               ref.invalidate(nextOrgSessionProvider);
@@ -144,7 +149,10 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
                   const SizedBox(height: 14),
 
                   // 2. Banner del Día
-                  _TodayBanner(statsAsync: statsAsync),
+                  _TodayBanner(
+                    statsAsync: statsAsync,
+                    membershipAsync: membershipAsync,
+                  ),
                   const SizedBox(height: 18),
 
                   // 3. Acciones Rápidas
@@ -216,8 +224,10 @@ class _AcademyDashboardViewState extends ConsumerState<AcademyDashboardView> {
 // Banner Operativo del Día
 // ─────────────────────────────────────────────
 class _TodayBanner extends StatelessWidget {
-  const _TodayBanner({required this.statsAsync});
+  const _TodayBanner({required this.statsAsync, required this.membershipAsync});
+
   final AsyncValue<Map<String, dynamic>> statsAsync;
+  final AsyncValue<bool> membershipAsync;
 
   @override
   Widget build(BuildContext context) {
@@ -225,6 +235,19 @@ class _TodayBanner extends StatelessWidget {
       data: (s) => s['upcomingSessions'] ?? s['activeClasses'] ?? 0,
       orElse: () => 0,
     );
+    final membershipIsActive = membershipAsync.value;
+    final membershipLabel = membershipAsync.when(
+      data: (isActive) =>
+          isActive ? 'Membresía activa' : 'Sin membresía activa',
+      loading: () => 'Consultando membresía…',
+      error: (_, _) => 'Estado de membresía no disponible',
+    );
+    final statusColor = membershipIsActive == false
+        ? context.divider
+        : AppColors.primary;
+    final statusIconColor = membershipIsActive == false
+        ? context.textMuted
+        : Theme.of(context).colorScheme.onPrimary;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -238,12 +261,14 @@ class _TodayBanner extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.primary,
+              color: statusColor,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
-              Icons.flash_on_rounded,
-              color: Colors.white,
+            child: Icon(
+              membershipIsActive == false
+                  ? Icons.flash_off_rounded
+                  : Icons.flash_on_rounded,
+              color: statusIconColor,
               size: 20,
             ),
           ),
@@ -253,7 +278,7 @@ class _TodayBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Operación de hoy',
+                  membershipLabel,
                   style: TextStyle(
                     color: context.textOnBg,
                     fontSize: 14,

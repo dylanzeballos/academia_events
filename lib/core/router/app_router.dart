@@ -10,6 +10,7 @@ import 'package:academia_events/core/utils/theme_extensions.dart';
 import 'package:academia_events/data/models/profile_model.dart';
 import 'package:academia_events/providers/auth_provider.dart';
 import 'package:academia_events/providers/layout_mode_provider.dart';
+import 'package:academia_events/providers/terms_provider.dart';
 
 import 'app_nav_shells.dart';
 
@@ -18,6 +19,7 @@ import '../../features/auth/views/forgot_password_view.dart';
 import '../../features/auth/views/login_view.dart';
 import '../../features/auth/views/register_view.dart';
 import '../../features/auth/views/update_password_view.dart';
+import '../../features/legal/views/terms_view.dart';
 import '../../features/calendar/week_calendar_view.dart';
 import '../../features/profile/profile_view.dart';
 import '../../features/organization/views/organization_list_view.dart';
@@ -77,6 +79,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutes.register,
         builder: (_, _) => const RegisterView(),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutes.terms,
+        builder: (_, _) => const TermsView(),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
@@ -387,12 +394,18 @@ String? _handleRedirect(Ref ref, GoRouterState state) {
     return loc == AppRoutes.updatePassword ? null : AppRoutes.updatePassword;
   }
 
+  if (loc == AppRoutes.terms) return null;
+
   final currentSession = sb.Supabase.instance.client.auth.currentSession;
   final currentUser = sb.Supabase.instance.client.auth.currentUser;
   final isAuthenticated = currentSession != null || currentUser != null;
 
   if (!isAuthenticated) {
     return onAuthRoute ? null : AppRoutes.login;
+  }
+
+  if (ref.read(pendingTermsProvider).asData?.value != null) {
+    return AppRoutes.terms;
   }
 
   final mode = ref.read(effectiveLayoutModeProvider);
@@ -448,6 +461,12 @@ class _AuthStateNotifier extends ChangeNotifier {
 
     ref.listen(currentUserRoleProvider, (prev, next) {
       if (prev?.asData?.value != next.asData?.value) {
+        notifyListeners();
+      }
+    });
+
+    ref.listen(pendingTermsProvider, (prev, next) {
+      if (prev?.asData?.value?.id != next.asData?.value?.id) {
         notifyListeners();
       }
     });
