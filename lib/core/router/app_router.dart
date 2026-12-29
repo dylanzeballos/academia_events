@@ -133,7 +133,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.organizationsDetailPattern,
         builder: (context, state) => OrganizationDetailView(
           organizationId: state.pathParameters['id'],
-          initialTab: state.uri.queryParameters['tab'] == 'cobros' ? 3 : 0,
+          initialTab: switch (state.uri.queryParameters['tab']) {
+            'cobros' => 3,
+            'membresia' => 2,
+            _ => 0,
+          },
         ),
       ),
       GoRoute(

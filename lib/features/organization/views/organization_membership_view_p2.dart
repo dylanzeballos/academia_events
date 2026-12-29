@@ -184,12 +184,28 @@ class _MembershipStatusCard extends StatelessWidget {
 
   final Map<String, dynamic> membership;
 
-  Color get _color => switch (membership['status']) {
+  /// La fila puede seguir en `active` hasta que corre el job diario que la
+  /// expira; si la vigencia ya pasó, para el usuario está vencida igual.
+  String get _effectiveStatus {
+    final status = membership['status']?.toString() ?? '';
+    if (status != 'active') return status;
+    final end = DateTime.tryParse(
+      membership['current_period_end']?.toString() ?? '',
+    )?.toLocal();
+    if (end != null && !end.isAfter(DateTime.now())) return 'expired';
+    return status;
+  }
+
+  Color get _color => switch (_effectiveStatus) {
     'active' => AppColors.success,
     'pending' => AppColors.warning,
     'cancelled' || 'expired' => AppColors.error,
     _ => AppColors.primary,
   };
+
+  String get _statusLabel => _effectiveStatus == 'expired'
+      ? 'Vencida'
+      : DisplayLabels.status(membership['status']);
 
   String get _planName {
     final plan = membership['subscription_plans'];
@@ -247,7 +263,7 @@ class _MembershipStatusCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
-                  DisplayLabels.status(membership['status']),
+                  _statusLabel,
                   style: TextStyle(
                     color: color,
                     fontSize: 10.5,

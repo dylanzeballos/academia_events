@@ -17,6 +17,15 @@ String? notificationTargetRouteFromData({
   final screen = data?['screen']?.toString();
   final organizationId = data?['organization_id']?.toString();
 
+  if (screen == 'organization_membership' ||
+      type == 'subscription_expired' ||
+      (type?.startsWith('subscription_expiring_') ?? false)) {
+    if (organizationId != null && organizationId.isNotEmpty) {
+      return '${AppRoutes.organizationsDetail}/$organizationId?tab=membresia';
+    }
+    return null;
+  }
+
   if (type == 'platform_commission_due' || screen == 'organization_payments') {
     if (organizationId != null && organizationId.isNotEmpty) {
       return '${AppRoutes.organizationsDetail}/$organizationId?tab=cobros';

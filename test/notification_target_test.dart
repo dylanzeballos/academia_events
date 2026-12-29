@@ -63,6 +63,41 @@ void main() {
       );
     });
 
+    test('abre la pestaña Membresía de la academia para vencimientos', () {
+      const orgId = 'f999b965-f758-4d83-990e-ea56e6aa3df6';
+      const expected = '${AppRoutes.organizationsDetail}/$orgId?tab=membresia';
+
+      expect(
+        notificationTargetRoute(
+          _notification(
+            type: 'subscription_expired',
+            data: {'organization_id': orgId},
+          ),
+        ),
+        expected,
+      );
+      expect(
+        notificationTargetRoute(
+          _notification(
+            type: 'subscription_expiring_1d',
+            data: {'organization_id': orgId},
+          ),
+        ),
+        expected,
+      );
+      expect(
+        notificationTargetRoute(
+          _notification(
+            data: {
+              'screen': 'organization_membership',
+              'organization_id': orgId,
+            },
+          ),
+        ),
+        expected,
+      );
+    });
+
     test('sin academia no navega a una ruta inválida', () {
       expect(
         notificationTargetRoute(_notification(type: 'platform_commission_due')),
