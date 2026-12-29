@@ -139,12 +139,21 @@ class ClassEnrollmentService {
     int limit = 20,
   }) async {
     try {
+      final membership = await supabase.rpc(
+        'organizations_with_active_membership',
+      );
+      final membershipOrgIds = (membership as List)
+          .map((id) => id.toString())
+          .toList();
+      if (membershipOrgIds.isEmpty) return [];
+
       final response = await supabase
           .from('organizations')
           .select('''
             id, name, logo_url, description,
             dance_classes!inner(id, status)
           ''')
+          .inFilter('id', membershipOrgIds)
           .eq('is_active', true)
           .eq('dance_classes.status', 'published')
           .limit(limit);
@@ -162,7 +171,7 @@ class ClassEnrollmentService {
       return orgs;
     } catch (e) {
       debugPrint('[SERVICE fetchOrganizationsWithPublishedClasses Error]: $e');
-      return [];
+      rethrow;
     }
   }
 

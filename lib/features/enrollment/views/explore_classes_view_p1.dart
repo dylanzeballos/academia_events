@@ -107,15 +107,25 @@ class _ExploreClassesViewState extends ConsumerState<ExploreClassesView> {
         data: (orgs) {
           if (orgs.isEmpty) return const _NoOrganizations();
 
-          final orgId = ref.read(selectedExploreOrgIdProvider);
-          if (orgId == null) {
+          final selectedOrganization = orgs
+              .where((organization) => organization.id == selectedOrgId)
+              .firstOrNull;
+          if (selectedOrganization == null) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!mounted) return;
-              if (ref.read(selectedExploreOrgIdProvider) == null) {
-                ref
-                    .read(selectedExploreOrgIdProvider.notifier)
-                    .select(orgs.first.id);
+              final currentOrgs = ref
+                  .read(organizationsWithPublishedClassesProvider)
+                  .value;
+              if (currentOrgs == null || currentOrgs.isEmpty) return;
+              final currentId = ref.read(selectedExploreOrgIdProvider);
+              if (currentOrgs.any(
+                (organization) => organization.id == currentId,
+              )) {
+                return;
               }
+              ref
+                  .read(selectedExploreOrgIdProvider.notifier)
+                  .select(currentOrgs.first.id);
             });
           }
 
@@ -130,11 +140,11 @@ class _ExploreClassesViewState extends ConsumerState<ExploreClassesView> {
                 ),
                 const Divider(height: 1),
                 Expanded(
-                  child: selectedOrgId == null
+                  child: selectedOrganization == null
                       ? const _PickOrganization()
                       : WeeklyScheduleGrid(
                           key: ValueKey(selectedOrgId),
-                          organizationId: selectedOrgId,
+                          organizationId: selectedOrganization.id,
                           showAgendaView: true,
                         ),
                 ),

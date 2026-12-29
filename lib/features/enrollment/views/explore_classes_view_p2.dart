@@ -99,7 +99,7 @@ class _NoOrganizations extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             Text(
-              'Todavía no hay academias con clases',
+              'No hay academias disponibles',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.textOnBg,
@@ -111,7 +111,8 @@ class _NoOrganizations extends StatelessWidget {
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 300),
               child: Text(
-                'Cuando una academia publique su horario va a aparecer acá.',
+                'Aquí aparecen academias activas con membresía vigente y '
+                'clases publicadas.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: context.textMuted,
