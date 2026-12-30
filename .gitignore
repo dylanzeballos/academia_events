@@ -52,3 +52,6 @@ app.*.map.json
 
 .env
 supabase/functions/.env
+
+android/key.properties
+*.jks

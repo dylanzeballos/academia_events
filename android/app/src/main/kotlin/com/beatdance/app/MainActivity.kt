@@ -1,4 +1,4 @@
-package com.example.academia_events
+package com.beatdance.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
