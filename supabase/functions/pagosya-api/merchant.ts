@@ -40,6 +40,12 @@ export async function handleMerchantAction(
       throw new PagosyaError("INVALID_EMAIL", 400);
     }
 
+    // Se guarda antes de llamar a PagosYa: si la afiliación queda a medias o
+    // falla, el reintento propone el mismo correo y los datos son compatibles.
+    if (email !== org.email) {
+      await admin.from("organizations").update({ email }).eq("id", org.id);
+    }
+
     const affiliateId = await createMerchant(admin, {
       externalId: org.id,
       displayName: org.name,
@@ -56,10 +62,6 @@ export async function handleMerchantAction(
       payment_ui: body.payment_ui ?? "both",
     });
     if (error) throw new PagosyaError("MERCHANT_SAVE_FAILED", 500);
-
-    if (email !== org.email) {
-      await admin.from("organizations").update({ email }).eq("id", org.id);
-    }
 
     return json(req, {
       organization_id: org.id,

@@ -45,6 +45,12 @@ const Map<String, String> _pagosyaErrorMessages = {
   'PERIOD_CAPACITY_REACHED':
       'La pasarela de pagos no tiene cupo disponible en este período.',
   'INVALID_EMAIL': 'Ingresá un correo electrónico válido para el comercio.',
+  'PROVISIONING_IN_PROGRESS':
+      'PagosYa está terminando de crear el comercio. Esperá unos minutos y '
+      'volvé a intentar.',
+  'PLATFORM_UNAVAILABLE':
+      'La pasarela de pagos está temporalmente no disponible. Intentá de nuevo '
+      'en unos minutos.',
   'SESSION_WITHOUT_TOKEN':
       'El servicio de pago no devolvió un enlace válido. Intentá de nuevo.',
   'INTENT_NOT_FOUND': 'No se encontró el cobro.',
