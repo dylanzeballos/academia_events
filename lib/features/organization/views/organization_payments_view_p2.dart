@@ -1,5 +1,87 @@
 part of 'organization_payments_view.dart';
 
+/// Confirma el correo con el que se registra el comercio en PagosYa.
+/// Ese correo queda fijo y no se puede editar después en la página del banco.
+class _MerchantEmailDialog extends StatefulWidget {
+  const _MerchantEmailDialog({required this.initialEmail});
+
+  final String initialEmail;
+
+  @override
+  State<_MerchantEmailDialog> createState() => _MerchantEmailDialogState();
+}
+
+class _MerchantEmailDialogState extends State<_MerchantEmailDialog> {
+  late final TextEditingController _ctrl;
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    if (_formKey.currentState?.validate() != true) return;
+    Navigator.of(context).pop(_ctrl.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: context.cardBg,
+      title: Text(
+        'Correo del comercio',
+        style: TextStyle(color: context.textOnBg, fontWeight: FontWeight.w700),
+      ),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Se usa para crear el comercio en PagosYa. Después no se puede '
+              'editar desde la página del banco.',
+              style: TextStyle(
+                color: context.textMuted,
+                fontSize: 12.5,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _ctrl,
+              autofocus: true,
+              keyboardType: TextInputType.emailAddress,
+              style: TextStyle(color: context.textOnBg),
+              decoration: const InputDecoration(
+                labelText: 'Correo electrónico',
+                prefixIcon: Icon(Icons.email_outlined),
+              ),
+              validator: AppValidators.email,
+              onFieldSubmitted: (_) => _confirm(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text('Cancelar', style: TextStyle(color: context.textMuted)),
+        ),
+        FilledButton(onPressed: _confirm, child: const Text('Activar')),
+      ],
+    );
+  }
+}
+
 class _PlatformCommissionSectionState
     extends ConsumerState<_PlatformCommissionSection> {
   String? _paying;

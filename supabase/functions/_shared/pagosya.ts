@@ -257,6 +257,7 @@ export async function isPlatformAdmin(
 
 export function errorResponse(req: Request, err: unknown): Response {
   if (err instanceof PagosyaError) {
+    console.error("[PAGOSYA]", err.status, err.code);
     return json(req, { error: err.code }, err.status);
   }
   console.error("unexpected error", err);

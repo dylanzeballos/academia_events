@@ -18,6 +18,7 @@ class _OrganizationPaymentsViewState
 
   Map<String, dynamic>? _account;
   Map<String, dynamic>? _summary;
+  String? _orgEmail;
   bool? _canManage;
   bool _loading = true;
   bool _busy = false;
@@ -53,15 +54,22 @@ class _OrganizationPaymentsViewState
             .select('affiliate_id, bank_status, branding_mode, payment_ui')
             .eq('organization_id', widget.organizationId)
             .maybeSingle(),
+        supabase
+            .from('organizations')
+            .select('email')
+            .eq('id', widget.organizationId)
+            .maybeSingle(),
       ]);
 
       final member = results[0] as Map<String, dynamic>?;
       final role = member?['role']?.toString();
+      final orgRow = results[2] as Map<String, dynamic>?;
 
       if (!mounted) return;
       setState(() {
         _canManage = role != null && const {'owner', 'admin'}.contains(role);
         _account = results[1] as Map<String, dynamic>?;
+        _orgEmail = orgRow?['email']?.toString();
         _loading = false;
       });
     } catch (e) {
@@ -85,13 +93,23 @@ class _OrganizationPaymentsViewState
     }
   }
 
-  Future<void> _activate() => _adjust(() async {
-    await _service.merchantCreate(widget.organizationId);
-    await _load();
-    if (mounted) {
-      AppFeedback.success(context, 'Cuenta de cobros creada.');
-    }
-  });
+  Future<void> _activate() async {
+    final initialEmail = (_orgEmail ?? supabase.auth.currentUser?.email ?? '')
+        .trim();
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => _MerchantEmailDialog(initialEmail: initialEmail),
+    );
+    if (email == null || !mounted) return;
+
+    await _adjust(() async {
+      await _service.merchantCreate(widget.organizationId, email: email);
+      await _load();
+      if (mounted) {
+        AppFeedback.success(context, 'Cuenta de cobros creada.');
+      }
+    });
+  }
 
   Future<void> _refreshStatus() => _adjust(() async {
     final summary = await _service.merchantSummary(widget.organizationId);
@@ -157,7 +175,11 @@ class _OrganizationPaymentsViewState
             if (_account == null)
               PagosyaOnboardingCard(busy: _busy, onActivate: _activate)
             else ...[
-              PagosyaBankStatusCard(account: _account!, summary: _summary),
+              PagosyaBankStatusCard(
+                account: _account!,
+                summary: _summary,
+                merchantEmail: _orgEmail,
+              ),
               const SizedBox(height: 12),
               PagosyaPaymentsActions(
                 busy: _busy,

@@ -9,6 +9,7 @@ import '../../../core/config/supabase_config.dart';
 import '../../../core/constants/app_constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/theme_extensions.dart';
+import '../../../core/utils/validators.dart';
 import '../../../core/utils/value_formatters.dart';
 import '../../../data/models/platform_commission_model.dart';
 import '../../../data/services/pagosya_service.dart';
@@ -21,7 +22,6 @@ import '../../tickets/views/pagosya_checkout_screen.dart';
 import '../widgets/pagosya_bank_status_card.dart';
 import '../widgets/pagosya_onboarding_card.dart';
 import '../widgets/pagosya_payments_actions.dart';
-
 
 part 'organization_payments_view_p1.dart';
 part 'organization_payments_view_p2.dart';

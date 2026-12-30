@@ -132,10 +132,14 @@ class PagosyaService {
     });
   }
 
-  Future<Map<String, dynamic>> merchantCreate(String organizationId) async {
+  Future<Map<String, dynamic>> merchantCreate(
+    String organizationId, {
+    String? email,
+  }) async {
     return _invoke({
       'action': 'merchant_create',
       'organization_id': organizationId,
+      'email': ?email,
     });
   }
 

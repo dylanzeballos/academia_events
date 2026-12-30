@@ -6,10 +6,16 @@ import '../../../shared/widgets/app_section_card.dart';
 
 /// Estado de la conexión bancaria del comercio.
 class PagosyaBankStatusCard extends StatelessWidget {
-  const PagosyaBankStatusCard({super.key, required this.account, this.summary});
+  const PagosyaBankStatusCard({
+    super.key,
+    required this.account,
+    this.summary,
+    this.merchantEmail,
+  });
 
   final Map<String, dynamic> account;
   final Map<String, dynamic>? summary;
+  final String? merchantEmail;
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +35,13 @@ class PagosyaBankStatusCard extends StatelessWidget {
           ? null
           : AppStatusChip(label: status, color: color),
       children: [
+        if (merchantEmail != null && merchantEmail!.trim().isNotEmpty) ...[
+          Text(
+            'Correo del comercio: ${merchantEmail!.trim()}',
+            style: TextStyle(color: context.textMuted, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+        ],
         if (credentials != null || aes != null) ...[
           Text(
             'Credenciales: ${credentials == true ? 'sí' : 'no'} · '

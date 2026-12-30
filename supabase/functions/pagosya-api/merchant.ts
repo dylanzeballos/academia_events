@@ -32,10 +32,18 @@ export async function handleMerchantAction(
       return json(req, { organization_id: org.id, ...existing, reused: true });
     }
 
+    // El correo del comercio queda fijo en PagosYa (no se puede editar desde
+    // la página de banco), así que se toma el que confirma la app o, si no
+    // viene, el de la academia / el usuario que activa.
+    const email = (body.email ?? "").trim() || (org.email ?? user.email ?? "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      throw new PagosyaError("INVALID_EMAIL", 400);
+    }
+
     const affiliateId = await createMerchant(admin, {
       externalId: org.id,
       displayName: org.name,
-      email: org.email ?? user.email ?? undefined,
+      email,
       brandingMode: body.branding_mode ?? "powered_by_pagosya",
       paymentUi: body.payment_ui ?? "both",
     });
@@ -48,6 +56,10 @@ export async function handleMerchantAction(
       payment_ui: body.payment_ui ?? "both",
     });
     if (error) throw new PagosyaError("MERCHANT_SAVE_FAILED", 500);
+
+    if (email !== org.email) {
+      await admin.from("organizations").update({ email }).eq("id", org.id);
+    }
 
     return json(req, {
       organization_id: org.id,

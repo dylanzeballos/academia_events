@@ -44,6 +44,7 @@ const Map<String, String> _pagosyaErrorMessages = {
       'afiliados.',
   'PERIOD_CAPACITY_REACHED':
       'La pasarela de pagos no tiene cupo disponible en este período.',
+  'INVALID_EMAIL': 'Ingresá un correo electrónico válido para el comercio.',
   'SESSION_WITHOUT_TOKEN':
       'El servicio de pago no devolvió un enlace válido. Intentá de nuevo.',
   'INTENT_NOT_FOUND': 'No se encontró el cobro.',

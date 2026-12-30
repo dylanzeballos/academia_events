@@ -13,6 +13,7 @@ export type Body = {
   reference_id?: string;
   order_id?: string;
   organization_id?: string;
+  email?: string;
   seat_ids?: string[];
   session_ids?: string[];
   intent_id?: string;
