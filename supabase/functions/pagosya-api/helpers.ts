@@ -1,5 +1,6 @@
 // Utilidades compartidas de pagosya-api.
 import {
+  isSandboxCheckoutId,
   pagosya,
   PagosyaError,
   sandboxCheckout,

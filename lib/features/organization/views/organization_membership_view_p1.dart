@@ -54,6 +54,9 @@ class _OrganizationMembershipViewState
         final memberships = snapshot.data![0] as List<Map<String, dynamic>>;
         final plans = snapshot.data![1] as List<Map<String, dynamic>>;
 
+        final visibleMemberships = memberships
+            .where(_isVisibleMembership)
+            .toList();
         final active = _activeMembership(memberships);
         final pending = _pendingMembership(memberships);
         final activeEnd = active == null
@@ -77,10 +80,10 @@ class _OrganizationMembershipViewState
                 subtitle: 'La membresía mantiene la academia activa y habilita la publicación.',
               ),
               const SizedBox(height: 12),
-              if (memberships.isEmpty)
+              if (visibleMemberships.isEmpty)
                 const _NoMembershipCard()
               else
-                for (final membership in memberships)
+                for (final membership in visibleMemberships)
                   _MembershipStatusCard(membership: membership),
               const SizedBox(height: 24),
               if (active != null && !canRenewNow)
@@ -129,6 +132,18 @@ class _OrganizationMembershipViewState
         );
       },
     );
+  }
+
+  /// Solo se muestran las que importan para pagar o renovar: activas vigentes
+  /// y pagos pendientes. Las vencidas y canceladas quedan ocultas.
+  bool _isVisibleMembership(Map<String, dynamic> membership) {
+    final status = membership['status']?.toString();
+    if (status == 'pending' || status == 'past_due') return true;
+    if (status != 'active') return false;
+    final end = DateTime.tryParse(
+      membership['current_period_end']?.toString() ?? '',
+    )?.toLocal();
+    return end == null || end.isAfter(DateTime.now());
   }
 
   Map<String, dynamic>? _activeMembership(List<Map<String, dynamic>> list) {
